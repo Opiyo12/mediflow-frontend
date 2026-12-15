@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soft background circle -->
+  <circle cx="100" cy="112" r="88" fill="#ffffff" fill-opacity="0.12"/>
+
+  <!-- ===== Doctor on the right (behind) ===== -->
+  <!-- long hair, back -->
+  <path d="M118 62 Q118 34 140 34 Q162 34 162 62 L164 98 Q140 104 116 98 Z" fill="#1e293b"/>
+  <!-- neck -->
+  <rect x="134" y="76" width="12" height="12" fill="#d9a37f"/>
+  <!-- face -->
+  <circle cx="140" cy="62" r="16" fill="#e8b48f"/>
+  <!-- fringe -->
+  <path d="M124 58 Q128 40 146 42 Q156 44 157 56 Q144 50 124 58 Z" fill="#1e293b"/>
+  <!-- coat -->
+  <path d="M104 200 L107 116 Q109 96 127 90 L140 96 L153 90 Q171 96 173 116 L176 200 Z" fill="#ffffff"/>
+  <!-- top under the coat -->
+  <path d="M129 90 L140 110 L151 90 Z" fill="#0e7490"/>
+  <path d="M127 90 L140 132 L153 90" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- crossed arms -->
+  <rect x="113" y="132" width="54" height="16" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- ===== Doctor on the left (front) ===== -->
+  <!-- neck -->
+  <rect x="68" y="78" width="14" height="12" fill="#e0ad89"/>
+  <!-- face -->
+  <circle cx="75" cy="62" r="18" fill="#f3c6a3"/>
+  <!-- short hair -->
+  <path d="M57 60 Q55 38 76 37 Q95 37 94 58 Q86 48 70 50 Q62 51 57 60 Z" fill="#334155"/>
+  <!-- coat -->
+  <path d="M30 200 L34 120 Q36 98 58 92 L75 100 L92 92 Q114 98 116 120 L120 200 Z" fill="#ffffff"/>
+  <!-- shirt and tie -->
+  <path d="M60 92 L75 118 L90 92 Z" fill="#e0f2fe"/>
+  <path d="M72 98 L78 98 L80 122 L75 128 L70 122 Z" fill="#0e7490"/>
+  <path d="M58 92 L75 140 L92 92" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- stethoscope -->
+  <path d="M64 96 Q54 122 66 134 Q76 142 86 132 Q96 120 86 96" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="76" cy="140" r="5" fill="#334155"/>
+  <circle cx="76" cy="140" r="2.5" fill="#94a3b8"/>
+  <!-- crossed arms -->
+  <rect x="42" y="148" width="66" height="18" rx="9" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+</svg>

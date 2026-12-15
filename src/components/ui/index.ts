@@ -1,0 +1,21 @@
+// Shared UI building blocks, used by every module.
+// Import them like: import { Button, TextField } from "@/components/ui";
+export { Alert } from "./Alert";
+export { Avatar } from "./Avatar";
+export { Badge } from "./Badge";
+export type { BadgeTone } from "./Badge";
+export { Button } from "./Button";
+export { ButtonLink } from "./ButtonLink";
+export { Card } from "./Card";
+export { Checkbox } from "./Checkbox";
+export { ConfirmDialog } from "./ConfirmDialog";
+export { DetailList } from "./DetailList";
+export { EmptyState } from "./EmptyState";
+export { FilterTabs } from "./FilterTabs";
+export { LoadingState } from "./LoadingState";
+export { Modal } from "./Modal";
+export { PageHeader } from "./PageHeader";
+export { PasswordField } from "./PasswordField";
+export { Select } from "./Select";
+export { StatCard } from "./StatCard";
+export { TextField } from "./TextField";

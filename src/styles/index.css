@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/*
+  MediFlow design tokens (see docs/DESIGN_REFERENCE.md, section 7).
+  Each token becomes a Tailwind class, e.g. `bg-primary`, `text-danger`.
+*/
+@theme {
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --color-primary: #0e7490; /* cyan-700: buttons, links, active items */
+  --color-primary-dark: #155e75; /* cyan-800: hover states */
+  --color-primary-soft: #ecfeff; /* cyan-50: selected / highlighted backgrounds */
+
+  --color-success: #16a34a; /* paid, completed, in stock */
+  --color-warning: #d97706; /* pending, low stock, expiring */
+  --color-danger: #dc2626; /* critical, errors, allergies */
+  --color-info: #2563eb; /* informational */
+}
+
+body {
+  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+}
