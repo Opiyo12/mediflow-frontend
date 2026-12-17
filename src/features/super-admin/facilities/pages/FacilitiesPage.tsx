@@ -20,27 +20,27 @@ export function FacilitiesPage() {
     error,
   } = useApiData(facilitiesApi.listFacilities);
 
-  const addFacilityButton = (
+  const registerButton = (
     <ButtonLink to={ROUTES.newFacility}>
       <Plus className="size-4" aria-hidden="true" />
-      Add facility
+      Register facility
     </ButtonLink>
   );
 
   return (
     <>
-      <title>Facilities | MediFlow</title>
+      <title>Medical Facilities | MediFlow</title>
       <PageHeader
-        title="Facilities"
+        title="Medical Facilities"
         description="Hospitals, clinics and health centres using MediFlow."
-        actions={addFacilityButton}
+        actions={registerButton}
       />
 
-      {isLoading && <LoadingState label="Loading facilities…" />}
+      {isLoading && !facilities && <LoadingState label="Loading facilities…" />}
 
       {error && <Alert variant="error">{error}</Alert>}
 
-      {facilities && !isLoading && (
+      {facilities && (
         <div className="space-y-6">
           <FacilityStats facilities={facilities} />
 
@@ -51,8 +51,8 @@ export function FacilitiesPage() {
               <EmptyState
                 icon={Building2}
                 title="No facilities yet"
-                description="Add the first hospital or clinic to start using MediFlow."
-                action={addFacilityButton}
+                description="Register the first hospital or clinic to start using MediFlow."
+                action={registerButton}
               />
             )}
           </Card>
