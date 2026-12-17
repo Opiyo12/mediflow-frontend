@@ -1,38 +1,49 @@
-import type { UserRole } from "@/features/auth";
-import type { Facility } from "@/features/facilities";
+import type { TenantMembership, UserAccount } from "@/features/accounts";
+import type { AuditEvent } from "@/features/audit";
+import type { ModuleKey } from "@/features/modules";
+import type { Payment, Plan } from "@/features/plans";
+import type { Role } from "@/features/roles";
+import type { SupportTicket } from "@/features/support";
+import type { Facility } from "@/features/super-admin/facilities";
 import { SEED_DATA } from "./seedData";
 
 /*
   A tiny fake database for the mock API (VITE_USE_MOCK_API=true).
   It is saved in the browser's localStorage, so data you create
-  (facilities, users) is still there after a page refresh.
+  is still there after a page refresh.
 
   To start again from the demo data, run this in the browser console:
-    localStorage.removeItem("mediflow.mockDb")
+    localStorage.removeItem("mediflow.mockDb.v8")
 */
 
-const STORAGE_KEY = "mediflow.mockDb";
+const STORAGE_KEY = "mediflow.mockDb.v8";
 
-/** A facility as stored. Admin and staff details are worked out from `users`. */
+/** An account as stored, including the password (mock only!). */
+export interface AccountRecord extends UserAccount {
+  password: string;
+}
+
+/** A facility as stored. Admin and staff details are worked out from `memberships`. */
 export type FacilityRecord = Omit<
   Facility,
   "adminName" | "adminEmail" | "staffCount"
 >;
 
-/** A user account as stored, including the password (mock only!). */
-export interface UserRecord {
-  id: string;
-  fullName: string;
-  email: string;
-  role: UserRole;
-  /** `null` for super admins. */
-  facilityId: string | null;
-  password: string;
-}
+/** A role as stored. The staff count is worked out from `memberships`. */
+export type RoleRecord = Omit<Role, "staffCount">;
 
 export interface MockDatabase {
+  /** Modules switched on for the whole platform (core modules are always on, even if missing here). */
+  enabledModules: ModuleKey[];
+  roles: RoleRecord[];
+  plans: Plan[];
+  accounts: AccountRecord[];
+  memberships: TenantMembership[];
   facilities: FacilityRecord[];
-  users: UserRecord[];
+  payments: Payment[];
+  tickets: SupportTicket[];
+  /** Every important change, platform-wide. A facility's Activity tab shows its own entries. */
+  auditLog: AuditEvent[];
 }
 
 export function readMockDb(): MockDatabase {
@@ -54,6 +65,11 @@ export function writeMockDb(database: MockDatabase): void {
 /** Pretends to wait for a network request, so loading states can be seen. */
 export function fakeNetworkDelay(milliseconds = 600) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+/** A simple random first password, e.g. "Mf-4k9x2a". Mock only. */
+export function createTemporaryPassword(): string {
+  return `Mf-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 /** Creates a short unique id, e.g. "fac-1a2b3c4d". */
