@@ -26,7 +26,7 @@ export function FilterTabs<TValue extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex rounded-lg bg-slate-100 p-1"
+      className="inline-flex flex-wrap rounded-lg bg-muted p-1"
     >
       {tabs.map((tab) => {
         const isSelected = tab.value === value;
@@ -39,13 +39,13 @@ export function FilterTabs<TValue extends string>({
             className={cn(
               "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition",
               isSelected
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900",
+                ? "bg-surface text-fg shadow-sm"
+                : "text-fg-muted hover:text-fg",
             )}
           >
             {tab.label}
             {tab.count !== undefined && (
-              <span className="text-xs text-slate-400 tabular-nums">
+              <span className="text-xs text-fg-subtle tabular-nums">
                 {tab.count}
               </span>
             )}

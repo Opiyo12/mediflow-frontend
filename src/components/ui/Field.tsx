@@ -31,7 +31,7 @@ export function Field({
       <label
         htmlFor={id}
         className={cn(
-          "mb-1.5 block text-sm font-medium text-slate-700",
+          "mb-1.5 block text-sm font-medium text-fg",
           hideLabel && "sr-only",
         )}
       >
@@ -45,7 +45,7 @@ export function Field({
           id={getFieldMessageId(id)}
           className={cn(
             "mt-1.5 text-xs",
-            error ? "text-danger" : "text-slate-500",
+            error ? "text-danger" : "text-fg-muted",
           )}
         >
           {message}

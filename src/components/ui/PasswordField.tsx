@@ -27,7 +27,7 @@ export function PasswordField(props: PasswordFieldProps) {
       type="button"
       onClick={() => setIsVisible(!isVisible)}
       aria-label={isVisible ? "Hide password" : "Show password"}
-      className="rounded-md p-2 text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-primary"
+      className="rounded-md p-2 text-fg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-primary"
     >
       {isVisible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
     </button>

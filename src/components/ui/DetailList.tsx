@@ -11,10 +11,10 @@ export function DetailList({ items }: { items: DetailItem[] }) {
     <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
       {items.map((item) => (
         <div key={item.label}>
-          <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+          <dt className="text-xs font-medium tracking-wide text-fg-muted uppercase">
             {item.label}
           </dt>
-          <dd className="mt-1 text-sm text-slate-900">{item.value}</dd>
+          <dd className="mt-1 text-sm text-fg">{item.value || "—"}</dd>
         </div>
       ))}
     </dl>

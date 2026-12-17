@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "@/i18n";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
@@ -30,9 +31,11 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
+
   return (
     <Modal isOpen={isOpen} title={title} onClose={onClose}>
-      <div className="text-sm text-slate-600">{message}</div>
+      <div className="text-sm text-fg-muted">{message}</div>
 
       {error && (
         <div className="mt-4">
@@ -42,7 +45,7 @@ export function ConfirmDialog({
 
       <div className="mt-6 flex justify-end gap-3">
         <Button variant="secondary" onClick={onClose} disabled={isLoading}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button variant={tone} onClick={onConfirm} isLoading={isLoading}>
           {confirmLabel}
