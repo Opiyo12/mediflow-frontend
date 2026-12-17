@@ -1,4 +1,4 @@
-import type { UserRole } from "./types";
+import type { FacilityRole, UserRole } from "./types";
 
 /** Human-friendly names for each role, for display in the UI. */
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -11,3 +11,14 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   pharmacist: "Pharmacist",
   cashier: "Cashier",
 };
+
+/** Every role a person can have inside a facility (everyone except the super admin). */
+export const FACILITY_ROLES: FacilityRole[] = [
+  "facility_admin",
+  "receptionist",
+  "nurse",
+  "doctor",
+  "lab_technician",
+  "pharmacist",
+  "cashier",
+];

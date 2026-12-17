@@ -14,6 +14,9 @@ export type UserRole =
   | "pharmacist"
   | "cashier";
 
+/** The roles a person can have inside a facility (everything except super admin). */
+export type FacilityRole = Exclude<UserRole, "super_admin">;
+
 /** The facility a user works in. */
 export interface UserFacility {
   id: string;

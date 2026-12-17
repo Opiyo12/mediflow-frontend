@@ -34,7 +34,7 @@ export function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // The page the user tried to open before being sent to login (see ProtectedRoute).
-  const redirectTo: string = location.state?.from ?? ROUTES.dashboard;
+  const redirectTo: string = location.state?.from ?? ROUTES.home;
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const { name, value, type, checked } = event.target;
@@ -107,7 +107,7 @@ export function LoginForm() {
           />
           <Link
             to={ROUTES.forgotPassword}
-            className="text-sm font-medium text-primary hover:text-primary-dark hover:underline"
+            className="text-sm font-medium text-primary hover:text-primary-hover hover:underline"
           >
             Forgot password?
           </Link>

@@ -12,7 +12,7 @@ interface ProtectedRouteProps {
  * Wraps pages that need a signed-in user.
  *  - Signed-out visitors go to the login page. We remember where they were
  *    going (`from`) so login can bring them back there afterwards.
- *  - Signed-in users without an allowed role go to the dashboard.
+ *  - Signed-in users without an allowed role go to their home page.
  */
 export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const { user } = useAuth();
@@ -25,7 +25,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to={ROUTES.dashboard} replace />;
+    return <Navigate to={ROUTES.home} replace />;
   }
 
   return <Outlet />;
