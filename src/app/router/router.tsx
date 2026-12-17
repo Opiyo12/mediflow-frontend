@@ -1,0 +1,123 @@
+import { createBrowserRouter } from "react-router";
+import { ROUTES } from "@/config/routes";
+import {
+  FACILITY_ROLES,
+  ForgotPasswordPage,
+  GuestRoute,
+  HomeRedirect,
+  LoginPage,
+  ProtectedRoute,
+} from "@/features/auth";
+import { FacilityDashboardPage } from "@/features/facility/dashboard";
+import { AuditLogsPage } from "@/features/super-admin/audit-logs";
+import { PlatformDashboardPage } from "@/features/super-admin/dashboard";
+import {
+  FacilitiesPage,
+  FacilityDetailsPage,
+  RegisterFacilityPage,
+} from "@/features/super-admin/facilities";
+import { ModuleManagementPage } from "@/features/super-admin/modules";
+import { ReportsPage } from "@/features/super-admin/reports";
+import { RolesPermissionsPage } from "@/features/super-admin/roles";
+import { SubscriptionsPage } from "@/features/super-admin/subscriptions";
+import { SupportPage, TicketDetailsPage } from "@/features/super-admin/support";
+import { GlobalUsersPage, UserDetailsPage } from "@/features/super-admin/users";
+import { ComingSoonPage } from "@/pages/ComingSoonPage";
+import { NotFoundPage } from "@/pages/NotFoundPage";
+import { AuthLayout } from "../layouts/AuthLayout";
+import { FacilityLayout } from "../layouts/FacilityLayout";
+import { SuperAdminLayout } from "../layouts/SuperAdminLayout";
+import { PLANNED_PLATFORM_PAGES } from "./plannedPages";
+
+/**
+ * All pages of the app, in three groups:
+ *   1. Signed-out pages (login)         -> AuthLayout
+ *   2. Super admin pages (/platform/..) -> SuperAdminLayout
+ *   3. Facility staff pages             -> FacilityLayout
+ * To add a page, add it to its group (and to that layout's menu).
+ */
+export const router = createBrowserRouter([
+  // 1. Pages for signed-OUT visitors only
+  {
+    element: <GuestRoute />,
+    children: [
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: ROUTES.login, element: <LoginPage /> },
+          { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+        ],
+      },
+    ],
+  },
+
+  // Pages for signed-IN users
+  {
+    element: <ProtectedRoute />,
+    children: [
+      // "/" sends each user to their own home page
+      { path: ROUTES.home, element: <HomeRedirect /> },
+
+      // 2. Super admin
+      {
+        element: <ProtectedRoute allowedRoles={["super_admin"]} />,
+        children: [
+          {
+            element: <SuperAdminLayout />,
+            children: [
+              {
+                path: ROUTES.platformDashboard,
+                element: <PlatformDashboardPage />,
+              },
+              { path: ROUTES.facilities, element: <FacilitiesPage /> },
+              { path: ROUTES.newFacility, element: <RegisterFacilityPage /> },
+              {
+                path: ROUTES.facilityDetails,
+                element: <FacilityDetailsPage />,
+              },
+              {
+                path: ROUTES.moduleManagement,
+                element: <ModuleManagementPage />,
+              },
+              {
+                path: ROUTES.rolesPermissions,
+                element: <RolesPermissionsPage />,
+              },
+              { path: ROUTES.globalUsers, element: <GlobalUsersPage /> },
+              { path: ROUTES.userDetails, element: <UserDetailsPage /> },
+              { path: ROUTES.subscriptions, element: <SubscriptionsPage /> },
+              { path: ROUTES.reports, element: <ReportsPage /> },
+              { path: ROUTES.auditLogs, element: <AuditLogsPage /> },
+              { path: ROUTES.support, element: <SupportPage /> },
+              { path: ROUTES.supportTicket, element: <TicketDetailsPage /> },
+              // Menu items whose pages are not built yet
+              ...PLANNED_PLATFORM_PAGES.map((page) => ({
+                path: page.path,
+                element: <ComingSoonPage {...page} />,
+              })),
+            ],
+          },
+        ],
+      },
+
+      // 3. Facility staff
+      {
+        element: <ProtectedRoute allowedRoles={FACILITY_ROLES} />,
+        children: [
+          {
+            element: <FacilityLayout />,
+            children: [
+              {
+                path: ROUTES.facilityDashboard,
+                element: <FacilityDashboardPage />,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // Any unknown URL
+  { path: "*", element: <NotFoundPage /> },
+]);

@@ -4,16 +4,29 @@
  * only ever needs to change in one place.
  *
  * For URLs with a parameter, build the link with React Router's generatePath:
- *   generatePath(ROUTES.facilityDetails, { facilityId: "fac-1" })  ->  "/facilities/fac-1"
+ *   generatePath(ROUTES.facilityDetails, { facilityId: "fac-1" })  ->  "/platform/facilities/fac-1"
  */
 export const ROUTES = {
+  /** Sends each signed-in user to their own home page (see HomeRedirect). */
   home: "/",
   login: "/login",
   forgotPassword: "/forgot-password",
-  dashboard: "/dashboard",
 
-  // Platform (super admin)
-  facilities: "/facilities",
-  newFacility: "/facilities/new",
-  facilityDetails: "/facilities/:facilityId",
+  // Super admin: the MediFlow platform
+  platformDashboard: "/platform",
+  facilities: "/platform/facilities",
+  newFacility: "/platform/facilities/new",
+  facilityDetails: "/platform/facilities/:facilityId",
+  globalUsers: "/platform/users",
+  userDetails: "/platform/users/:accountId",
+  moduleManagement: "/platform/modules",
+  rolesPermissions: "/platform/roles",
+  subscriptions: "/platform/subscriptions",
+  reports: "/platform/reports",
+  auditLogs: "/platform/audit-logs",
+  support: "/platform/support",
+  supportTicket: "/platform/support/:ticketId",
+
+  // Facility staff: inside one facility
+  facilityDashboard: "/dashboard",
 } as const;
