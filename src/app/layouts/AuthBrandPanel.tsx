@@ -8,43 +8,22 @@ import {
 } from "lucide-react";
 import doctorsIllustration from "@/assets/images/doctors-illustration.svg";
 import { Logo } from "@/components/brand/Logo";
+import { useTranslation } from "@/i18n";
 
-/** The main MediFlow modules, shown as cards on the login screen. */
+/** The main MediFlow modules, shown as cards on the login screen (texts in translations/en/auth.ts). */
 const MODULES = [
-  {
-    icon: UserPlus,
-    title: "Registration",
-    text: "Find and register patients fast",
-  },
-  {
-    icon: ClipboardList,
-    title: "Queue & Triage",
-    text: "Track every patient from arrival",
-  },
-  {
-    icon: Stethoscope,
-    title: "Consultation",
-    text: "Diagnoses and e-prescriptions",
-  },
-  {
-    icon: FlaskConical,
-    title: "Laboratory",
-    text: "Results sent straight to the doctor",
-  },
-  {
-    icon: Pill,
-    title: "Pharmacy",
-    text: "Dispensing, stock and expiry alerts",
-  },
-  {
-    icon: ReceiptText,
-    title: "Billing",
-    text: "Invoices, payments and insurance",
-  },
-];
+  { icon: UserPlus, key: "registration" },
+  { icon: ClipboardList, key: "queue" },
+  { icon: Stethoscope, key: "consultation" },
+  { icon: FlaskConical, key: "laboratory" },
+  { icon: Pill, key: "pharmacy" },
+  { icon: ReceiptText, key: "billing" },
+] as const;
 
 /** Left side of the auth pages (large screens only): branding and module overview. */
 export function AuthBrandPanel() {
+  const { t } = useTranslation();
+
   return (
     <aside className="hidden w-1/2 flex-col justify-between bg-cyan-900 p-10 text-white lg:flex xl:p-14">
       <Logo variant="light" />
@@ -54,11 +33,9 @@ export function AuthBrandPanel() {
         <div className="flex items-center justify-between gap-6">
           <div>
             <h2 className="text-3xl leading-tight font-semibold">
-              Hospital operations, organised.
+              {t("brand.headline")}
             </h2>
-            <p className="mt-2 text-cyan-100">
-              Every department, one connected system.
-            </p>
+            <p className="mt-2 text-cyan-100">{t("brand.subline")}</p>
           </div>
           <img
             src={doctorsIllustration}
@@ -69,18 +46,18 @@ export function AuthBrandPanel() {
 
         {/* Module cards */}
         <ul className="mt-10 grid grid-cols-2 gap-3">
-          {MODULES.map(({ icon: Icon, title, text }) => (
+          {MODULES.map(({ icon: Icon, key }) => (
             <li
-              key={title}
+              key={key}
               className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="text-sm font-semibold">{title}</h3>
+                <h3 className="text-sm font-semibold">{t(`brand.${key}`)}</h3>
                 <p className="mt-0.5 text-xs leading-relaxed text-cyan-100">
-                  {text}
+                  {t(`brand.${key}Text`)}
                 </p>
               </div>
             </li>
@@ -88,9 +65,7 @@ export function AuthBrandPanel() {
         </ul>
       </div>
 
-      <p className="text-xs text-cyan-200">
-        For authorised hospital staff only
-      </p>
+      <p className="text-xs text-cyan-200">{t("brand.footer")}</p>
     </aside>
   );
 }

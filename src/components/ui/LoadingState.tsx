@@ -1,7 +1,9 @@
 import { LoaderCircle } from "lucide-react";
+import { useTranslation } from "@/i18n";
 
 /** A centred spinner with a short message, shown while data loads. */
-export function LoadingState({ label = "Loading…" }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
@@ -11,7 +13,7 @@ export function LoadingState({ label = "Loading…" }: { label?: string }) {
         className="size-5 animate-spin text-primary"
         aria-hidden="true"
       />
-      {label}
+      {label ?? t("common.loading")}
     </div>
   );
 }

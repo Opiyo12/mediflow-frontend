@@ -1,0 +1,261 @@
+import type { facilitiesEn } from "../en/facilities";
+import type { Translations } from "../types";
+
+/* Medical facilities: French texts. */
+export const facilitiesFr: Translations<typeof facilitiesEn> = {
+  // Facility statuses
+  "facilityStatus.pending": "En attente d'activation",
+  "facilityStatus.active": "Actif",
+  "facilityStatus.suspended": "Suspendu",
+  "facilityStatus.closed": "Archivé",
+
+  // Facility types, banners, actions and departments
+  "facilityType.hospital": "Hôpital",
+  "facilityType.medical_center": "Centre médical",
+  "facilityType.clinic": "Clinique",
+  "facilityType.pharmacy": "Pharmacie",
+  "facilityType.laboratory": "Laboratoire",
+  "facilityBanner.pending":
+    "Cet établissement attend son activation. Son personnel ne peut pas encore se connecter.",
+  "facilityBanner.suspended":
+    "Cet établissement est suspendu. Son personnel ne peut pas se connecter avant sa réactivation.",
+  "facilityBanner.closed":
+    "Cet établissement est fermé et archivé. Vous pouvez le restaurer ou le supprimer définitivement.",
+  "facilityAction.activate.label": "Activer l'établissement",
+  "facilityAction.activate.confirmTitle": "Activer cet établissement ?",
+  "facilityAction.activate.confirmLabel": "Activer",
+  "facilityAction.activate.message":
+    "{name} est mis en service. Son administrateur peut se connecter et commencer à ajouter le personnel.",
+  "facilityAction.suspend.label": "Suspendre l'établissement",
+  "facilityAction.suspend.confirmTitle": "Suspendre cet établissement ?",
+  "facilityAction.suspend.confirmLabel": "Suspendre",
+  "facilityAction.suspend.message":
+    "Le personnel de {name} sera déconnecté et ne pourra plus se connecter avant la réactivation. Aucune donnée n'est perdue.",
+  "facilityAction.reinstate.label": "Réactiver l'établissement",
+  "facilityAction.reinstate.confirmTitle": "Réactiver cet établissement ?",
+  "facilityAction.reinstate.confirmLabel": "Réactiver",
+  "facilityAction.reinstate.message":
+    "Le personnel de {name} pourra de nouveau se connecter.",
+  "facilityAction.close.label": "Fermer et archiver",
+  "facilityAction.close.confirmTitle": "Fermer et archiver cet établissement ?",
+  "facilityAction.close.confirmLabel": "Fermer et archiver",
+  "facilityAction.close.message":
+    "{name} sera fermé et placé dans les archives. Son personnel ne pourra plus se connecter. Vous pourrez le restaurer plus tard.",
+  "facilityAction.restore.label": "Restaurer l'établissement",
+  "facilityAction.restore.confirmTitle": "Restaurer cet établissement ?",
+  "facilityAction.restore.confirmLabel": "Restaurer",
+  "facilityAction.restore.message":
+    "{name} sort des archives et redevient un établissement actif.",
+  "department.opd": "Consultations externes",
+  "department.emergency": "Urgences",
+  "department.inpatient": "Hospitalisation",
+  "department.maternity": "Maternité",
+  "department.paediatrics": "Pédiatrie",
+  "department.surgery": "Chirurgie",
+  "department.laboratory": "Laboratoire",
+  "department.pharmacy": "Pharmacie",
+  "department.radiology": "Radiologie",
+  "department.dental": "Dentaire",
+  "department.eye": "Ophtalmologie",
+  "department.billing": "Facturation et comptabilité",
+  "facilities.title": "Établissements de santé",
+  "facilities.description":
+    "Hôpitaux, cliniques et centres de santé qui utilisent MediFlow.",
+  "facilities.register": "Enregistrer un établissement",
+  "facilities.loading": "Chargement des établissements…",
+  "facilities.emptyTitle": "Aucun établissement pour le moment",
+  "facilities.emptyDescription":
+    "Enregistrez le premier hôpital ou la première clinique pour commencer à utiliser MediFlow.",
+  "facilities.stats.staffInUse.one": "{count} compte du personnel utilisé",
+  "facilities.stats.staffInUse.other": "{count} comptes du personnel utilisés",
+  "facilities.stats.pendingHint": "En attente de votre activation",
+  "facilities.stats.suspendedHint": "Connexion bloquée",
+  "facilities.stats.archivedHint": "Fermés, peuvent être restaurés",
+  "facilities.filterByStatus": "Filtrer par statut",
+  "facilities.filter.all": "Tous",
+  "facilities.filter.pending": "En attente",
+  "facilities.search": "Rechercher des établissements",
+  "facilities.searchPlaceholder":
+    "Nom, n° d'enregistrement, lieu ou administrateur",
+  "facilities.typeFilter": "Type d'établissement",
+  "facilities.allTypes": "Tous les types",
+  "facilities.planFilter": "Formule",
+  "facilities.allPlans": "Toutes les formules",
+  "facilities.noMatchTitle": "Aucun établissement correspondant",
+  "facilities.noMatchDescription":
+    "Essayez une autre recherche ou modifiez les filtres.",
+  "facilities.clearFilters": "Effacer les filtres",
+  "facilities.col.facility": "Établissement",
+  "facilities.col.location": "Lieu",
+  "facilities.col.administrator": "Administrateur",
+  "facilities.col.plan": "Formule",
+  "facilities.col.status": "Statut",
+  "facilities.delete.title": "Supprimer définitivement l'établissement ?",
+  "facilities.delete.message":
+    "{name}, ses liens avec le personnel et son historique seront supprimés définitivement. Cette action est irréversible.",
+  "facilities.delete.accountsKept":
+    "Les comptes des personnes sont conservés, car elles peuvent travailler dans d'autres établissements.",
+  "facilities.delete.typeToConfirm": "Saisissez « {name} » pour confirmer",
+  "facilities.delete.confirm": "Supprimer définitivement",
+  "facilities.details.loading": "Chargement de l'établissement…",
+  "facilities.details.notFound": "Cet établissement est introuvable.",
+  "facilities.details.manage": "Gérer",
+  "facilities.details.manageLabel": "Gérer l'établissement",
+  "facilities.details.sections": "Sections de l'établissement",
+  "facilities.tab.overview": "Aperçu",
+  "facilities.tab.administration": "Administration",
+  "facilities.tab.modules": "Modules",
+  "facilities.tab.staff": "Personnel",
+  "facilities.tab.subscription": "Abonnement",
+  "facilities.tab.activity": "Activité",
+  "facilities.tab.configuration": "Configuration",
+  "facilities.field.name": "Nom",
+  "facilities.field.facilityName": "Nom de l'établissement",
+  "facilities.field.registrationNo": "N° d'enregistrement",
+  "facilities.field.registrationNumber": "Numéro d'enregistrement",
+  "facilities.field.type": "Type",
+  "facilities.field.registeredOn": "Enregistré le",
+  "facilities.field.phone": "Téléphone",
+  "facilities.field.email": "E-mail",
+  "facilities.field.address": "Adresse",
+  "facilities.field.plan": "Formule",
+  "facilities.field.deployment": "Déploiement",
+  "facilities.field.staff": "Personnel",
+  "facilities.field.modules": "Modules",
+  "facilities.field.departments": "Services",
+  "facilities.field.fullName": "Nom complet",
+  "facilities.field.city": "Ville",
+  "facilities.field.country": "Pays",
+  "facilities.field.role": "Rôle",
+  "facilities.field.account": "Compte",
+  "facilities.field.serverAddress": "Adresse du serveur",
+  "facilities.field.password": "Mot de passe",
+  "facilities.overview.registration": "Informations d'enregistrement",
+  "facilities.overview.atAGlance": "En bref",
+  "facilities.overview.adminRole": "Administrateur de l'établissement",
+  "facilities.overview.accounts.one": "{count} compte",
+  "facilities.overview.accounts.other": "{count} comptes",
+  "facilities.overview.modulesOn.one": "{count} module activé",
+  "facilities.overview.modulesOn.other": "{count} modules activés",
+  "facilities.admins.title": "Administrateurs de l'établissement",
+  "facilities.admins.noneTitle": "Aucun administrateur",
+  "facilities.admins.noneDescription":
+    "Cet établissement n'a pas encore d'administrateur.",
+  "facilities.admins.since": "Depuis le {date}",
+  "facilities.admins.whatTitle": "Le rôle d'un administrateur",
+  "facilities.admins.what1": "Ajoute et retire le personnel",
+  "facilities.admins.what2": "Attribue un rôle à chaque personne",
+  "facilities.admins.what3": "Gère les paramètres de l'établissement",
+  "facilities.admins.sharedNote":
+    "Son compte est commun à tout MediFlow : une même personne peut gérer plusieurs établissements.",
+  "facilities.staff.loading": "Chargement du personnel…",
+  "facilities.staff.title": "Personnel",
+  "facilities.staff.description.one":
+    "{count} personne · gérée par l'administrateur de l'établissement",
+  "facilities.staff.description.other":
+    "{count} personnes · gérées par l'administrateur de l'établissement",
+  "facilities.staff.emptyTitle": "Aucun personnel pour le moment",
+  "facilities.staff.emptyDescription":
+    "L'administrateur ajoute le personnel une fois l'établissement activé.",
+  "facilities.staff.joined": "Arrivée",
+  "facilities.staff.active": "Actif",
+  "facilities.staff.inactive": "Inactif",
+  "facilities.config.title": "Configuration",
+  "facilities.config.description":
+    "Choisissez les modules et les services utilisés par cet établissement.",
+  "facilities.config.archived":
+    "Un établissement archivé ne peut pas être modifié. Restaurez-le d'abord.",
+  "facilities.config.saved": "Configuration enregistrée.",
+  "facilities.config.save": "Enregistrer les modifications",
+  "facilities.config.modulesHint":
+    "Les parties de MediFlow que cet établissement utilisera. Les modules de base sont toujours activés.",
+  "facilities.config.notInPlanHint":
+    "Les modules marqués « Hors formule {plan} » nécessitent une formule supérieure.",
+  "facilities.config.notInPlan": "Hors formule {plan}",
+  "facilities.config.departmentsHint":
+    "Servent à organiser le personnel et les files d'attente des patients.",
+  "facilities.modulesTab.count": "{on} modules activés sur {total} disponibles",
+  "facilities.modulesTab.change": "Modifier les modules",
+  "facilities.activity.loading": "Chargement de l'activité…",
+  "facilities.activity.title": "Activité",
+  "facilities.activity.description":
+    "Toutes les modifications apportées à cet établissement.",
+  "facilities.activity.emptyTitle": "Aucune activité pour le moment",
+  "facilities.activity.emptyDescription":
+    "Les modifications de cet établissement apparaîtront ici.",
+  "facilities.wizard.title": "Enregistrer un établissement",
+  "facilities.wizard.description":
+    "Ajoutez un hôpital ou une clinique à MediFlow et confiez-le à son administrateur.",
+  "facilities.wizard.pageTitle": "Enregistrer un établissement",
+  "facilities.wizard.donePageTitle": "Établissement enregistré",
+  "facilities.wizard.step.details": "Informations",
+  "facilities.wizard.step.admin": "Administrateur",
+  "facilities.wizard.step.plan": "Formule",
+  "facilities.wizard.step.configuration": "Configuration",
+  "facilities.wizard.step.review": "Vérification",
+  "facilities.wizard.hint.details":
+    "Le nom officiel, l'enregistrement et les coordonnées de l'établissement.",
+  "facilities.wizard.hint.admin":
+    "La personne qui gérera cet établissement sur MediFlow.",
+  "facilities.wizard.hint.plan":
+    "Comment l'établissement paie et où MediFlow fonctionne.",
+  "facilities.wizard.hint.configuration":
+    "Les modules et les services que l'établissement utilisera.",
+  "facilities.wizard.hint.review": "Vérifiez tout, puis enregistrez.",
+  "facilities.wizard.back": "Retour",
+  "facilities.wizard.continue": "Continuer",
+  "facilities.wizard.saveAsPending": "Enregistrer en attente",
+  "facilities.wizard.registerAndActivate": "Enregistrer et activer",
+  "facilities.wizard.loadingPlans": "Chargement des formules…",
+  "facilities.wizard.namePlaceholder": "ex. Hôpital général de Riverside",
+  "facilities.wizard.registrationHint":
+    "Le numéro de licence délivré par le ministère de la Santé.",
+  "facilities.wizard.typePlaceholder": "Choisissez un type",
+  "facilities.wizard.contact": "Contact",
+  "facilities.wizard.physicalAddress": "Adresse physique",
+  "facilities.wizard.street": "Rue et bâtiment",
+  "facilities.wizard.region": "Région / district",
+  "facilities.wizard.adminAccount": "Compte de l'administrateur",
+  "facilities.wizard.newAccountTitle": "Créer un nouveau compte",
+  "facilities.wizard.newAccountDescription":
+    "Pour une personne qui découvre MediFlow.",
+  "facilities.wizard.existingAccountTitle": "Utiliser un compte existant",
+  "facilities.wizard.existingAccountDescription":
+    "Pour une personne qui utilise déjà MediFlow.",
+  "facilities.wizard.fullNamePlaceholder": "ex. Grace Miller",
+  "facilities.wizard.adminEmailHint": "Cette adresse sert à se connecter.",
+  "facilities.wizard.lookupEmail": "E-mail du compte",
+  "facilities.wizard.findAccount": "Rechercher le compte",
+  "facilities.wizard.accountFound": "Compte trouvé",
+  "facilities.wizard.accountNotFound":
+    "Aucun compte n'utilise cet e-mail. Vérifiez l'orthographe ou créez plutôt un nouveau compte.",
+  "facilities.wizard.roleNoteBefore": "L'administrateur reçoit le rôle",
+  "facilities.wizard.roleNoteAfter":
+    "dans cet établissement uniquement. Il ajoutera lui-même le reste du personnel.",
+  "facilities.wizard.serverHint":
+    "L'adresse du serveur MediFlow propre à l'établissement.",
+  "facilities.wizard.edit": "Modifier",
+  "facilities.wizard.reviewDetails": "Informations de l'établissement",
+  "facilities.wizard.reviewPlan": "Formule et déploiement",
+  "facilities.wizard.existingAccount": "Compte existant (réutilisé)",
+  "facilities.wizard.newAccount": "Un nouveau compte sera créé",
+  "facilities.validation.typeRequired": "Choisissez le type d'établissement.",
+  "facilities.validation.findAccountFirst":
+    "Recherchez d'abord le compte de l'administrateur par e-mail.",
+  "facilities.validation.moduleRequired": "Choisissez au moins un module.",
+  "facilities.validation.departmentRequired": "Choisissez au moins un service.",
+  "facilities.validation.serverUrl":
+    "Saisissez l'adresse du serveur, en commençant par https://",
+  "facilities.done.title": "{name} est enregistré",
+  "facilities.done.activeMessage":
+    "{admin} peut maintenant se connecter et prendre le relais : ajouter le personnel et configurer l'établissement.",
+  "facilities.done.pendingMessage":
+    "Enregistré en attente. Activez-le depuis la page de l'établissement quand il est prêt.",
+  "facilities.done.signIn": "Connexion de l'administrateur",
+  "facilities.done.sentByEmail": "Envoyé par e-mail",
+  "facilities.done.existingPassword": "Son mot de passe actuel",
+  "facilities.done.shareNote":
+    "Transmettez ce premier mot de passe à l'administrateur de façon sécurisée. Dans le système réel, il reçoit plutôt une invitation par e-mail.",
+  "facilities.done.registerAnother": "En enregistrer un autre",
+  "facilities.done.openFacility": "Ouvrir l'établissement",
+};

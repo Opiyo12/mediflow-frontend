@@ -17,7 +17,7 @@ import type { NavGroup } from "./sidebar-layout/navigation";
 /*
   The super admin's side of MediFlow: managing the whole platform.
   To add a platform page, add it to this menu and to the super admin routes in router.tsx.
-  Labels are translation keys: add new ones to src/i18n/translations/en.ts and fr.ts.
+  Labels are translation keys: add new ones to src/i18n/translations/en/common.ts and fr/common.ts.
 */
 const SUPER_ADMIN_MENU: NavGroup[] = [
   {

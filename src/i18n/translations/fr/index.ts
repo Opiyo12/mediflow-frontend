@@ -1,0 +1,27 @@
+import type { TranslationKey } from "../en";
+import { commonFr } from "./common";
+import { facilitiesFr } from "./facilities";
+import { usersFr } from "./users";
+import { plansFr } from "./plans";
+import { auditFr } from "./audit";
+import { supportFr } from "./support";
+import { reportsFr } from "./reports";
+import { authFr } from "./auth";
+import { dashboardFr } from "./dashboard";
+import { modulesFr } from "./modules";
+import { rolesFr } from "./roles";
+
+/* French texts: the same keys as ../en, one file per area. */
+export const fr: Record<TranslationKey, string> = {
+  ...commonFr,
+  ...facilitiesFr,
+  ...usersFr,
+  ...plansFr,
+  ...auditFr,
+  ...supportFr,
+  ...reportsFr,
+  ...authFr,
+  ...dashboardFr,
+  ...modulesFr,
+  ...rolesFr,
+};

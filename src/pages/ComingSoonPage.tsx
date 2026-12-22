@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight, Check } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge, Card, PageHeader } from "@/components/ui";
+import { useTranslation } from "@/i18n";
 
 export interface ComingSoonPageProps {
   title: string;
@@ -21,6 +22,8 @@ export function ComingSoonPage({
   plans,
   availableNow,
 }: ComingSoonPageProps) {
+  const { t } = useTranslation();
+
   return (
     <>
       <title>{`${title} | MediFlow`}</title>
@@ -32,9 +35,9 @@ export function ComingSoonPage({
             <Icon className="size-6" aria-hidden="true" />
           </span>
           <div>
-            <Badge tone="info">Coming soon</Badge>
+            <Badge tone="info">{t("comingSoon.badge")}</Badge>
             <h2 className="mt-2 text-base font-semibold text-fg">
-              What you'll be able to do here
+              {t("comingSoon.heading")}
             </h2>
             <ul className="mt-3 space-y-2">
               {plans.map((plan) => (

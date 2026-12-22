@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { LanguageContext } from "./LanguageContext";
-import type { TranslationValues } from "./LanguageContext";
+import type { PluralForm, TranslationValues } from "./LanguageContext";
 import { TRANSLATIONS } from "./languages";
 import type { Language } from "./languages";
 import type { TranslationKey } from "./translations/en";
@@ -34,8 +34,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  function plural(count: number): PluralForm {
+    const rules = new Intl.PluralRules(language === "fr" ? "fr-FR" : "en-GB");
+    return rules.select(count) === "one" ? "one" : "other";
+  }
+
   return (
-    <LanguageContext value={{ language, setLanguage, t }}>
+    <LanguageContext value={{ language, setLanguage, t, plural }}>
       {children}
     </LanguageContext>
   );

@@ -9,7 +9,7 @@ import type { NavGroup } from "./sidebar-layout/navigation";
   The facility side of MediFlow: the staff of one hospital or clinic.
   To add a facility module (staff, patients, pharmacy, ...), add it to this menu
   and to the facility routes in router.tsx.
-  Labels are translation keys: add new ones to src/i18n/translations/en.ts and fr.ts.
+  Labels are translation keys: add new ones to src/i18n/translations/en/common.ts and fr/common.ts.
 */
 const FACILITY_MENU: NavGroup[] = [
   {

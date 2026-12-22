@@ -1,25 +1,5 @@
 /** Small helpers that turn data into friendly text for the UI. */
 
-/** "2026-12-15T08:00:00Z" -> "15 Dec 2026" */
-export function formatDate(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-/** "2026-12-15T14:05:00Z" -> "15 Dec 2026, 14:05" */
-export function formatDateTime(isoDate: string): string {
-  return new Date(isoDate).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /** The browser's name for each app language, used to format dates. */
 const LOCALES = { en: "en-GB", fr: "fr-FR" } as const;
 
@@ -95,19 +75,13 @@ export function getFirstName(fullName: string): string {
   return fullName.split(" ")[0];
 }
 
-/** pluralize(1, "account") -> "1 account", pluralize(3, "account") -> "3 accounts" */
-export function pluralize(
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
-/** "Good morning" / "Good afternoon" / "Good evening", based on the current time. */
-export function getGreeting(): string {
+/**
+ * The greeting for the current time of day, as a translation key:
+ *   t(getGreetingKey(), { name: "Grace" }) -> "Good morning, Grace" / "Bonjour, Grace"
+ */
+export function getGreetingKey() {
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return "greeting.morning";
+  if (hour < 17) return "greeting.afternoon";
+  return "greeting.evening";
 }
