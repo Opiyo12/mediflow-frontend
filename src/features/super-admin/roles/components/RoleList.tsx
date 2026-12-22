@@ -1,9 +1,9 @@
 import { Lock } from "lucide-react";
 import { Badge } from "@/components/ui";
-import { countPermissions } from "@/features/roles";
+import { countPermissions, useRoleText } from "@/features/roles";
 import type { Role } from "@/features/roles";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/cn";
-import { pluralize } from "@/lib/format";
 
 interface RoleListProps {
   roles: Role[];
@@ -13,8 +13,11 @@ interface RoleListProps {
 
 /** The list of roles on the left. Click a role to see and edit its permissions. */
 export function RoleList({ roles, selectedRoleId, onSelect }: RoleListProps) {
+  const { t, plural } = useTranslation();
+  const { roleName } = useRoleText();
+
   return (
-    <nav aria-label="Roles" className="space-y-1.5">
+    <nav aria-label={t("roles.listTitle")} className="space-y-1.5">
       {roles.map((role) => {
         const isSelected = role.id === selectedRoleId;
         return (
@@ -40,20 +43,22 @@ export function RoleList({ roles, selectedRoleId, onSelect }: RoleListProps) {
                 {role.hasFullAccess && (
                   <Lock className="size-3.5 shrink-0" aria-hidden="true" />
                 )}
-                {role.name}
+                {roleName(role)}
               </span>
-              {!role.isBuiltIn && <Badge tone="accent">Custom</Badge>}
+              {!role.isBuiltIn && (
+                <Badge tone="accent">{t("roles.custom")}</Badge>
+              )}
             </span>
             <span className="mt-1 block text-xs text-fg-muted">
               {role.hasFullAccess
-                ? "Full access"
-                : pluralize(
-                    countPermissions(role),
-                    "permission",
-                    "permissions",
-                  )}
+                ? t("roles.fullAccess")
+                : t(`roles.permissionCount.${plural(countPermissions(role))}`, {
+                    count: countPermissions(role),
+                  })}
               {" · "}
-              {pluralize(role.staffCount, "staff member", "staff")}
+              {t(`roles.staffCount.${plural(role.staffCount)}`, {
+                count: role.staffCount,
+              })}
             </span>
           </button>
         );

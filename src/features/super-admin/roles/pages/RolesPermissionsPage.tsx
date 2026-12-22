@@ -10,15 +10,19 @@ import {
   PageHeader,
 } from "@/components/ui";
 import { MODULE_CATALOG, useAvailableModules } from "@/features/modules";
-import { countPermissions, togglePermission } from "@/features/roles";
+import {
+  countPermissions,
+  togglePermission,
+  useRoleText,
+} from "@/features/roles";
 import type {
   NewRoleValues,
   Permission,
   PermissionAction,
   PermissionArea,
 } from "@/features/roles";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
-import { pluralize } from "@/lib/format";
 import { PermissionMatrix } from "../components/PermissionMatrix";
 import { RoleFormDialog } from "../components/RoleFormDialog";
 import { RoleHeader } from "../components/RoleHeader";
@@ -43,6 +47,8 @@ function countDifferences(before: Permission[], after: Permission[]) {
  * The chosen role is kept in the URL (?role=doctor), so a role can be linked to.
  */
 export function RolesPermissionsPage() {
+  const { t, plural } = useTranslation();
+  const { roleName } = useRoleText();
   const { roles, isLoading, error, createRole, updateRole, deleteRole } =
     useRoleList();
   const availableModules = useAvailableModules();
@@ -61,16 +67,17 @@ export function RolesPermissionsPage() {
   const [deleteError, setDeleteError] = useState("");
 
   if (isLoading && !roles) {
-    return <LoadingState label="Loading roles…" />;
+    return <LoadingState label={t("roles.loading")} />;
   }
   if (error || !roles || roles.length === 0) {
-    return <Alert variant="error">{error || "No roles found."}</Alert>;
+    return <Alert variant="error">{error || t("roles.none")}</Alert>;
   }
 
   const selectedRole =
     roles.find((role) => role.id === searchParams.get("role")) ?? roles[0];
   const firstRoleId = roles[0].id;
   const permissions = draft ?? selectedRole.permissions;
+  const selectedName = roleName(selectedRole);
   const changeCount = draft
     ? countDifferences(selectedRole.permissions, draft)
     : 0;
@@ -119,9 +126,7 @@ export function RolesPermissionsPage() {
         permissions: draft,
       });
       setDraft(null);
-      setSavedMessage(
-        `${selectedRole.name} permissions saved. They apply to every facility.`,
-      );
+      setSavedMessage(t("roles.saved", { name: selectedName }));
     } catch (saveFailure) {
       setSaveError(getErrorMessage(saveFailure));
     } finally {
@@ -133,7 +138,7 @@ export function RolesPermissionsPage() {
     if (openForm?.mode === "create") {
       const role = await createRole(values);
       openRole(role.id);
-      setSavedMessage(`${role.name} created. Now choose what it can do.`);
+      setSavedMessage(t("roles.created", { name: role.name }));
     } else {
       await updateRole(selectedRole.id, {
         name: values.name,
@@ -160,10 +165,10 @@ export function RolesPermissionsPage() {
 
   return (
     <>
-      <title>Roles & Permissions | MediFlow</title>
+      <title>{`${t("roles.title")} | MediFlow`}</title>
       <PageHeader
-        title="Roles & Permissions"
-        description="The roles every facility starts with, and what each role is allowed to do."
+        title={t("roles.title")}
+        description={t("roles.description")}
         actions={
           <Button
             onClick={() =>
@@ -178,7 +183,7 @@ export function RolesPermissionsPage() {
             }
           >
             <Plus className="size-4" aria-hidden="true" />
-            New role
+            {t("roles.new")}
           </Button>
         }
       />
@@ -186,8 +191,11 @@ export function RolesPermissionsPage() {
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         {/* Left: the roles */}
         <Card
-          title="Roles"
-          description={`${roles.length} roles · ${roles.filter((role) => !role.isBuiltIn).length} custom`}
+          title={t("roles.listTitle")}
+          description={t("roles.listDescription", {
+            total: roles.length,
+            custom: roles.filter((role) => !role.isBuiltIn).length,
+          })}
           padded={false}
           className="lg:sticky lg:top-24"
         >
@@ -225,7 +233,7 @@ export function RolesPermissionsPage() {
                 setOpenForm({
                   mode: "create",
                   initialValues: {
-                    name: `${selectedRole.name} (copy)`,
+                    name: t("roles.copyName", { name: selectedName }),
                     description: selectedRole.description,
                     copyFromRoleId: selectedRole.id,
                   },
@@ -239,14 +247,12 @@ export function RolesPermissionsPage() {
 
             {selectedRole.hasFullAccess ? (
               <Alert variant="info">
-                {selectedRole.name} can do everything in their own facility, so
-                its permissions can't be changed.
+                {t("roles.fullAccessNote", { name: selectedName })}
               </Alert>
             ) : (
               <p className="flex items-start gap-2 text-sm text-fg-muted">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                Create, Edit, Delete and Approve also give View. A permission
-                only works in facilities that have its module switched on.
+                {t("roles.rulesNote")}
               </p>
             )}
 
@@ -271,13 +277,13 @@ export function RolesPermissionsPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="pl-1 text-sm text-fg">
                   <span className="font-semibold">
-                    {pluralize(
-                      changeCount,
-                      "unsaved change",
-                      "unsaved changes",
-                    )}
+                    {t(`roles.unsaved.${plural(changeCount)}`, {
+                      count: changeCount,
+                    })}
                   </span>{" "}
-                  <span className="text-fg-muted">to {selectedRole.name}</span>
+                  <span className="text-fg-muted">
+                    {t("roles.unsavedTo", { name: selectedName })}
+                  </span>
                 </p>
                 <div className="flex gap-2">
                   <Button
@@ -288,10 +294,10 @@ export function RolesPermissionsPage() {
                     }}
                     disabled={isSaving}
                   >
-                    Discard
+                    {t("roles.discard")}
                   </Button>
                   <Button onClick={handleSave} isLoading={isSaving}>
-                    Save changes
+                    {t("roles.save")}
                   </Button>
                 </div>
               </div>
@@ -312,9 +318,9 @@ export function RolesPermissionsPage() {
 
       <ConfirmDialog
         isOpen={roleWaiting !== null}
-        title={`Discard your changes to ${selectedRole.name}?`}
-        message="The permissions you ticked or unticked haven't been saved."
-        confirmLabel="Discard changes"
+        title={t("roles.discardTitle", { name: selectedName })}
+        message={t("roles.discardMessage")}
+        confirmLabel={t("roles.discardConfirm")}
         tone="danger"
         onConfirm={() => {
           if (roleWaiting) openRole(roleWaiting);
@@ -325,9 +331,9 @@ export function RolesPermissionsPage() {
 
       <ConfirmDialog
         isOpen={isDeleteOpen}
-        title={`Delete the ${selectedRole.name} role?`}
-        message="It will no longer be offered to facilities. This can't be undone."
-        confirmLabel="Delete role"
+        title={t("roles.deleteTitle", { name: selectedName })}
+        message={t("roles.deleteMessage")}
+        confirmLabel={t("roles.deleteConfirm")}
         tone="danger"
         isLoading={isDeleting}
         error={deleteError}

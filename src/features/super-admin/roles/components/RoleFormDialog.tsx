@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Alert, Button, Modal, Select, TextField } from "@/components/ui";
+import { useRoleText } from "@/features/roles";
 import type { NewRoleValues, Role } from "@/features/roles";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 
 interface RoleFormDialogProps {
@@ -25,6 +27,8 @@ export function RoleFormDialog({
   onSubmit,
   onClose,
 }: RoleFormDialogProps) {
+  const { t } = useTranslation();
+  const { roleName } = useRoleText();
   const [values, setValues] = useState(initialValues);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -32,7 +36,7 @@ export function RoleFormDialog({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!values.name.trim()) {
-      setError("Enter a name for the role.");
+      setError(t("roles.form.nameRequired"));
       return;
     }
     setError("");
@@ -48,14 +52,16 @@ export function RoleFormDialog({
   return (
     <Modal
       isOpen
-      title={mode === "create" ? "New role" : "Edit role details"}
+      title={
+        mode === "create" ? t("roles.form.newTitle") : t("roles.form.editTitle")
+      }
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
         <TextField
           id="role-name"
-          label="Name"
-          placeholder="e.g. Radiographer"
+          label={t("roles.form.name")}
+          placeholder={t("roles.form.namePlaceholder")}
           value={values.name}
           onChange={(event) =>
             setValues({ ...values, name: event.target.value })
@@ -64,8 +70,8 @@ export function RoleFormDialog({
         />
         <TextField
           id="role-description"
-          label="What does this role do?"
-          placeholder="e.g. Takes X-rays and scans"
+          label={t("roles.form.description")}
+          placeholder={t("roles.form.descriptionPlaceholder")}
           value={values.description}
           onChange={(event) =>
             setValues({ ...values, description: event.target.value })
@@ -74,18 +80,18 @@ export function RoleFormDialog({
         {mode === "create" && (
           <Select
             id="role-copy-from"
-            label="Start with the permissions of"
-            hint="You can change every permission afterwards."
+            label={t("roles.form.copyFrom")}
+            hint={t("roles.form.copyHint")}
             value={values.copyFromRoleId}
             onChange={(event) =>
               setValues({ ...values, copyFromRoleId: event.target.value })
             }
             options={[
-              { value: "", label: "No role: start empty" },
+              { value: "", label: t("roles.form.startEmpty") },
               ...roles
                 // Facility Admin's full access can't be copied as a list of permissions.
                 .filter((role) => !role.hasFullAccess)
-                .map((role) => ({ value: role.id, label: role.name })),
+                .map((role) => ({ value: role.id, label: roleName(role) })),
             ]}
           />
         )}
@@ -94,10 +100,10 @@ export function RoleFormDialog({
 
         <div className="flex justify-end gap-3 pt-2">
           <Button variant="secondary" onClick={onClose} disabled={isSaving}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" isLoading={isSaving}>
-            {mode === "create" ? "Create role" : "Save details"}
+            {mode === "create" ? t("roles.form.create") : t("roles.form.save")}
           </Button>
         </div>
       </form>

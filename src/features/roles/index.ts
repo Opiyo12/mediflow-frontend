@@ -5,6 +5,7 @@
   by the facility side (to show only what a person may use).
 */
 export { rolesApi } from "./api/rolesApi";
+export { useRoleText } from "./hooks/useRoleText";
 export {
   ALL_PERMISSIONS,
   countPermissions,

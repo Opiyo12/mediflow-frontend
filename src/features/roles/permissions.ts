@@ -1,7 +1,7 @@
 import { Settings, UserCog } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { groupByCategory, MODULE_CATALOG } from "@/features/modules";
-import type { ModuleKey } from "@/features/modules";
+import type { ModuleCategory, ModuleKey } from "@/features/modules";
 import type {
   Permission,
   PermissionAction,
@@ -13,25 +13,25 @@ import type {
   The permission catalog: every area a role can get access to,
   and which actions make sense in each area.
   Areas = every module + two "running the facility" areas (staff, settings).
+  The names are translated: t(`permissionAction.${action}`), and for areas
+  see useRoleText().areaName().
 */
 
-export const PERMISSION_ACTIONS: { key: PermissionAction; label: string }[] = [
-  { key: "view", label: "View" },
-  { key: "create", label: "Create" },
-  { key: "edit", label: "Edit" },
-  { key: "delete", label: "Delete" },
-  { key: "approve", label: "Approve" },
+/** The columns of the permission table, in order. */
+export const PERMISSION_ACTIONS: PermissionAction[] = [
+  "view",
+  "create",
+  "edit",
+  "delete",
+  "approve",
 ];
 
 /** One row of the permission table. */
 export interface PermissionAreaInfo {
   key: PermissionArea;
-  label: string;
   icon: LucideIcon;
   /** The actions that make sense here, e.g. reports can only be viewed. */
   actions: PermissionAction[];
-  /** What "Approve" means in this area, e.g. "verify and release results". */
-  approveMeans?: string;
 }
 
 const EVERYDAY_ACTIONS: PermissionAction[] = [
@@ -42,20 +42,29 @@ const EVERYDAY_ACTIONS: PermissionAction[] = [
 ];
 
 /**
- * Modules where some work must be approved, and what approving means there.
- * Shown as "Approve: <text>", so the text doesn't repeat the word "approve".
+ * Modules where some work must be approved. What approving means in each
+ * is shown as "Approve: <text>", from t(`approveMeans.${key}`).
  */
-const APPROVE_MEANS: Partial<Record<ModuleKey, string>> = {
-  discharge: "sign off a patient's discharge",
-  laboratory: "verify and release results",
-  radiology: "sign off imaging reports",
-  blood_bank: "release blood for a patient",
-  pharmacy: "stock adjustments and write-offs",
-  billing: "discounts, waivers and refunds",
-  insurance: "send claims to insurers",
-  inventory: "purchase orders",
-  hr: "leave and shift changes",
-};
+export const APPROVE_MODULES = [
+  "discharge",
+  "laboratory",
+  "radiology",
+  "blood_bank",
+  "pharmacy",
+  "billing",
+  "insurance",
+  "inventory",
+  "hr",
+] as const satisfies readonly ModuleKey[];
+
+export type ApproveModuleKey = (typeof APPROVE_MODULES)[number];
+
+/** true for the areas where "Approve" exists, e.g. "laboratory". */
+export function isApproveModule(
+  area: PermissionArea,
+): area is ApproveModuleKey {
+  return (APPROVE_MODULES as readonly string[]).includes(area);
+}
 
 /** Modules that don't use the everyday actions. */
 const SPECIAL_ACTIONS: Partial<Record<ModuleKey, PermissionAction[]>> = {
@@ -66,38 +75,37 @@ const SPECIAL_ACTIONS: Partial<Record<ModuleKey, PermissionAction[]>> = {
 function actionsForModule(key: ModuleKey): PermissionAction[] {
   const special = SPECIAL_ACTIONS[key];
   if (special) return special;
-  return APPROVE_MEANS[key]
+  return isApproveModule(key)
     ? [...EVERYDAY_ACTIONS, "approve"]
     : EVERYDAY_ACTIONS;
 }
 
-/** The rows of the permission table, in groups (the module categories + Administration). */
+/**
+ * The rows of the permission table, in groups: the module categories + Administration.
+ * Group names: t(`moduleCategory.${key}`), or t("permissionGroup.administration").
+ */
 export const PERMISSION_GROUPS: {
-  label: string;
+  key: ModuleCategory | "administration";
   areas: PermissionAreaInfo[];
 }[] = [
   ...groupByCategory(MODULE_CATALOG).map((group) => ({
-    label: group.label,
+    key: group.category,
     areas: group.modules.map((module) => ({
       key: module.key,
-      label: module.label,
       icon: module.icon,
       actions: actionsForModule(module.key),
-      approveMeans: APPROVE_MEANS[module.key],
     })),
   })),
   {
-    label: "Administration",
+    key: "administration",
     areas: [
       {
         key: "staff",
-        label: "Staff accounts",
         icon: UserCog,
         actions: EVERYDAY_ACTIONS,
       },
       {
         key: "settings",
-        label: "Facility settings",
         icon: Settings,
         actions: ["view", "edit"],
       },
