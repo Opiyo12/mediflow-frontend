@@ -1,128 +1,61 @@
 import { Archive, Ban, CirclePlay, RotateCcw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { BadgeTone } from "@/components/ui";
-import type { FacilityAction, FacilityStatus, FacilityType } from "./types";
+import type {
+  DepartmentKey,
+  FacilityAction,
+  FacilityStatus,
+  FacilityType,
+} from "./types";
 
 /* ---------------- Facility types ---------------- */
 
-export const FACILITY_TYPE_LABELS: Record<FacilityType, string> = {
-  hospital: "Hospital",
-  medical_center: "Medical centre",
-  clinic: "Clinic",
-  pharmacy: "Pharmacy",
-  laboratory: "Laboratory",
-};
+/*
+  Names, banners, action texts and departments are shown in the chosen
+  language, so this file only keeps their keys.
+  The texts are in src/i18n/translations/en/facilities.ts (and fr/).
+*/
 
-/** The facility types as dropdown options. */
-export const FACILITY_TYPE_OPTIONS = Object.entries(FACILITY_TYPE_LABELS).map(
-  ([value, label]) => ({ value, label }),
-);
+export const FACILITY_TYPES: FacilityType[] = [
+  "hospital",
+  "medical_center",
+  "clinic",
+  "pharmacy",
+  "laboratory",
+];
 
 /* ---------------- Statuses ---------------- */
 
 interface StatusDisplay {
-  label: string;
   tone: BadgeTone;
-  /** Message shown at the top of the details page (none for active facilities). */
-  banner?: { variant: "warning" | "error" | "info"; message: string };
+  /** Colour of the message at the top of the details page (none for active facilities). */
+  banner?: "warning" | "error" | "info";
 }
 
 export const FACILITY_STATUS_DISPLAY: Record<FacilityStatus, StatusDisplay> = {
-  pending: {
-    label: "Pending activation",
-    tone: "warning",
-    banner: {
-      variant: "warning",
-      message:
-        "This facility is waiting for activation. Its staff can't sign in yet.",
-    },
-  },
-  active: { label: "Active", tone: "success" },
-  suspended: {
-    label: "Suspended",
-    tone: "danger",
-    banner: {
-      variant: "error",
-      message:
-        "This facility is suspended. Its staff can't sign in until it is reinstated.",
-    },
-  },
-  closed: {
-    label: "Archived",
-    tone: "neutral",
-    banner: {
-      variant: "info",
-      message:
-        "This facility is closed and archived. You can restore it, or delete it permanently.",
-    },
-  },
+  pending: { tone: "warning", banner: "warning" },
+  active: { tone: "success" },
+  suspended: { tone: "danger", banner: "error" },
+  closed: { tone: "neutral", banner: "info" },
 };
 
 /* ---------------- Status actions ---------------- */
 
 interface FacilityActionInfo {
-  label: string;
   icon: LucideIcon;
   /** "primary" actions are shown as a button, "danger" ones in the Manage menu. */
   tone: "primary" | "danger";
   /** The status the facility gets after this action. */
   nextStatus: FacilityStatus;
-  confirmTitle: string;
-  confirmLabel: string;
-  /** The text in the "Are you sure?" dialog. */
-  describe: (facilityName: string) => string;
 }
 
+/** The texts are under facilityAction.<action>.label / confirmTitle / confirmLabel / message. */
 export const FACILITY_ACTIONS: Record<FacilityAction, FacilityActionInfo> = {
-  activate: {
-    label: "Activate facility",
-    icon: CirclePlay,
-    tone: "primary",
-    nextStatus: "active",
-    confirmTitle: "Activate this facility?",
-    confirmLabel: "Activate",
-    describe: (name) =>
-      `${name} goes live. Its administrator can sign in and start adding staff.`,
-  },
-  suspend: {
-    label: "Suspend facility",
-    icon: Ban,
-    tone: "danger",
-    nextStatus: "suspended",
-    confirmTitle: "Suspend this facility?",
-    confirmLabel: "Suspend",
-    describe: (name) =>
-      `Staff of ${name} will be signed out and can't sign in until you reinstate it. No data is lost.`,
-  },
-  reinstate: {
-    label: "Reinstate facility",
-    icon: RotateCcw,
-    tone: "primary",
-    nextStatus: "active",
-    confirmTitle: "Reinstate this facility?",
-    confirmLabel: "Reinstate",
-    describe: (name) => `Staff of ${name} will be able to sign in again.`,
-  },
-  close: {
-    label: "Close and archive",
-    icon: Archive,
-    tone: "danger",
-    nextStatus: "closed",
-    confirmTitle: "Close and archive this facility?",
-    confirmLabel: "Close and archive",
-    describe: (name) =>
-      `${name} will be closed and moved to the archive. Its staff can't sign in. You can restore it later.`,
-  },
-  restore: {
-    label: "Restore facility",
-    icon: RotateCcw,
-    tone: "primary",
-    nextStatus: "active",
-    confirmTitle: "Restore this facility?",
-    confirmLabel: "Restore",
-    describe: (name) =>
-      `${name} comes back from the archive as an active facility.`,
-  },
+  activate: { icon: CirclePlay, tone: "primary", nextStatus: "active" },
+  suspend: { icon: Ban, tone: "danger", nextStatus: "suspended" },
+  reinstate: { icon: RotateCcw, tone: "primary", nextStatus: "active" },
+  close: { icon: Archive, tone: "danger", nextStatus: "closed" },
+  restore: { icon: RotateCcw, tone: "primary", nextStatus: "active" },
 };
 
 /** Which actions make sense for each status. */
@@ -140,17 +73,18 @@ export const ACTIONS_BY_STATUS: Record<FacilityStatus, FacilityAction[]> = {
 
 /* ---------------- Departments ---------------- */
 
-export const DEPARTMENTS = [
-  "Outpatient (OPD)",
-  "Emergency",
-  "Inpatient wards",
-  "Maternity",
-  "Paediatrics",
-  "Surgery",
-  "Laboratory",
-  "Pharmacy",
-  "Radiology",
-  "Dental",
-  "Eye clinic",
-  "Billing & accounts",
+/** Department keys. The names are under department.<key>. */
+export const DEPARTMENTS: DepartmentKey[] = [
+  "opd",
+  "emergency",
+  "inpatient",
+  "maternity",
+  "paediatrics",
+  "surgery",
+  "laboratory",
+  "pharmacy",
+  "radiology",
+  "dental",
+  "eye",
+  "billing",
 ];

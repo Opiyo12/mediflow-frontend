@@ -7,14 +7,15 @@ import {
   EmptyState,
   LoadingState,
 } from "@/components/ui";
-import { ROLE_LABELS } from "@/features/auth";
 import { useApiData } from "@/hooks/useApiData";
-import { formatDate, pluralize } from "@/lib/format";
+import { useTranslation } from "@/i18n";
+import { formatDateIn } from "@/lib/format";
 import { facilitiesApi } from "../../api/facilitiesApi";
 import type { Facility } from "../../types";
 
 /** Everyone who works at the facility. The facility admin manages this list. */
 export function StaffTab({ facility }: { facility: Facility }) {
+  const { t, plural, language } = useTranslation();
   const {
     data: members,
     isLoading,
@@ -24,21 +25,24 @@ export function StaffTab({ facility }: { facility: Facility }) {
     [facility],
   );
 
-  if (isLoading && !members) return <LoadingState label="Loading staff…" />;
+  if (isLoading && !members)
+    return <LoadingState label={t("facilities.staff.loading")} />;
   if (error) return <Alert variant="error">{error}</Alert>;
   if (!members) return null;
 
   return (
     <Card
-      title="Staff"
-      description={`${pluralize(members.length, "person", "people")} · managed by the facility administrator`}
+      title={t("facilities.staff.title")}
+      description={t(`facilities.staff.description.${plural(members.length)}`, {
+        count: members.length,
+      })}
       padded={false}
     >
       {members.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No staff yet"
-          description="The administrator adds staff after the facility is activated."
+          title={t("facilities.staff.emptyTitle")}
+          description={t("facilities.staff.emptyDescription")}
         />
       ) : (
         <div className="relative overflow-x-auto">
@@ -46,16 +50,16 @@ export function StaffTab({ facility }: { facility: Facility }) {
             <thead className="bg-muted/60 text-xs font-medium tracking-wide text-fg-muted uppercase">
               <tr>
                 <th scope="col" className="px-5 py-3">
-                  Name
+                  {t("facilities.field.name")}
                 </th>
                 <th scope="col" className="px-5 py-3">
-                  Role
+                  {t("facilities.field.role")}
                 </th>
                 <th scope="col" className="px-5 py-3">
-                  Status
+                  {t("facilities.col.status")}
                 </th>
                 <th scope="col" className="px-5 py-3">
-                  Joined
+                  {t("facilities.staff.joined")}
                 </th>
               </tr>
             </thead>
@@ -74,17 +78,19 @@ export function StaffTab({ facility }: { facility: Facility }) {
                     </div>
                   </td>
                   <td className="px-5 py-3 whitespace-nowrap text-fg-muted">
-                    {ROLE_LABELS[member.role]}
+                    {t(`role.${member.role}`)}
                   </td>
                   <td className="px-5 py-3">
                     <Badge
                       tone={member.status === "active" ? "success" : "neutral"}
                     >
-                      {member.status === "active" ? "Active" : "Inactive"}
+                      {member.status === "active"
+                        ? t("facilities.staff.active")
+                        : t("facilities.staff.inactive")}
                     </Badge>
                   </td>
                   <td className="px-5 py-3 whitespace-nowrap text-fg-muted">
-                    {formatDate(member.joinedAt)}
+                    {formatDateIn(member.joinedAt, language)}
                   </td>
                 </tr>
               ))}

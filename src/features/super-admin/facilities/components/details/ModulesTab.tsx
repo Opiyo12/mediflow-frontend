@@ -4,8 +4,10 @@ import {
   groupByCategory,
   ModuleCard,
   useAvailableModules,
+  useModuleNames,
 } from "@/features/modules";
 import type { ModuleInfo } from "@/features/modules";
+import { useTranslation } from "@/i18n";
 import type { Facility } from "../../types";
 
 interface ModulesTabProps {
@@ -16,9 +18,11 @@ interface ModulesTabProps {
 
 /** The modules available on MediFlow, showing which ones this facility uses. */
 export function ModulesTab({ facility, onConfigure }: ModulesTabProps) {
+  const { t } = useTranslation();
+  const { categoryName } = useModuleNames();
   const { modules, isLoading, error } = useAvailableModules();
 
-  if (isLoading) return <LoadingState label="Loading modules…" />;
+  if (isLoading) return <LoadingState label={t("modules.loading")} />;
   if (error) return <Alert variant="error">{error}</Alert>;
 
   // Core modules are always on; the rest only if the facility chose them.
@@ -29,13 +33,16 @@ export function ModulesTab({ facility, onConfigure }: ModulesTabProps) {
 
   return (
     <Card
-      title="Modules"
-      description={`${onCount} of ${modules.length} available modules on`}
+      title={t("facilities.tab.modules")}
+      description={t("facilities.modulesTab.count", {
+        on: onCount,
+        total: modules.length,
+      })}
       actions={
         facility.status !== "closed" && (
           <Button variant="secondary" onClick={onConfigure}>
             <Settings2 className="size-4" aria-hidden="true" />
-            Change modules
+            {t("facilities.modulesTab.change")}
           </Button>
         )
       }
@@ -44,7 +51,7 @@ export function ModulesTab({ facility, onConfigure }: ModulesTabProps) {
         {groupByCategory(modules).map((group) => (
           <section key={group.category}>
             <h3 className="mb-2 text-xs font-semibold tracking-wider text-fg-subtle uppercase">
-              {group.label}
+              {categoryName(group.category)}
             </h3>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {group.modules.map((module) => (

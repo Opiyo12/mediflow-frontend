@@ -22,6 +22,21 @@ export type FacilityAction =
 // Plans and subscriptions belong to the shared plans feature.
 export type { DeploymentKey, PlanKey, Subscription } from "@/features/plans";
 
+/** A department, e.g. "opd". Its name is under department.<key> in the translations. */
+export type DepartmentKey =
+  | "opd"
+  | "emergency"
+  | "inpatient"
+  | "maternity"
+  | "paediatrics"
+  | "surgery"
+  | "laboratory"
+  | "pharmacy"
+  | "radiology"
+  | "dental"
+  | "eye"
+  | "billing";
+
 export interface FacilityAddress {
   street: string;
   city: string;
@@ -41,7 +56,7 @@ export interface Facility {
   address: FacilityAddress;
   status: FacilityStatus;
   modules: ModuleKey[];
-  departments: string[];
+  departments: DepartmentKey[];
   subscription: Subscription;
   /** ISO date, e.g. "2026-09-02T08:00:00.000Z" */
   createdAt: string;
@@ -90,7 +105,7 @@ export interface AdminValues {
 
 export interface ConfigurationValues {
   modules: ModuleKey[];
-  departments: string[];
+  departments: DepartmentKey[];
 }
 
 export interface PlanValues {

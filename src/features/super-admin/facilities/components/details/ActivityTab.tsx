@@ -10,13 +10,13 @@ import {
 import { ROUTES } from "@/config/routes";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTimeIn } from "@/lib/format";
 import { facilitiesApi } from "../../api/facilitiesApi";
 import type { Facility } from "../../types";
 
 /** A timeline of what happened to the facility, newest first. */
 export function ActivityTab({ facility }: { facility: Facility }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   // `facility` as a dependency: the history reloads after every change.
   const {
     data: events,
@@ -27,14 +27,15 @@ export function ActivityTab({ facility }: { facility: Facility }) {
     [facility],
   );
 
-  if (isLoading && !events) return <LoadingState label="Loading activity…" />;
+  if (isLoading && !events)
+    return <LoadingState label={t("facilities.activity.loading")} />;
   if (error) return <Alert variant="error">{error}</Alert>;
   if (!events) return null;
 
   return (
     <Card
-      title="Activity"
-      description="Every change made to this facility."
+      title={t("facilities.activity.title")}
+      description={t("facilities.activity.description")}
       actions={
         <Link
           to={`${ROUTES.auditLogs}?facility=${facility.id}`}
@@ -48,8 +49,8 @@ export function ActivityTab({ facility }: { facility: Facility }) {
       {events.length === 0 ? (
         <EmptyState
           icon={History}
-          title="No activity yet"
-          description="Changes to this facility will appear here."
+          title={t("facilities.activity.emptyTitle")}
+          description={t("facilities.activity.emptyDescription")}
         />
       ) : (
         <ol className="relative ml-2 border-l border-line">
@@ -70,7 +71,8 @@ export function ActivityTab({ facility }: { facility: Facility }) {
               />
               <p className="text-sm font-medium text-fg">{event.message}</p>
               <p className="mt-0.5 text-xs text-fg-muted">
-                {event.actorName} · {formatDateTime(event.createdAt)}
+                {event.actorName} ·{" "}
+                {formatDateTimeIn(event.createdAt, language)}
               </p>
             </li>
           ))}

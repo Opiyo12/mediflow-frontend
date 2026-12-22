@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { DetailList } from "@/components/ui";
-import { getModule } from "@/features/modules";
+import { useModuleNames } from "@/features/modules";
 import { usePlanPrice } from "@/features/plans";
 import type { Plan } from "@/features/plans";
 import { useTranslation } from "@/i18n";
-import { FACILITY_TYPE_LABELS } from "../../constants";
-import type { FacilityType, RegistrationForm } from "../../types";
+import type { RegistrationForm } from "../../types";
 import { formatFullAddress } from "../../utils/formatAddress";
 import { STEP } from "../../utils/registrationForm";
 
@@ -28,6 +27,7 @@ function ReviewSection({
   onEdit: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-xl border border-line p-5">
       <div className="mb-4 flex items-center justify-between">
@@ -38,7 +38,7 @@ function ReviewSection({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-hover"
         >
           <Pencil className="size-3.5" aria-hidden="true" />
-          Edit
+          {t("facilities.wizard.edit")}
         </button>
       </div>
       {children}
@@ -53,6 +53,7 @@ export function ReviewStep({
   onEdit,
 }: ReviewStepProps) {
   const { t } = useTranslation();
+  const { moduleNames } = useModuleNames();
   const getPrice = usePlanPrice();
   const { details, admin, configuration, plan } = form;
   const planName = t(`plan.${plan.plan}.name`);
@@ -64,76 +65,99 @@ export function ReviewStep({
   return (
     <div className="space-y-4">
       <ReviewSection
-        title="Facility details"
+        title={t("facilities.wizard.reviewDetails")}
         onEdit={() => onEdit(STEP.details)}
       >
         <DetailList
           items={[
-            { label: "Name", value: details.name },
-            { label: "Registration no.", value: details.registrationNumber },
+            { label: t("facilities.field.name"), value: details.name },
             {
-              label: "Type",
-              value: FACILITY_TYPE_LABELS[details.type as FacilityType],
+              label: t("facilities.field.registrationNo"),
+              value: details.registrationNumber,
             },
-            { label: "Phone", value: details.phone },
-            { label: "Email", value: details.email },
-            { label: "Address", value: formatFullAddress(details) },
-          ]}
-        />
-      </ReviewSection>
-
-      <ReviewSection title="Administrator" onEdit={() => onEdit(STEP.admin)}>
-        <DetailList
-          items={[
-            { label: "Name", value: adminAccount?.fullName },
-            { label: "Email", value: adminAccount?.email },
             {
-              label: "Account",
-              value:
-                admin.mode === "existing"
-                  ? "Existing account (reused)"
-                  : "New account will be created",
+              label: t("facilities.field.type"),
+              value: details.type && t(`facilityType.${details.type}`),
             },
-            { label: "Role", value: "Facility Admin" },
+            { label: t("facilities.field.phone"), value: details.phone },
+            { label: t("facilities.field.email"), value: details.email },
+            {
+              label: t("facilities.field.address"),
+              value: formatFullAddress(details),
+            },
           ]}
         />
       </ReviewSection>
 
       <ReviewSection
-        title="Plan and deployment"
+        title={t("facilities.wizard.step.admin")}
+        onEdit={() => onEdit(STEP.admin)}
+      >
+        <DetailList
+          items={[
+            {
+              label: t("facilities.field.name"),
+              value: adminAccount?.fullName,
+            },
+            { label: t("facilities.field.email"), value: adminAccount?.email },
+            {
+              label: t("facilities.field.account"),
+              value:
+                admin.mode === "existing"
+                  ? t("facilities.wizard.existingAccount")
+                  : t("facilities.wizard.newAccount"),
+            },
+            {
+              label: t("facilities.field.role"),
+              value: t("role.facility_admin"),
+            },
+          ]}
+        />
+      </ReviewSection>
+
+      <ReviewSection
+        title={t("facilities.wizard.reviewPlan")}
         onEdit={() => onEdit(STEP.plan)}
       >
         <DetailList
           items={[
             {
-              label: "Plan",
+              label: t("facilities.field.plan"),
               value: chosenPlan
                 ? `${planName} · ${getPrice(chosenPlan)}`
                 : planName,
             },
-            { label: "Deployment", value: t(`deployment.${plan.deployment}`) },
+            {
+              label: t("facilities.field.deployment"),
+              value: t(`deployment.${plan.deployment}`),
+            },
             ...(plan.deployment === "self_hosted"
-              ? [{ label: "Server address", value: plan.serverUrl }]
+              ? [
+                  {
+                    label: t("facilities.field.serverAddress"),
+                    value: plan.serverUrl,
+                  },
+                ]
               : []),
           ]}
         />
       </ReviewSection>
 
       <ReviewSection
-        title="Configuration"
+        title={t("facilities.wizard.step.configuration")}
         onEdit={() => onEdit(STEP.configuration)}
       >
         <DetailList
           items={[
             {
-              label: "Modules",
-              value: configuration.modules
-                .map((key) => getModule(key).label)
-                .join(", "),
+              label: t("facilities.field.modules"),
+              value: moduleNames(configuration.modules),
             },
             {
-              label: "Departments",
-              value: configuration.departments.join(", "),
+              label: t("facilities.field.departments"),
+              value: configuration.departments
+                .map((key) => t(`department.${key}`))
+                .join(", "),
             },
           ]}
         />

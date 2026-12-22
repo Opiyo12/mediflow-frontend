@@ -219,14 +219,14 @@ export const SEED_DATA: MockDatabase = {
         "maternity",
       ],
       departments: [
-        "Outpatient (OPD)",
-        "Emergency",
-        "Inpatient wards",
-        "Maternity",
-        "Surgery",
-        "Laboratory",
-        "Pharmacy",
-        "Radiology",
+        "opd",
+        "emergency",
+        "inpatient",
+        "maternity",
+        "surgery",
+        "laboratory",
+        "pharmacy",
+        "radiology",
       ],
       subscription: {
         plan: "premium",
@@ -253,7 +253,7 @@ export const SEED_DATA: MockDatabase = {
       },
       status: "active",
       modules: ["registration", "queue", "opd", "pharmacy", "billing"],
-      departments: ["Outpatient (OPD)", "Pharmacy", "Billing & accounts"],
+      departments: ["opd", "pharmacy", "billing"],
       subscription: {
         plan: "basic",
         deployment: "cloud",
@@ -278,7 +278,7 @@ export const SEED_DATA: MockDatabase = {
       },
       status: "suspended",
       modules: ["registration", "opd", "pharmacy"],
-      departments: ["Outpatient (OPD)", "Pharmacy"],
+      departments: ["opd", "pharmacy"],
       subscription: {
         plan: "basic",
         deployment: "self_hosted",
@@ -303,7 +303,7 @@ export const SEED_DATA: MockDatabase = {
       },
       status: "pending",
       modules: ["registration", "queue", "opd", "maternity"],
-      departments: ["Outpatient (OPD)", "Maternity"],
+      departments: ["opd", "maternity"],
       subscription: {
         plan: "trial",
         deployment: "cloud",
@@ -328,7 +328,7 @@ export const SEED_DATA: MockDatabase = {
       },
       status: "closed",
       modules: ["registration", "opd"],
-      departments: ["Outpatient (OPD)"],
+      departments: ["opd"],
       subscription: {
         plan: "basic",
         deployment: "cloud",

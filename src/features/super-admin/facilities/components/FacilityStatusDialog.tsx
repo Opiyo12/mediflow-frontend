@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { facilitiesApi } from "../api/facilitiesApi";
 import { FACILITY_ACTIONS } from "../constants";
@@ -21,6 +22,7 @@ export function FacilityStatusDialog({
   onClose,
   onChanged,
 }: FacilityStatusDialogProps) {
+  const { t } = useTranslation();
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,9 +55,9 @@ export function FacilityStatusDialog({
   return (
     <ConfirmDialog
       isOpen
-      title={details.confirmTitle}
-      message={details.describe(facility.name)}
-      confirmLabel={details.confirmLabel}
+      title={t(`facilityAction.${action}.confirmTitle`)}
+      message={t(`facilityAction.${action}.message`, { name: facility.name })}
+      confirmLabel={t(`facilityAction.${action}.confirmLabel`)}
       tone={details.tone}
       isLoading={isSaving}
       error={error}

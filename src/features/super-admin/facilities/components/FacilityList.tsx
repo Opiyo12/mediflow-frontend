@@ -10,7 +10,7 @@ import {
 } from "@/components/ui";
 import { PLAN_KEYS } from "@/features/plans";
 import { useTranslation } from "@/i18n";
-import { FACILITY_TYPE_OPTIONS } from "../constants";
+import { FACILITY_TYPES } from "../constants";
 import type { Facility, FacilityType, PlanKey } from "../types";
 import { countByStatus, filterFacilities } from "../utils/filterFacilities";
 import type { StatusFilter } from "../utils/filterFacilities";
@@ -30,6 +30,10 @@ export function FacilityList({ facilities }: { facilities: Facility[] }) {
   const planOptions = PLAN_KEYS.map((key) => ({
     value: key,
     label: t(`plan.${key}.name`),
+  }));
+  const typeOptions = FACILITY_TYPES.map((key) => ({
+    value: key,
+    label: t(`facilityType.${key}`),
   }));
 
   // The status lives in the URL (?status=pending), so dashboard cards can link to it.
@@ -67,25 +71,45 @@ export function FacilityList({ facilities }: { facilities: Facility[] }) {
     <>
       <div className="space-y-4 border-b border-line p-4">
         <FilterTabs
-          label="Filter by status"
+          label={t("facilities.filterByStatus")}
           value={status}
           onChange={changeStatus}
           tabs={[
-            { value: "all", label: "All", count: facilities.length },
-            { value: "pending", label: "Pending", count: counts.pending },
-            { value: "active", label: "Active", count: counts.active },
-            { value: "suspended", label: "Suspended", count: counts.suspended },
-            { value: "closed", label: "Archived", count: counts.closed },
+            {
+              value: "all",
+              label: t("facilities.filter.all"),
+              count: facilities.length,
+            },
+            {
+              value: "pending",
+              label: t("facilities.filter.pending"),
+              count: counts.pending,
+            },
+            {
+              value: "active",
+              label: t("facilityStatus.active"),
+              count: counts.active,
+            },
+            {
+              value: "suspended",
+              label: t("facilityStatus.suspended"),
+              count: counts.suspended,
+            },
+            {
+              value: "closed",
+              label: t("facilityStatus.closed"),
+              count: counts.closed,
+            },
           ]}
         />
 
         <div className="flex flex-wrap gap-3">
           <TextField
             id="facility-search"
-            label="Search facilities"
+            label={t("facilities.search")}
             hideLabel
             type="search"
-            placeholder="Search name, reg. number, location or admin"
+            placeholder={t("facilities.searchPlaceholder")}
             icon={Search}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -93,11 +117,11 @@ export function FacilityList({ facilities }: { facilities: Facility[] }) {
           />
           <Select
             id="facility-type-filter"
-            label="Facility type"
+            label={t("facilities.typeFilter")}
             hideLabel
             options={[
-              { value: "", label: "All types" },
-              ...FACILITY_TYPE_OPTIONS,
+              { value: "", label: t("facilities.allTypes") },
+              ...typeOptions,
             ]}
             value={type}
             onChange={(event) =>
@@ -107,9 +131,12 @@ export function FacilityList({ facilities }: { facilities: Facility[] }) {
           />
           <Select
             id="facility-plan-filter"
-            label="Plan"
+            label={t("facilities.planFilter")}
             hideLabel
-            options={[{ value: "", label: "All plans" }, ...planOptions]}
+            options={[
+              { value: "", label: t("facilities.allPlans") },
+              ...planOptions,
+            ]}
             value={plan}
             onChange={(event) => setPlan(event.target.value as PlanKey | "")}
             className="w-full sm:w-40"
@@ -122,12 +149,12 @@ export function FacilityList({ facilities }: { facilities: Facility[] }) {
       ) : (
         <EmptyState
           icon={Search}
-          title="No matching facilities"
-          description="Try a different search, or change the filters."
+          title={t("facilities.noMatchTitle")}
+          description={t("facilities.noMatchDescription")}
           action={
             hasFilters && (
               <Button variant="secondary" onClick={clearFilters}>
-                Clear filters
+                {t("facilities.clearFilters")}
               </Button>
             )
           }

@@ -1,12 +1,14 @@
 import { ShieldCheck, UserX } from "lucide-react";
 import { Alert, Avatar, Card, EmptyState, LoadingState } from "@/components/ui";
 import { useApiData } from "@/hooks/useApiData";
-import { formatDate } from "@/lib/format";
+import { useTranslation } from "@/i18n";
+import { formatDateIn } from "@/lib/format";
 import { facilitiesApi } from "../../api/facilitiesApi";
 import type { Facility } from "../../types";
 
 /** The facility's administrator(s): the people who run it on MediFlow. */
 export function AdministrationTab({ facility }: { facility: Facility }) {
+  const { t, language } = useTranslation();
   const {
     data: members,
     isLoading,
@@ -26,15 +28,15 @@ export function AdministrationTab({ facility }: { facility: Facility }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card
-        title="Facility administrators"
+        title={t("facilities.admins.title")}
         padded={false}
         className="lg:col-span-2"
       >
         {admins.length === 0 ? (
           <EmptyState
             icon={UserX}
-            title="No administrator"
-            description="This facility has no administrator yet."
+            title={t("facilities.admins.noneTitle")}
+            description={t("facilities.admins.noneDescription")}
           />
         ) : (
           <ul className="divide-y divide-line">
@@ -51,7 +53,9 @@ export function AdministrationTab({ facility }: { facility: Facility }) {
                   </p>
                 </div>
                 <p className="hidden text-xs text-fg-muted sm:block">
-                  Since {formatDate(admin.joinedAt)}
+                  {t("facilities.admins.since", {
+                    date: formatDateIn(admin.joinedAt, language),
+                  })}
                 </p>
               </li>
             ))}
@@ -64,16 +68,15 @@ export function AdministrationTab({ facility }: { facility: Facility }) {
           <ShieldCheck className="size-5" aria-hidden="true" />
         </span>
         <h3 className="mt-4 text-sm font-semibold text-fg">
-          What an administrator does
+          {t("facilities.admins.whatTitle")}
         </h3>
         <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-fg-muted">
-          <li>Adds and removes staff</li>
-          <li>Gives each person their role</li>
-          <li>Looks after the facility's settings</li>
+          <li>{t("facilities.admins.what1")}</li>
+          <li>{t("facilities.admins.what2")}</li>
+          <li>{t("facilities.admins.what3")}</li>
         </ul>
         <p className="mt-4 text-xs text-fg-subtle">
-          Their account is shared across MediFlow, so one person can run more
-          than one facility.
+          {t("facilities.admins.sharedNote")}
         </p>
       </Card>
     </div>

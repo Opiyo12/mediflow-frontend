@@ -10,6 +10,7 @@ import {
 } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { getModulesOutsidePlan, usePlans } from "@/features/plans";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { hasErrors } from "@/lib/validation";
 import { facilitiesApi } from "../api/facilitiesApi";
@@ -31,14 +32,6 @@ import {
   validateStep,
 } from "../utils/registrationForm";
 
-const STEP_DESCRIPTIONS = [
-  "The facility's official name, registration and contact details.",
-  "The person who will run this facility on MediFlow.",
-  "How the facility pays and where MediFlow runs.",
-  "Which modules and departments the facility will use.",
-  "Check everything, then save.",
-];
-
 /**
  * Register a facility in 5 steps:
  *   Details -> Administrator -> Plan -> Configuration -> Review
@@ -46,6 +39,7 @@ const STEP_DESCRIPTIONS = [
  * Each step is checked before moving on. Nothing is saved until the last step.
  */
 export function RegisterFacilityPage() {
+  const { t } = useTranslation();
   const {
     plans,
     getPlan,
@@ -68,7 +62,7 @@ export function RegisterFacilityPage() {
     const nextForm = { ...form, ...changes };
     setForm(nextForm);
     if (hasErrors(errors)) {
-      setErrors(validateStep(step, nextForm));
+      setErrors(validateStep(step, nextForm, t));
     }
   }
 
@@ -97,7 +91,7 @@ export function RegisterFacilityPage() {
   }
 
   function goNext() {
-    const stepErrors = validateStep(step, form);
+    const stepErrors = validateStep(step, form, t);
     setErrors(stepErrors);
     if (!hasErrors(stepErrors)) {
       goToStep(step + 1);
@@ -122,13 +116,17 @@ export function RegisterFacilityPage() {
     goToStep(0);
   }
 
-  const backLink = { to: ROUTES.facilities, label: "All facilities" };
+  const backLink = { to: ROUTES.facilities, label: t("nav.allFacilities") };
+  const stepKey = REGISTRATION_STEPS[step];
+  const stepNames = REGISTRATION_STEPS.map((key) =>
+    t(`facilities.wizard.step.${key}`),
+  );
 
   if (result) {
     return (
       <>
-        <title>Facility registered | MediFlow</title>
-        <PageHeader title="Register a facility" backLink={backLink} />
+        <title>{`${t("facilities.wizard.donePageTitle")} | MediFlow`}</title>
+        <PageHeader title={t("facilities.wizard.title")} backLink={backLink} />
         <RegistrationComplete result={result} onRegisterAnother={startOver} />
       </>
     );
@@ -136,19 +134,19 @@ export function RegisterFacilityPage() {
 
   return (
     <>
-      <title>Register facility | MediFlow</title>
+      <title>{`${t("facilities.wizard.pageTitle")} | MediFlow`}</title>
       <PageHeader
-        title="Register a facility"
-        description="Add a hospital or clinic to MediFlow and hand it over to its administrator."
+        title={t("facilities.wizard.title")}
+        description={t("facilities.wizard.description")}
         backLink={backLink}
       />
 
       <div className="mx-auto max-w-4xl space-y-6">
-        <Stepper steps={REGISTRATION_STEPS} currentStep={step} />
+        <Stepper steps={stepNames} currentStep={step} />
 
         <Card
-          title={`${step + 1}. ${REGISTRATION_STEPS[step]}`}
-          description={STEP_DESCRIPTIONS[step]}
+          title={`${step + 1}. ${stepNames[step]}`}
+          description={t(`facilities.wizard.hint.${stepKey}`)}
         >
           {/* `key` replays the fade-in animation on every step */}
           <div key={step} className="motion-safe:animate-fade-in">
@@ -168,7 +166,9 @@ export function RegisterFacilityPage() {
             )}
             {step === STEP.plan && (
               <>
-                {plansLoading && <LoadingState label="Loading plans…" />}
+                {plansLoading && (
+                  <LoadingState label={t("facilities.wizard.loadingPlans")} />
+                )}
                 {plansError && <Alert variant="error">{plansError}</Alert>}
                 <PlanStep
                   values={form.plan}
@@ -209,7 +209,7 @@ export function RegisterFacilityPage() {
               disabled={step === 0 || savingMode !== null}
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
-              Back
+              {t("facilities.wizard.back")}
             </Button>
 
             {isLastStep ? (
@@ -220,7 +220,7 @@ export function RegisterFacilityPage() {
                   isLoading={savingMode === "pending"}
                   disabled={savingMode !== null}
                 >
-                  Save as pending
+                  {t("facilities.wizard.saveAsPending")}
                 </Button>
                 <Button
                   onClick={() => save(true)}
@@ -228,12 +228,12 @@ export function RegisterFacilityPage() {
                   disabled={savingMode !== null}
                 >
                   <CirclePlay className="size-4" aria-hidden="true" />
-                  Register and activate
+                  {t("facilities.wizard.registerAndActivate")}
                 </Button>
               </div>
             ) : (
               <Button onClick={goNext}>
-                Continue
+                {t("facilities.wizard.continue")}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
             )}

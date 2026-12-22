@@ -76,7 +76,7 @@ export function PlanStep({ values, errors, onChange, plans }: PlanStepProps) {
             label={t("sub.serverUrl")}
             type="url"
             placeholder="https://mediflow.yourfacility.com"
-            hint="Where the facility's own MediFlow server can be reached."
+            hint={t("facilities.wizard.serverHint")}
             value={values.serverUrl}
             onChange={(event) =>
               onChange({ ...values, serverUrl: event.target.value })

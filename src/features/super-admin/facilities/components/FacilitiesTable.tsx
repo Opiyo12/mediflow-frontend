@@ -1,15 +1,24 @@
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { PlanBadge } from "@/features/plans";
+import { useTranslation } from "@/i18n";
 import type { Facility } from "../types";
 import { getFacilityUrl } from "../utils/facilityLinks";
 import { formatLocation } from "../utils/formatAddress";
 import { FacilityStatusBadge } from "./FacilityStatusBadge";
 
-const COLUMNS = ["Facility", "Location", "Administrator", "Plan", "Status"];
+const COLUMNS = [
+  "facility",
+  "location",
+  "administrator",
+  "plan",
+  "status",
+] as const;
 
 /** A table of facilities. Each row opens the facility's details page. */
 export function FacilitiesTable({ facilities }: { facilities: Facility[] }) {
+  const { t } = useTranslation();
+
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-left text-sm">
@@ -21,11 +30,11 @@ export function FacilitiesTable({ facilities }: { facilities: Facility[] }) {
                 scope="col"
                 className="px-5 py-3 whitespace-nowrap"
               >
-                {column}
+                {t(`facilities.col.${column}`)}
               </th>
             ))}
             <th scope="col">
-              <span className="sr-only">Open</span>
+              <span className="sr-only">{t("common.open", { name: "" })}</span>
             </th>
           </tr>
         </thead>
@@ -63,7 +72,7 @@ export function FacilitiesTable({ facilities }: { facilities: Facility[] }) {
               <td className="pr-4">
                 <Link
                   to={getFacilityUrl(facility.id)}
-                  aria-label={`Open ${facility.name}`}
+                  aria-label={t("common.open", { name: facility.name })}
                   className="flex size-8 items-center justify-center rounded-lg text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-primary"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />

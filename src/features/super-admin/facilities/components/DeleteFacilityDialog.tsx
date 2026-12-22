@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Alert, Button, Modal, TextField } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { facilitiesApi } from "../api/facilitiesApi";
 import type { Facility } from "../types";
@@ -21,6 +22,7 @@ export function DeleteFacilityDialog({
   isOpen,
   onClose,
 }: DeleteFacilityDialogProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [typedName, setTypedName] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -47,19 +49,14 @@ export function DeleteFacilityDialog({
   }
 
   return (
-    <Modal isOpen={isOpen} title="Delete facility permanently?" onClose={close}>
+    <Modal isOpen={isOpen} title={t("facilities.delete.title")} onClose={close}>
       <div className="space-y-4 text-sm text-fg-muted">
-        <p>
-          <strong className="text-fg">{facility.name}</strong>, its staff links
-          and its history will be removed for good. This can't be undone.
-        </p>
-        <p>
-          People's accounts are kept, because they may work at other facilities.
-        </p>
+        <p>{t("facilities.delete.message", { name: facility.name })}</p>
+        <p>{t("facilities.delete.accountsKept")}</p>
 
         <TextField
           id="confirm-name"
-          label={`Type "${facility.name}" to confirm`}
+          label={t("facilities.delete.typeToConfirm", { name: facility.name })}
           value={typedName}
           onChange={(event) => setTypedName(event.target.value)}
           autoComplete="off"
@@ -70,7 +67,7 @@ export function DeleteFacilityDialog({
 
       <div className="mt-6 flex justify-end gap-3">
         <Button variant="secondary" onClick={close} disabled={isDeleting}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button
           variant="danger"
@@ -78,7 +75,7 @@ export function DeleteFacilityDialog({
           disabled={!nameMatches}
           isLoading={isDeleting}
         >
-          Delete permanently
+          {t("facilities.delete.confirm")}
         </Button>
       </div>
     </Modal>

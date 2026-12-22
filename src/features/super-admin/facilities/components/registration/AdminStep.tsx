@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Search, UserCheck, UserPlus } from "lucide-react";
 import { Alert, Avatar, Button, ChoiceCard, TextField } from "@/components/ui";
 import { accountsApi } from "@/features/accounts";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import type { FormErrors } from "@/lib/validation";
 import type { AdminValues } from "../../types";
@@ -18,6 +19,7 @@ interface AdminStepProps {
  * (for example an admin who already runs another facility).
  */
 export function AdminStep({ values, errors, onChange }: AdminStepProps) {
+  const { t } = useTranslation();
   const [lookupEmail, setLookupEmail] = useState(
     values.existingAccount?.email ?? "",
   );
@@ -31,9 +33,7 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
       const account = await accountsApi.findAccountByEmail(lookupEmail);
       onChange({ ...values, existingAccount: account });
       if (!account) {
-        setLookupMessage(
-          "No account uses this email. Check the spelling, or create a new account instead.",
-        );
+        setLookupMessage(t("facilities.wizard.accountNotFound"));
       }
     } catch (error) {
       setLookupMessage(getErrorMessage(error));
@@ -46,14 +46,14 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
     <div className="space-y-6">
       <div
         role="radiogroup"
-        aria-label="Administrator account"
+        aria-label={t("facilities.wizard.adminAccount")}
         className="grid gap-3 sm:grid-cols-2"
       >
         <ChoiceCard
           type="radio"
           name="admin-mode"
-          title="Create a new account"
-          description="For someone new to MediFlow."
+          title={t("facilities.wizard.newAccountTitle")}
+          description={t("facilities.wizard.newAccountDescription")}
           icon={UserPlus}
           checked={values.mode === "new"}
           onChange={() => onChange({ ...values, mode: "new" })}
@@ -61,8 +61,8 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
         <ChoiceCard
           type="radio"
           name="admin-mode"
-          title="Use an existing account"
-          description="For someone who already uses MediFlow."
+          title={t("facilities.wizard.existingAccountTitle")}
+          description={t("facilities.wizard.existingAccountDescription")}
           icon={UserCheck}
           checked={values.mode === "existing"}
           onChange={() => onChange({ ...values, mode: "existing" })}
@@ -73,8 +73,8 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
         <div className="grid gap-5 motion-safe:animate-fade-in sm:grid-cols-2">
           <TextField
             id="adminName"
-            label="Full name"
-            placeholder="e.g. Grace Miller"
+            label={t("facilities.field.fullName")}
+            placeholder={t("facilities.wizard.fullNamePlaceholder")}
             value={values.fullName}
             onChange={(event) =>
               onChange({ ...values, fullName: event.target.value })
@@ -83,10 +83,10 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
           />
           <TextField
             id="adminEmail"
-            label="Email"
+            label={t("facilities.field.email")}
             type="email"
             placeholder="admin@facility.com"
-            hint="They sign in with this email."
+            hint={t("facilities.wizard.adminEmailHint")}
             value={values.email}
             onChange={(event) =>
               onChange({ ...values, email: event.target.value })
@@ -99,7 +99,7 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
           <div className="flex flex-wrap items-end gap-3">
             <TextField
               id="lookupEmail"
-              label="Account email"
+              label={t("facilities.wizard.lookupEmail")}
               type="email"
               placeholder="person@example.com"
               icon={Search}
@@ -119,7 +119,7 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
               isLoading={isSearching}
               disabled={lookupEmail.trim() === ""}
             >
-              Find account
+              {t("facilities.wizard.findAccount")}
             </Button>
           </div>
 
@@ -135,7 +135,7 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
                 </p>
               </div>
               <span className="ml-auto text-xs font-medium text-success">
-                Account found
+                {t("facilities.wizard.accountFound")}
               </span>
             </div>
           )}
@@ -148,9 +148,9 @@ export function AdminStep({ values, errors, onChange }: AdminStepProps) {
       )}
 
       <p className="text-sm text-fg-muted">
-        The administrator gets the{" "}
-        <strong className="text-fg">Facility Admin</strong> role at this
-        facility only. They will add the rest of the staff themselves.
+        {t("facilities.wizard.roleNoteBefore")}{" "}
+        <strong className="text-fg">{t("role.facility_admin")}</strong>{" "}
+        {t("facilities.wizard.roleNoteAfter")}
       </p>
     </div>
   );

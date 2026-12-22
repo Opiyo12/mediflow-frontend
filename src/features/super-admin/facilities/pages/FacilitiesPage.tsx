@@ -9,11 +9,13 @@ import {
 } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { useApiData } from "@/hooks/useApiData";
+import { useTranslation } from "@/i18n";
 import { facilitiesApi } from "../api/facilitiesApi";
 import { FacilityList } from "../components/FacilityList";
 import { FacilityStats } from "../components/FacilityStats";
 
 export function FacilitiesPage() {
+  const { t } = useTranslation();
   const {
     data: facilities,
     isLoading,
@@ -23,20 +25,22 @@ export function FacilitiesPage() {
   const registerButton = (
     <ButtonLink to={ROUTES.newFacility}>
       <Plus className="size-4" aria-hidden="true" />
-      Register facility
+      {t("facilities.register")}
     </ButtonLink>
   );
 
   return (
     <>
-      <title>Medical Facilities | MediFlow</title>
+      <title>{`${t("facilities.title")} | MediFlow`}</title>
       <PageHeader
-        title="Medical Facilities"
-        description="Hospitals, clinics and health centres using MediFlow."
+        title={t("facilities.title")}
+        description={t("facilities.description")}
         actions={registerButton}
       />
 
-      {isLoading && !facilities && <LoadingState label="Loading facilities…" />}
+      {isLoading && !facilities && (
+        <LoadingState label={t("facilities.loading")} />
+      )}
 
       {error && <Alert variant="error">{error}</Alert>}
 
@@ -50,8 +54,8 @@ export function FacilitiesPage() {
             ) : (
               <EmptyState
                 icon={Building2}
-                title="No facilities yet"
-                description="Register the first hospital or clinic to start using MediFlow."
+                title={t("facilities.emptyTitle")}
+                description={t("facilities.emptyDescription")}
                 action={registerButton}
               />
             )}

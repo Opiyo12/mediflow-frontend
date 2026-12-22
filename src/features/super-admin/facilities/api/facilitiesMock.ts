@@ -1,6 +1,6 @@
 import {
   CORE_MODULE_KEYS,
-  getModule,
+  getEnglishModuleNames,
   withRequiredModules,
 } from "@/features/modules";
 import type { ModuleKey } from "@/features/modules";
@@ -130,7 +130,7 @@ function checkModulesInPlan(
   const plan = findPlan(database, planKey);
   const outside = getModulesOutsidePlan(modules, plan);
   if (outside.length > 0) {
-    const names = outside.map((key) => getModule(key).label).join(", ");
+    const names = getEnglishModuleNames(outside);
     throw new Error(
       `The facility's plan doesn't include: ${names}. Change the plan first.`,
     );

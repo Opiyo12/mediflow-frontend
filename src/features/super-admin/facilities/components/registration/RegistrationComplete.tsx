@@ -1,5 +1,6 @@
 import { ArrowRight, CircleCheck, Plus } from "lucide-react";
 import { Alert, Button, ButtonLink, Card, DetailList } from "@/components/ui";
+import { useTranslation } from "@/i18n";
 import type { RegistrationResult } from "../../types";
 import { getFacilityUrl } from "../../utils/facilityLinks";
 import { FacilityStatusBadge } from "../FacilityStatusBadge";
@@ -14,6 +15,7 @@ export function RegistrationComplete({
   result,
   onRegisterAnother,
 }: RegistrationCompleteProps) {
+  const { t } = useTranslation();
   const { facility, isNewAccount, temporaryPassword } = result;
   const isActive = facility.status === "active";
 
@@ -24,34 +26,34 @@ export function RegistrationComplete({
           <CircleCheck className="size-7" aria-hidden="true" />
         </span>
         <h2 className="mt-4 text-xl font-semibold text-fg">
-          {facility.name} is registered
+          {t("facilities.done.title", { name: facility.name })}
         </h2>
         <div className="mt-2">
           <FacilityStatusBadge status={facility.status} />
         </div>
         <p className="mt-3 max-w-md text-sm text-fg-muted">
           {isActive
-            ? `${facility.adminName} can now sign in and take over: adding staff and setting up the facility.`
-            : "Saved as pending. Activate it from the facility page when it's ready to go live."}
+            ? t("facilities.done.activeMessage", { admin: facility.adminName })
+            : t("facilities.done.pendingMessage")}
         </p>
       </div>
 
       <div className="mt-6 rounded-xl bg-muted/60 p-5">
         <h3 className="mb-4 text-sm font-semibold text-fg">
-          Administrator sign-in
+          {t("facilities.done.signIn")}
         </h3>
         <DetailList
           items={[
-            { label: "Name", value: facility.adminName },
-            { label: "Email", value: facility.adminEmail },
+            { label: t("facilities.field.name"), value: facility.adminName },
+            { label: t("facilities.field.email"), value: facility.adminEmail },
             {
-              label: "Password",
+              label: t("facilities.field.password"),
               value: isNewAccount ? (
                 <code className="rounded bg-surface px-1.5 py-0.5 font-mono">
-                  {temporaryPassword ?? "Sent by email"}
+                  {temporaryPassword ?? t("facilities.done.sentByEmail")}
                 </code>
               ) : (
-                "Their existing password"
+                t("facilities.done.existingPassword")
               ),
             },
           ]}
@@ -60,20 +62,17 @@ export function RegistrationComplete({
 
       {isNewAccount && temporaryPassword && (
         <div className="mt-4">
-          <Alert variant="info">
-            Share this first password with the administrator securely. In the
-            live system they receive an email invitation instead.
-          </Alert>
+          <Alert variant="info">{t("facilities.done.shareNote")}</Alert>
         </div>
       )}
 
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <Button variant="secondary" onClick={onRegisterAnother}>
           <Plus className="size-4" aria-hidden="true" />
-          Register another
+          {t("facilities.done.registerAnother")}
         </Button>
         <ButtonLink to={getFacilityUrl(facility.id)}>
-          Open facility
+          {t("facilities.done.openFacility")}
           <ArrowRight className="size-4" aria-hidden="true" />
         </ButtonLink>
       </div>

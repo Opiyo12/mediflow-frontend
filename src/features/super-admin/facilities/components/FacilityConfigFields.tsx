@@ -4,6 +4,7 @@ import {
   groupByCategory,
   ModuleCard,
   useAvailableModules,
+  useModuleNames,
   withRequiredModules,
 } from "@/features/modules";
 import type { ModuleKey } from "@/features/modules";
@@ -11,7 +12,7 @@ import { isModuleInPlan } from "@/features/plans";
 import type { Plan } from "@/features/plans";
 import { useTranslation } from "@/i18n";
 import { DEPARTMENTS } from "../constants";
-import type { ConfigurationValues } from "../types";
+import type { ConfigurationValues, DepartmentKey } from "../types";
 
 interface FacilityConfigFieldsProps {
   values: ConfigurationValues;
@@ -44,6 +45,7 @@ export function FacilityConfigFields({
   disabled = false,
 }: FacilityConfigFieldsProps) {
   const { t } = useTranslation();
+  const { categoryName, neededByText } = useModuleNames();
   const { modules, isLoading, error } = useAvailableModules();
 
   /** true when the plan includes the module (or no plan is given). */
@@ -62,13 +64,10 @@ export function FacilityConfigFields({
   /** e.g. "Discharge needs it" when a chosen module needs this one. */
   function describeNeededBy(key: ModuleKey) {
     if (!values.modules.includes(key)) return undefined;
-    const neededBy = getModulesNeeding(key, values.modules);
-    if (neededBy.length === 0) return undefined;
-    const names = neededBy.map((module) => module.label).join(", ");
-    return `${names} ${neededBy.length === 1 ? "needs" : "need"} it`;
+    return neededByText(getModulesNeeding(key, values.modules));
   }
 
-  function toggleDepartment(department: string) {
+  function toggleDepartment(department: DepartmentKey) {
     onChange({
       ...values,
       departments: toggle(values.departments, department),
@@ -78,31 +77,34 @@ export function FacilityConfigFields({
   return (
     <div className="space-y-8">
       <fieldset>
-        <legend className="text-sm font-semibold text-fg">Modules</legend>
+        <legend className="text-sm font-semibold text-fg">
+          {t("facilities.field.modules")}
+        </legend>
         <p className="mt-0.5 text-sm text-fg-muted">
-          The parts of MediFlow this facility will use. Core modules are always
-          on.
+          {t("facilities.config.modulesHint")}
           {plan &&
             !plan.includesAllModules &&
-            ` Modules marked “Not in the ${planName} plan” need a bigger plan.`}
+            ` ${t("facilities.config.notInPlanHint", { plan: planName })}`}
         </p>
         {errors.modules && (
           <p className="mt-1.5 text-xs text-danger">{errors.modules}</p>
         )}
 
-        {isLoading && <LoadingState label="Loading modules…" />}
+        {isLoading && <LoadingState label={t("modules.loading")} />}
         {error && <Alert variant="error">{error}</Alert>}
 
         <div className="mt-4 space-y-6">
           {groupByCategory(modules).map((group) => (
             <div key={group.category}>
               <h3 className="mb-2 text-xs font-semibold tracking-wider text-fg-subtle uppercase">
-                {group.label}
+                {categoryName(group.category)}
               </h3>
               <div className="grid gap-3 lg:grid-cols-2">
                 {group.modules.map((module) => {
                   const inPlan = isInPlan(module.key);
-                  const outOfPlanNote = `Not in the ${planName} plan`;
+                  const outOfPlanNote = t("facilities.config.notInPlan", {
+                    plan: planName,
+                  });
                   return (
                     <ModuleCard
                       key={module.key}
@@ -129,9 +131,11 @@ export function FacilityConfigFields({
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-semibold text-fg">Departments</legend>
+        <legend className="text-sm font-semibold text-fg">
+          {t("facilities.field.departments")}
+        </legend>
         <p className="mt-0.5 text-sm text-fg-muted">
-          Used to organise staff and patient queues.
+          {t("facilities.config.departmentsHint")}
         </p>
         {errors.departments && (
           <p className="mt-1.5 text-xs text-danger">{errors.departments}</p>
@@ -153,7 +157,7 @@ export function FacilityConfigFields({
                     : "rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-fg-muted transition hover:border-fg-subtle hover:text-fg disabled:opacity-60"
                 }
               >
-                {department}
+                {t(`department.${department}`)}
               </button>
             );
           })}

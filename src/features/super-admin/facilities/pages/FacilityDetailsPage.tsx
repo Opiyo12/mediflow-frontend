@@ -11,6 +11,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import {
   Alert,
   Button,
@@ -25,6 +26,7 @@ import {
 import type { TabItem } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { useApiData } from "@/hooks/useApiData";
+import { useTranslation } from "@/i18n";
 import { facilitiesApi } from "../api/facilitiesApi";
 import { DeleteFacilityDialog } from "../components/DeleteFacilityDialog";
 import { FacilityStatusBadge } from "../components/FacilityStatusBadge";
@@ -40,7 +42,6 @@ import {
   ACTIONS_BY_STATUS,
   FACILITY_ACTIONS,
   FACILITY_STATUS_DISPLAY,
-  FACILITY_TYPE_LABELS,
 } from "../constants";
 import type { FacilityAction } from "../types";
 import { formatLocation } from "../utils/formatAddress";
@@ -54,17 +55,20 @@ type TabKey =
   | "activity"
   | "configuration";
 
-const TABS: TabItem<TabKey>[] = [
-  { value: "overview", label: "Overview", icon: LayoutGrid },
-  { value: "administration", label: "Administration", icon: ShieldCheck },
-  { value: "modules", label: "Modules", icon: Blocks },
-  { value: "staff", label: "Staff", icon: Users },
-  { value: "subscription", label: "Subscription", icon: CreditCard },
-  { value: "activity", label: "Activity", icon: Activity },
-  { value: "configuration", label: "Configuration", icon: Settings2 },
-];
+/** The tabs in order. Their names are under facilities.tab.<key>. */
+const TAB_ICONS: Record<TabKey, LucideIcon> = {
+  overview: LayoutGrid,
+  administration: ShieldCheck,
+  modules: Blocks,
+  staff: Users,
+  subscription: CreditCard,
+  activity: Activity,
+  configuration: Settings2,
+};
+const TAB_KEYS = Object.keys(TAB_ICONS) as TabKey[];
 
 export function FacilityDetailsPage() {
+  const { t } = useTranslation();
   const { facilityId = "" } = useParams();
   const {
     data: facility,
@@ -76,7 +80,7 @@ export function FacilityDetailsPage() {
   // The open tab lives in the URL (?tab=staff), so it survives a refresh.
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
-  const tab = TABS.some((item) => item.value === tabParam)
+  const tab = TAB_KEYS.includes(tabParam as TabKey)
     ? (tabParam as TabKey)
     : "overview";
 
@@ -85,19 +89,24 @@ export function FacilityDetailsPage() {
   );
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const backLink = { to: ROUTES.facilities, label: "All facilities" };
+  const backLink = { to: ROUTES.facilities, label: t("nav.allFacilities") };
+  const tabs: TabItem<TabKey>[] = TAB_KEYS.map((key) => ({
+    value: key,
+    label: t(`facilities.tab.${key}`),
+    icon: TAB_ICONS[key],
+  }));
 
   // Show the spinner only on the first load (after changes, keep showing the old data while it refreshes).
   if (isLoading && !facility) {
-    return <LoadingState label="Loading facility…" />;
+    return <LoadingState label={t("facilities.details.loading")} />;
   }
 
   if (error || !facility) {
     return (
       <>
-        <PageHeader title="Facility" backLink={backLink} />
+        <PageHeader title={t("shell.facility")} backLink={backLink} />
         <Alert variant="error">
-          {error || "This facility could not be found."}
+          {error || t("facilities.details.notFound")}
         </Alert>
       </>
     );
@@ -131,23 +140,23 @@ export function FacilityDetailsPage() {
             <FacilityStatusBadge status={facility.status} />
           </span>
         }
-        description={`${FACILITY_TYPE_LABELS[facility.type]} · ${formatLocation(facility.address)} · ${facility.registrationNumber}`}
+        description={`${t(`facilityType.${facility.type}`)} · ${formatLocation(facility.address)} · ${facility.registrationNumber}`}
         actions={
           <>
             {mainAction && MainActionIcon && (
               <Button onClick={() => setActionToConfirm(mainAction)}>
                 <MainActionIcon className="size-4" aria-hidden="true" />
-                {FACILITY_ACTIONS[mainAction].label}
+                {t(`facilityAction.${mainAction}.label`)}
               </Button>
             )}
 
             {(menuActions.length > 0 || isArchived) && (
               <Dropdown
-                label="Manage facility"
+                label={t("facilities.details.manageLabel")}
                 triggerClassName={getButtonClasses("secondary")}
                 trigger={
                   <>
-                    Manage
+                    {t("facilities.details.manage")}
                     <ChevronDown className="size-4" aria-hidden="true" />
                   </>
                 }
@@ -163,7 +172,7 @@ export function FacilityDetailsPage() {
                     }
                     onClick={() => setActionToConfirm(action)}
                   >
-                    {FACILITY_ACTIONS[action].label}
+                    {t(`facilityAction.${action}.label`)}
                   </DropdownItem>
                 ))}
                 {isArchived && (
@@ -174,7 +183,7 @@ export function FacilityDetailsPage() {
                       tone="danger"
                       onClick={() => setIsDeleteOpen(true)}
                     >
-                      Delete permanently
+                      {t("facilities.delete.confirm")}
                     </DropdownItem>
                   </>
                 )}
@@ -184,15 +193,17 @@ export function FacilityDetailsPage() {
         }
       />
 
-      {banner && (
+      {banner && facility.status !== "active" && (
         <div className="mb-6">
-          <Alert variant={banner.variant}>{banner.message}</Alert>
+          <Alert variant={banner}>
+            {t(`facilityBanner.${facility.status}`)}
+          </Alert>
         </div>
       )}
 
       <Tabs
-        label="Facility sections"
-        tabs={TABS}
+        label={t("facilities.details.sections")}
+        tabs={tabs}
         value={tab}
         onChange={openTab}
       />
