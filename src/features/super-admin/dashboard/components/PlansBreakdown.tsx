@@ -16,7 +16,10 @@ export function PlansBreakdown({ facilities }: { facilities: Facility[] }) {
   const inUse = facilities.filter((facility) => facility.status !== "closed");
 
   return (
-    <Card title="Plans" description="Facilities that are not archived">
+    <Card
+      title={t("dashboard.plans.title")}
+      description={t("dashboard.plans.description")}
+    >
       <ul className="space-y-4">
         {PLAN_KEYS.map((plan) => {
           const count = inUse.filter(

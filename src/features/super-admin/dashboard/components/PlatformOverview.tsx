@@ -7,6 +7,7 @@ import {
   facilitiesApi,
 } from "@/features/super-admin/facilities";
 import { useApiData } from "@/hooks/useApiData";
+import { useTranslation } from "@/i18n";
 import { PendingActivationList } from "./PendingActivationList";
 import { PlansBreakdown } from "./PlansBreakdown";
 
@@ -17,6 +18,7 @@ const RECENT_COUNT = 5;
  *   status cards -> newest facilities | plans + facilities waiting for activation
  */
 export function PlatformOverview() {
+  const { t } = useTranslation();
   const {
     data: facilities,
     isLoading,
@@ -24,7 +26,7 @@ export function PlatformOverview() {
   } = useApiData(facilitiesApi.listFacilities);
 
   if (isLoading) {
-    return <LoadingState label="Loading overview…" />;
+    return <LoadingState label={t("dashboard.loading")} />;
   }
 
   if (error || !facilities) {
@@ -39,12 +41,12 @@ export function PlatformOverview() {
       {/* minmax(0, 1fr): lets wide tables scroll inside their card instead of stretching the page */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 2xl:grid-cols-3">
         <Card
-          title="Recently registered"
+          title={t("dashboard.recent")}
           padded={false}
           className="2xl:col-span-2"
           actions={
             <ButtonLink to={ROUTES.facilities} variant="ghost">
-              View all
+              {t("dashboard.viewAll")}
               <ArrowRight className="size-4" aria-hidden="true" />
             </ButtonLink>
           }

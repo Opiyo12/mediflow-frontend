@@ -6,7 +6,8 @@ import {
   getFacilityUrl,
 } from "@/features/super-admin/facilities";
 import type { Facility } from "@/features/super-admin/facilities";
-import { formatDate } from "@/lib/format";
+import { useTranslation } from "@/i18n";
+import { formatDateIn } from "@/lib/format";
 
 /** Facilities registered but not yet activated: the super admin's to-do list. */
 export function PendingActivationList({
@@ -14,16 +15,17 @@ export function PendingActivationList({
 }: {
   facilities: Facility[];
 }) {
+  const { t, language } = useTranslation();
   const pending = facilities.filter(
     (facility) => facility.status === "pending",
   );
 
   return (
-    <Card title="Waiting for activation" padded={false}>
+    <Card title={t("dashboard.pending.title")} padded={false}>
       {pending.length === 0 ? (
         <div className="flex items-center gap-3 px-5 py-6 text-sm text-fg-muted">
           <PartyPopper className="size-5 text-success" aria-hidden="true" />
-          All caught up. Nothing is waiting.
+          {t("dashboard.pending.none")}
         </div>
       ) : (
         <ul className="divide-y divide-line">
@@ -42,8 +44,10 @@ export function PendingActivationList({
                     {facility.name}
                   </p>
                   <p className="text-xs text-fg-muted">
-                    {formatLocation(facility.address)} · registered{" "}
-                    {formatDate(facility.createdAt)}
+                    {formatLocation(facility.address)} ·{" "}
+                    {t("dashboard.pending.registered", {
+                      date: formatDateIn(facility.createdAt, language),
+                    })}
                   </p>
                 </div>
                 <ChevronRight

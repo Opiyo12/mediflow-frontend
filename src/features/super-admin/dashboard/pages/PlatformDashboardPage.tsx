@@ -1,19 +1,23 @@
 import { PageHeader } from "@/components/ui";
 import { useAuth } from "@/features/auth";
-import { getFirstName, getGreeting } from "@/lib/format";
+import { useTranslation } from "@/i18n";
+import { getFirstName, getGreetingKey } from "@/lib/format";
 import { PlatformOverview } from "../components/PlatformOverview";
 import { QuickActionsMenu } from "../components/QuickActionsMenu";
 
 /** The super admin's home page: how every facility on MediFlow is doing. */
 export function PlatformDashboardPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   return (
     <>
-      <title>Dashboard | MediFlow</title>
+      <title>{`${t("dashboard.pageTitle")} | MediFlow`}</title>
       <PageHeader
-        title={`${getGreeting()}, ${getFirstName(user?.fullName ?? "")}`}
-        description="Here's how facilities on MediFlow are doing today."
+        title={t(getGreetingKey(), {
+          name: getFirstName(user?.fullName ?? ""),
+        })}
+        description={t("dashboard.platformDescription")}
         actions={<QuickActionsMenu />}
       />
       <PlatformOverview />
