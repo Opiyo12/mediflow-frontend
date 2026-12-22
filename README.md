@@ -220,7 +220,7 @@ features/<module>/api/
 
 - All real requests go through `apiRequest()` in `src/lib/apiClient.ts`.
 - The mock database (`src/mocks/`) is saved in the browser, so data you create survives a refresh.
-  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v8")` in the browser console.
+  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v9")` in the browser console.
 - Settings are read from `src/config/env.ts`, never from `import.meta.env` directly.
 - Values in `.env` files are visible in the browser, so never put secrets there.
 
@@ -228,17 +228,34 @@ features/<module>/api/
 
 The language dropdown in the top bar switches between English and French. The choice is remembered.
 
+Every page of the super admin side is translated. The texts live in one file per area
+(`common`, `auth`, `dashboard`, `facilities`, `users`, `modules`, `roles`, `plans`, `audit`, `support`, `reports`):
+
+```
+src/i18n/translations/
+├── en/<area>.ts   English texts, e.g. "facilities.title": "Medical Facilities"
+└── fr/<area>.ts   French texts under the same keys (TypeScript errors if one is missing)
+```
+
 To show a text in both languages:
 
-1. Add it to `src/i18n/translations/en.ts`, e.g. `"nav.dashboard": "Dashboard"`.
-2. Add the French under the same key in `fr.ts`. TypeScript shows an error if you forget.
+1. Add it to `translations/en/<area>.ts`, e.g. `"facilities.title": "Medical Facilities"`.
+2. Add the French under the same key in `translations/fr/<area>.ts`.
 3. Use it in a component:
    ```tsx
    const { t } = useTranslation();
-   return <h1>{t("nav.dashboard")}</h1>;
+   return <h1>{t("facilities.title")}</h1>;
    ```
 
-So far the frame (sidebar menu, top bar, account menu) is translated. Pages are translated one by one.
+Good to know:
+
+- **Values:** `t("roles.saved", { name: "Nurse" })` fills in `{name}`.
+- **Counts:** write two keys, `x.one` and `x.other`, and pick with `plural()`:
+  `` t(`roles.staffCount.${plural(count)}`, { count }) `` gives "1 staff member" / "3 staff".
+- **Dates:** `formatDateIn(date, language)` and `formatDateTimeIn(date, language)` from `src/lib/format.ts`.
+- **Form checks:** the validators take `t`, e.g. `validateEmail(email, t)`, so messages are translated.
+- **Stored data stays as it is:** codes are saved, not names (departments are saved as `opd`, `pharmacy`…,
+  shown with `t(`department.${key}`)`). Audit event texts, server error messages and CSV exports stay in English.
 
 ## Folder structure
 
@@ -277,7 +294,7 @@ src/
 │   │   └── support/         Support & Issues: ticket list, ticket conversation, new ticket
 │   └── facility/            Pages for facility staff
 │       └── dashboard/
-├── i18n/                    Languages (English / French): translations/en.ts + fr.ts, useTranslation()
+├── i18n/                    Languages (English / French): translations/en|fr/<area>.ts, useTranslation()
 ├── components/              Shared, reusable UI (no business logic)
 │   ├── ui/                  Button, TextField, Card, Badge, Modal, Dropdown, Tabs, Stepper, ChoiceCard, ...
 │   ├── charts/              ColumnChart, BarList: simple charts in plain HTML
