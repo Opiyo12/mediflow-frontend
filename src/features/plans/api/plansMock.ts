@@ -1,6 +1,6 @@
 import {
   CORE_MODULE_KEYS,
-  getModule,
+  getEnglishModuleNames,
   withRequiredModules,
 } from "@/features/modules";
 import type { ModuleKey } from "@/features/modules";
@@ -79,9 +79,9 @@ function findBillableFacility(database: MockDatabase, facilityId: string) {
   return facility;
 }
 
-/** "Laboratory, Radiology" */
+/** "Laboratory, Radiology" (English: the server writes the activity messages). */
 function moduleNames(keys: ModuleKey[]): string {
-  return keys.map((key) => getModule(key).label).join(", ");
+  return getEnglishModuleNames(keys);
 }
 
 /** "17 Dec 2026", for activity messages. */

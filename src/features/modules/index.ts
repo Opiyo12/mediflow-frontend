@@ -17,7 +17,9 @@ export {
 } from "./catalog";
 export { ModuleBadges } from "./components/ModuleBadges";
 export { ModuleCard } from "./components/ModuleCard";
+export { getEnglishModuleName, getEnglishModuleNames } from "./englishNames";
 export { useAvailableModules } from "./hooks/useAvailableModules";
+export { useModuleNames } from "./hooks/useModuleNames";
 export type {
   ModuleCategory,
   ModuleInfo,

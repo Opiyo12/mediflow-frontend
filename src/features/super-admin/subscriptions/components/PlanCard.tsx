@@ -1,6 +1,6 @@
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui";
-import { getModule } from "@/features/modules";
+import { useModuleNames } from "@/features/modules";
 import { PlanBadge, PlanFeatures, usePlanPrice } from "@/features/plans";
 import type { Plan } from "@/features/plans";
 import { useTranslation } from "@/i18n";
@@ -16,6 +16,7 @@ interface PlanCardProps {
 /** One plan in the Plans tab: price, what it includes and an "Edit plan" button. */
 export function PlanCard({ plan, facilityCount, onEdit }: PlanCardProps) {
   const { t, language } = useTranslation();
+  const { moduleName } = useModuleNames();
   const getPrice = usePlanPrice();
 
   return (
@@ -46,7 +47,7 @@ export function PlanCard({ plan, facilityCount, onEdit }: PlanCardProps) {
               key={key}
               className="rounded-md bg-muted px-2 py-0.5 text-xs text-fg-muted"
             >
-              {getModule(key).label}
+              {moduleName(key)}
             </li>
           ))}
         </ul>

@@ -3,7 +3,7 @@ import { BarList } from "@/components/charts";
 import { Card, getButtonClasses } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { AUDIT_CATEGORY_ICONS } from "@/features/audit";
-import { getModule } from "@/features/modules";
+import { getModule, useModuleNames } from "@/features/modules";
 import { useTranslation } from "@/i18n";
 import type { PlatformReport } from "../types";
 
@@ -13,6 +13,7 @@ const TOP_MODULES = 10;
 /** Which modules facilities use, and what happened on the platform lately. */
 export function UsageCharts({ report }: { report: PlatformReport }) {
   const { t } = useTranslation();
+  const { moduleName } = useModuleNames();
   const facilityCount =
     report.journey.registered - report.facilitiesByStatus.closed;
 
@@ -32,7 +33,7 @@ export function UsageCharts({ report }: { report: PlatformReport }) {
             const module = getModule(item.module);
             return {
               key: item.module,
-              label: module.label,
+              label: moduleName(item.module),
               icon: module.icon,
               value: item.facilities,
             };

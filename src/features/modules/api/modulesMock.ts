@@ -7,6 +7,7 @@ import {
   MODULE_CATALOG,
   withRequiredModules,
 } from "../catalog";
+import { getEnglishModuleName, getEnglishModuleNames } from "../englishNames";
 import type { ModuleKey, PlatformModule } from "../types";
 
 /*
@@ -60,7 +61,7 @@ async function setModuleEnabled(
   } else {
     const neededBy = getModulesNeeding(key, database.enabledModules);
     if (neededBy.length > 0) {
-      const names = neededBy.map((module) => module.label).join(", ");
+      const names = getEnglishModuleNames(neededBy.map((module) => module.key));
       throw new Error(`Switch off ${names} first: they need this module.`);
     }
     database.enabledModules = database.enabledModules.filter(
@@ -70,7 +71,7 @@ async function setModuleEnabled(
   recordEvent(database, {
     category: "module",
     action: isEnabled ? "module.enable" : "module.disable",
-    message: `${getModule(key).label} switched ${isEnabled ? "on" : "off"} for the platform`,
+    message: `${getEnglishModuleName(key)} switched ${isEnabled ? "on" : "off"} for the platform`,
     severity: isEnabled ? "info" : "warning",
   });
   writeMockDb(database);

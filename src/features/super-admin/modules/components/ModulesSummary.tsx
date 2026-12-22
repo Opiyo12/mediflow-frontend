@@ -1,7 +1,7 @@
 import { LayoutGrid } from "lucide-react";
 import { Card } from "@/components/ui";
-import { groupByCategory } from "@/features/modules";
-import { pluralize } from "@/lib/format";
+import { groupByCategory, useModuleNames } from "@/features/modules";
+import { useTranslation } from "@/i18n";
 import type { ModuleRow } from "../types";
 
 interface ModulesSummaryProps {
@@ -47,6 +47,8 @@ function SummaryFigure({
  * how many modules are on, the key figures, and each category's progress.
  */
 export function ModulesSummary({ rows }: ModulesSummaryProps) {
+  const { t, plural } = useTranslation();
+  const { moduleName, moduleNames, categoryName } = useModuleNames();
   const onRows = rows.filter((row) => row.isOn);
   const coreRows = rows.filter((row) => row.info.isCore);
   const betaRows = rows.filter((row) => row.info.maturity === "beta");
@@ -78,10 +80,13 @@ export function ModulesSummary({ rows }: ModulesSummaryProps) {
 
         <div className="min-w-60 flex-1">
           <p className="text-lg font-semibold text-fg">
-            {onRows.length} of {rows.length} modules enabled
+            {t("modules.summary.enabled", {
+              on: onRows.length,
+              total: rows.length,
+            })}
           </p>
           <p className="mt-0.5 text-sm text-fg-muted">
-            Facilities can only use the modules switched on here.
+            {t("modules.summary.hint")}
           </p>
           <div className="mt-3 max-w-md">
             <ProgressBar value={onRows.length} total={rows.length} />
@@ -89,35 +94,46 @@ export function ModulesSummary({ rows }: ModulesSummaryProps) {
         </div>
 
         <span className="rounded-full bg-success-soft px-3 py-1 text-xs font-medium text-success ring-1 ring-success/20 ring-inset">
-          Applies to every facility
+          {t("modules.summary.everyFacility")}
         </span>
       </div>
 
       {/* Key figures */}
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryFigure
-          label="Core"
-          value={`${coreRows.length} always on`}
-          hint={coreRows.map((row) => row.info.label).join(", ")}
+          label={t("modules.summary.core")}
+          value={t("modules.summary.coreValue", { count: coreRows.length })}
+          hint={moduleNames(coreRows.map((row) => row.info.key))}
         />
         <SummaryFigure
-          label="Beta switched on"
-          value={`${betaOnCount} of ${betaRows.length}`}
-          hint="New modules for early adoption"
+          label={t("modules.summary.beta")}
+          value={t("modules.summary.betaValue", {
+            on: betaOnCount,
+            total: betaRows.length,
+          })}
+          hint={t("modules.summary.betaHint")}
         />
         <SummaryFigure
-          label="Most used"
-          value={mostUsed ? mostUsed.info.label : "None yet"}
+          label={t("modules.summary.mostUsed")}
+          value={
+            mostUsed
+              ? moduleName(mostUsed.info.key)
+              : t("modules.summary.noneYet")
+          }
           hint={
             mostUsed
-              ? `Used by ${pluralize(mostUsed.facilityCount, "facility", "facilities")}`
-              : "No optional module in use"
+              ? t(`modules.usage.used.${plural(mostUsed.facilityCount)}`, {
+                  count: mostUsed.facilityCount,
+                })
+              : t("modules.summary.noOptional")
           }
         />
         <SummaryFigure
-          label="Not used yet"
-          value={pluralize(unusedCount, "module", "modules")}
-          hint="On, but no facility has picked them"
+          label={t("modules.summary.unused")}
+          value={t(`modules.summary.unusedValue.${plural(unusedCount)}`, {
+            count: unusedCount,
+          })}
+          hint={t("modules.summary.unusedHint")}
         />
       </div>
 
@@ -127,7 +143,7 @@ export function ModulesSummary({ rows }: ModulesSummaryProps) {
           <div key={category.category}>
             <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
               <span className="truncate font-medium text-fg-muted">
-                {category.label}
+                {categoryName(category.category)}
               </span>
               <span className="shrink-0 text-fg-subtle">
                 {category.onCount}/{category.modules.length}

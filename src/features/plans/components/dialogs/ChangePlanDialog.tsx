@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, ChoiceCard } from "@/components/ui";
-import { getModule } from "@/features/modules";
+import { useModuleNames } from "@/features/modules";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { usePlanPrice } from "../../hooks/usePlanPrice";
@@ -33,6 +33,7 @@ export function ChangePlanDialog({
   onDone,
 }: ChangePlanDialogProps) {
   const { t } = useTranslation();
+  const { moduleNames } = useModuleNames();
   const getPrice = usePlanPrice();
   const current = facility.subscription.plan;
   const paidPlans = plans.filter((plan) => PAID_PLAN_KEYS.includes(plan.key));
@@ -118,7 +119,7 @@ export function ChangePlanDialog({
           <Alert variant="warning">
             {t("sub.changePlan.removedModules", { plan: chosenName })}{" "}
             <strong className="font-semibold">
-              {removedModules.map((key) => getModule(key).label).join(", ")}
+              {moduleNames(removedModules)}
             </strong>
           </Alert>
         )}

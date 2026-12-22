@@ -16,20 +16,30 @@ import {
   MODULE_CATALOG,
   ModuleCard,
   modulesApi,
+  useModuleNames,
 } from "@/features/modules";
 import type { ModuleKey } from "@/features/modules";
 import { useApiData } from "@/hooks/useApiData";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
-import { pluralize } from "@/lib/format";
 import { ModulesSummary } from "../components/ModulesSummary";
 import type { ModuleRow } from "../types";
 
 type ModuleFilter = "all" | "on" | "off" | "beta";
 
-/** Does the module match the chosen tab and the search text? */
-function matches(row: ModuleRow, filter: ModuleFilter, search: string) {
-  const text = `${row.info.label} ${row.info.description}`.toLowerCase();
-  const matchesSearch = text.includes(search.trim().toLowerCase());
+/**
+ * Does the module match the chosen tab and the search text?
+ * `text` is the module's name and description in the chosen language.
+ */
+function matches(
+  row: ModuleRow,
+  filter: ModuleFilter,
+  search: string,
+  text: string,
+) {
+  const matchesSearch = text
+    .toLowerCase()
+    .includes(search.trim().toLowerCase());
   const matchesFilter =
     filter === "all" ||
     (filter === "on" && row.isOn) ||
@@ -43,6 +53,9 @@ function matches(row: ModuleRow, filter: ModuleFilter, search: string) {
  * A facility can only use modules that are on here.
  */
 export function ModuleManagementPage() {
+  const { t, plural } = useTranslation();
+  const { moduleName, moduleDescription, categoryName, neededByText } =
+    useModuleNames();
   const { data, isLoading, error } = useApiData(modulesApi.listPlatformModules);
 
   // Switches flipped on this page. They show straight away, while the server saves them.
@@ -57,7 +70,7 @@ export function ModuleManagementPage() {
   const [search, setSearch] = useState("");
 
   if (isLoading && !data) {
-    return <LoadingState label="Loading modules…" />;
+    return <LoadingState label={t("modules.loading")} />;
   }
   if (error || !data) {
     return <Alert variant="error">{error}</Alert>;
@@ -73,7 +86,11 @@ export function ModuleManagementPage() {
     };
   });
   const onKeys = rows.filter((row) => row.isOn).map((row) => row.info.key);
-  const visibleRows = rows.filter((row) => matches(row, filter, search));
+  const searchText = (row: ModuleRow) =>
+    `${moduleName(row.info.key)} ${moduleDescription(row.info.key)}`;
+  const visibleRows = rows.filter((row) =>
+    matches(row, filter, search, searchText(row)),
+  );
 
   async function save(key: ModuleKey, isOn: boolean) {
     // Switching on also switches on the modules it needs (the server does the same).
@@ -106,10 +123,7 @@ export function ModuleManagementPage() {
   /** e.g. "Discharge needs it", or undefined when no module that is on needs it. */
   function describeNeededBy(row: ModuleRow) {
     if (!row.isOn) return undefined;
-    const neededBy = getModulesNeeding(row.info.key, onKeys);
-    if (neededBy.length === 0) return undefined;
-    const names = neededBy.map((module) => module.label).join(", ");
-    return `${names} ${neededBy.length === 1 ? "needs" : "need"} it`;
+    return neededByText(getModulesNeeding(row.info.key, onKeys));
   }
 
   function handleToggle(row: ModuleRow, isOn: boolean) {
@@ -122,23 +136,23 @@ export function ModuleManagementPage() {
   }
 
   function describeUsage(row: ModuleRow) {
-    if (row.facilityCount === 0) return "Not used by any facility yet";
-    const facilities = pluralize(row.facilityCount, "facility", "facilities");
+    const count = row.facilityCount;
+    if (count === 0) return t("modules.usage.none");
     return row.isOn
-      ? `Used by ${facilities}`
-      : `Off for everyone · ${facilities} had it on`;
+      ? t(`modules.usage.used.${plural(count)}`, { count })
+      : t(`modules.usage.wasOn.${plural(count)}`, { count });
   }
 
   function countRows(rowFilter: ModuleFilter) {
-    return rows.filter((row) => matches(row, rowFilter, "")).length;
+    return rows.filter((row) => matches(row, rowFilter, "", "")).length;
   }
 
   return (
     <>
-      <title>Module Management | MediFlow</title>
+      <title>{`${t("modules.title")} | MediFlow`}</title>
       <PageHeader
-        title="Module Management"
-        description="Choose which modules are available to facilities on MediFlow."
+        title={t("modules.title")}
+        description={t("modules.description")}
       />
 
       <div className="space-y-6">
@@ -148,22 +162,38 @@ export function ModuleManagementPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <FilterTabs
-            label="Filter modules"
+            label={t("modules.filterLabel")}
             value={filter}
             onChange={setFilter}
             tabs={[
-              { value: "all", label: "All", count: countRows("all") },
-              { value: "on", label: "On", count: countRows("on") },
-              { value: "off", label: "Off", count: countRows("off") },
-              { value: "beta", label: "Beta", count: countRows("beta") },
+              {
+                value: "all",
+                label: t("modules.filter.all"),
+                count: countRows("all"),
+              },
+              {
+                value: "on",
+                label: t("modules.filter.on"),
+                count: countRows("on"),
+              },
+              {
+                value: "off",
+                label: t("modules.filter.off"),
+                count: countRows("off"),
+              },
+              {
+                value: "beta",
+                label: t("modules.filter.beta"),
+                count: countRows("beta"),
+              },
             ]}
           />
           <TextField
             id="module-search"
-            label="Search modules"
+            label={t("modules.search")}
             hideLabel
             type="search"
-            placeholder="Search modules"
+            placeholder={t("modules.search")}
             icon={Search}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -174,8 +204,8 @@ export function ModuleManagementPage() {
         {visibleRows.length === 0 && (
           <EmptyState
             icon={Search}
-            title="No matching modules"
-            description="Try a different search, or choose another tab."
+            title={t("modules.empty.title")}
+            description={t("modules.empty.description")}
           />
         )}
 
@@ -190,10 +220,13 @@ export function ModuleManagementPage() {
             <section key={group.category}>
               <div className="mb-3 flex items-baseline gap-3">
                 <h2 className="text-xs font-semibold tracking-wider text-fg-subtle uppercase">
-                  {group.label}
+                  {categoryName(group.category)}
                 </h2>
                 <span className="text-xs text-fg-subtle">
-                  {onCount} of {groupRows.length} on
+                  {t("modules.groupOn", {
+                    on: onCount,
+                    total: groupRows.length,
+                  })}
                 </span>
               </div>
 
@@ -223,12 +256,23 @@ export function ModuleManagementPage() {
 
       <ConfirmDialog
         isOpen={moduleToTurnOff !== null}
-        title={`Turn off ${moduleToTurnOff?.info.label} for every facility?`}
+        title={
+          moduleToTurnOff
+            ? t("modules.turnOff.title", {
+                name: moduleName(moduleToTurnOff.info.key),
+              })
+            : ""
+        }
         message={
           moduleToTurnOff &&
-          `${pluralize(moduleToTurnOff.facilityCount, "facility", "facilities")} use it. Their staff lose access straight away. Each facility's own setting is kept, so switching it back on restores it.`
+          t(
+            `modules.turnOff.message.${plural(moduleToTurnOff.facilityCount)}`,
+            {
+              count: moduleToTurnOff.facilityCount,
+            },
+          )
         }
-        confirmLabel="Turn off"
+        confirmLabel={t("modules.turnOff.confirm")}
         tone="danger"
         onConfirm={() => {
           if (moduleToTurnOff) save(moduleToTurnOff.info.key, false);

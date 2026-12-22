@@ -44,11 +44,12 @@ export type ModuleCategory =
  */
 export type ModuleMaturity = "ga" | "beta";
 
-/** The fixed description of a module (the same for everyone). */
+/**
+ * The fixed facts of a module (the same for everyone).
+ * Its name and description are translated: t(`module.${key}.name`), t(`module.${key}.description`).
+ */
 export interface ModuleInfo {
   key: ModuleKey;
-  label: string;
-  description: string;
   icon: LucideIcon;
   category: ModuleCategory;
   maturity: ModuleMaturity;

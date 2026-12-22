@@ -30,25 +30,26 @@ import type { ModuleCategory, ModuleInfo, ModuleKey } from "./types";
 
 /*
   The MediFlow module catalog: one place that describes every module.
-  To add a module: add its key to ModuleKey (types.ts) and an entry below.
+  To add a module: add its key to ModuleKey (types.ts), an entry below,
+  and its name and description to src/i18n/translations/en/modules.ts and fr/modules.ts:
+    "module.<key>.name" and "module.<key>.description".
   To make a module "core" (always on everywhere): set isCore: true.
 */
 
-export const MODULE_CATEGORIES: Record<ModuleCategory, string> = {
-  patient_access: "Patient access",
-  clinical: "Clinical care",
-  diagnostics: "Diagnostics & pharmacy",
-  finance: "Billing & finance",
-  operations: "Operations",
-};
+/** The categories, in display order. Their names: t(`moduleCategory.${category}`). */
+export const MODULE_CATEGORIES: ModuleCategory[] = [
+  "patient_access",
+  "clinical",
+  "diagnostics",
+  "finance",
+  "operations",
+];
 
 /** Every module, in display order. */
 export const MODULE_CATALOG: ModuleInfo[] = [
   // ---------- Patient access ----------
   {
     key: "registration",
-    label: "Patient registration",
-    description: "Patient records, IDs and visit history",
     icon: ClipboardList,
     category: "patient_access",
     maturity: "ga",
@@ -56,8 +57,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "appointments",
-    label: "Appointments",
-    description: "Booking, calendars and reminders",
     icon: CalendarClock,
     category: "patient_access",
     maturity: "ga",
@@ -65,8 +64,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "queue",
-    label: "Queue management",
-    description: "Waiting lists and tokens for every desk",
     icon: ListOrdered,
     category: "patient_access",
     maturity: "ga",
@@ -74,8 +71,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "patient_engagement",
-    label: "Patient engagement",
-    description: "SMS updates, follow-ups and feedback",
     icon: MessageSquareHeart,
     category: "patient_access",
     maturity: "beta",
@@ -83,8 +78,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "telemedicine",
-    label: "Telemedicine",
-    description: "Video consultations booked like normal visits",
     icon: Video,
     category: "patient_access",
     maturity: "beta",
@@ -95,8 +88,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   // ---------- Clinical care ----------
   {
     key: "emergency",
-    label: "Emergency & casualty",
-    description: "Triage, fast registration and resuscitation notes",
     icon: Siren,
     category: "clinical",
     maturity: "ga",
@@ -104,8 +95,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "opd",
-    label: "Outpatient (OPD)",
-    description: "Consultations, diagnoses and prescriptions",
     icon: Stethoscope,
     category: "clinical",
     maturity: "ga",
@@ -113,8 +102,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "ipd",
-    label: "Inpatient (IPD)",
-    description: "Admissions, ward rounds and transfers",
     icon: BedDouble,
     category: "clinical",
     maturity: "ga",
@@ -122,8 +109,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "bed_management",
-    label: "Bed management",
-    description: "Live bed availability across wards",
     icon: BedSingle,
     category: "clinical",
     maturity: "ga",
@@ -132,8 +117,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "nursing",
-    label: "Nursing",
-    description: "Vitals, care plans and medication rounds",
     icon: HeartPulse,
     category: "clinical",
     maturity: "ga",
@@ -141,8 +124,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "icu",
-    label: "Intensive care (ICU)",
-    description: "Critical care charts and monitoring",
     icon: Activity,
     category: "clinical",
     maturity: "beta",
@@ -151,8 +132,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "ot",
-    label: "Operation theatre (OT)",
-    description: "Surgery scheduling and theatre notes",
     icon: Scissors,
     category: "clinical",
     maturity: "beta",
@@ -160,8 +139,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "maternity",
-    label: "Maternity",
-    description: "Antenatal visits, labour charts and newborns",
     icon: Baby,
     category: "clinical",
     maturity: "ga",
@@ -169,8 +146,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "discharge",
-    label: "Discharge",
-    description: "Discharge summaries and clearance",
     icon: DoorOpen,
     category: "clinical",
     maturity: "ga",
@@ -179,8 +154,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "mortuary",
-    label: "Mortuary",
-    description: "Body records, storage and release",
     icon: Flower2,
     category: "clinical",
     maturity: "beta",
@@ -190,8 +163,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   // ---------- Diagnostics & pharmacy ----------
   {
     key: "laboratory",
-    label: "Laboratory",
-    description: "Test orders, samples and results",
     icon: FlaskConical,
     category: "diagnostics",
     maturity: "ga",
@@ -199,8 +170,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "radiology",
-    label: "Radiology",
-    description: "Imaging requests and reports",
     icon: ScanLine,
     category: "diagnostics",
     maturity: "ga",
@@ -208,8 +177,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "blood_bank",
-    label: "Blood bank",
-    description: "Donors, blood stock and cross-matching",
     icon: Droplet,
     category: "diagnostics",
     maturity: "ga",
@@ -218,8 +185,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "pharmacy",
-    label: "Pharmacy",
-    description: "Dispensing, stock and expiry alerts",
     icon: Pill,
     category: "diagnostics",
     maturity: "ga",
@@ -229,8 +194,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   // ---------- Billing & finance ----------
   {
     key: "billing",
-    label: "Billing",
-    description: "Invoices, payments and receipts",
     icon: Receipt,
     category: "finance",
     maturity: "ga",
@@ -238,8 +201,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "insurance",
-    label: "Insurance",
-    description: "Cover checks, claims and approvals",
     icon: ShieldCheck,
     category: "finance",
     maturity: "ga",
@@ -250,8 +211,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   // ---------- Operations ----------
   {
     key: "inventory",
-    label: "Inventory",
-    description: "Stores, supplies and purchase orders",
     icon: Boxes,
     category: "operations",
     maturity: "ga",
@@ -259,8 +218,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "dietary_housekeeping",
-    label: "Dietary & housekeeping",
-    description: "Patient diet orders and ward cleaning tasks",
     icon: UtensilsCrossed,
     category: "operations",
     maturity: "ga",
@@ -269,8 +226,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "hr",
-    label: "Human resources",
-    description: "Staff records, shifts and leave",
     icon: UsersRound,
     category: "operations",
     maturity: "beta",
@@ -278,8 +233,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "dashboards",
-    label: "Dashboards & reports",
-    description: "Daily numbers for managers",
     icon: LayoutDashboard,
     category: "operations",
     maturity: "ga",
@@ -287,8 +240,6 @@ export const MODULE_CATALOG: ModuleInfo[] = [
   },
   {
     key: "integrations",
-    label: "Integrations",
-    description: "Connect lab machines, SMS and accounting",
     icon: Plug,
     category: "operations",
     maturity: "beta",
@@ -338,11 +289,8 @@ export function withRequiredModules(keys: ModuleKey[]): ModuleKey[] {
 
 /** The modules split into their categories, in catalog order. */
 export function groupByCategory(modules: ModuleInfo[]) {
-  return (Object.keys(MODULE_CATEGORIES) as ModuleCategory[])
-    .map((category) => ({
-      category,
-      label: MODULE_CATEGORIES[category],
-      modules: modules.filter((module) => module.category === category),
-    }))
-    .filter((group) => group.modules.length > 0);
+  return MODULE_CATEGORIES.map((category) => ({
+    category,
+    modules: modules.filter((module) => module.category === category),
+  })).filter((group) => group.modules.length > 0);
 }

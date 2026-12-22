@@ -9,12 +9,12 @@ import {
   TextField,
 } from "@/components/ui";
 import {
-  getModule,
   getModulesNeeding,
   groupByCategory,
   MODULE_CATALOG,
   useAvailableModules,
   withRequiredModules,
+  useModuleNames,
 } from "@/features/modules";
 import type { ModuleKey } from "@/features/modules";
 import {
@@ -53,6 +53,8 @@ export function PlanFormDialog({
   onSaved,
 }: PlanFormDialogProps) {
   const { t } = useTranslation();
+  const { moduleName, moduleNames, categoryName, neededByText } =
+    useModuleNames();
   const { modules: platformModules } = useAvailableModules();
   const [values, setValues] = useState<PlanFormValues>(() =>
     toFormValues(plan),
@@ -210,7 +212,7 @@ export function PlanFormDialog({
               {groupByCategory(MODULE_CATALOG).map((group) => (
                 <div key={group.category}>
                   <h3 className="mb-2 text-xs font-semibold tracking-wider text-fg-subtle uppercase">
-                    {group.label}
+                    {categoryName(group.category)}
                   </h3>
                   <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
                     {group.modules.map((module) => {
@@ -227,7 +229,7 @@ export function PlanFormDialog({
                           key={module.key}
                           title={
                             isLocked && !module.isCore
-                              ? neededBy.map((item) => item.label).join(", ")
+                              ? neededByText(neededBy)
                               : undefined
                           }
                           className="flex cursor-pointer items-start gap-2 text-sm text-fg has-disabled:cursor-not-allowed"
@@ -242,7 +244,7 @@ export function PlanFormDialog({
                             }
                           />
                           <span>
-                            {module.label}
+                            {moduleName(module.key)}
                             {module.isCore && (
                               <span className="ml-1.5 text-xs text-primary">
                                 {t("plans.form.core")}
@@ -274,7 +276,7 @@ export function PlanFormDialog({
                 <li key={facility.id}>
                   <strong className="font-semibold">{facility.name}</strong>
                   {": "}
-                  {lost.map((key) => getModule(key).label).join(", ")}
+                  {moduleNames(lost)}
                 </li>
               ))}
             </ul>

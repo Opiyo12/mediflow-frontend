@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Link2 } from "lucide-react";
 import { Switch } from "@/components/ui";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/cn";
-import { getModule } from "../catalog";
+import { useModuleNames } from "../hooks/useModuleNames";
 import type { ModuleInfo } from "../types";
 import { ModuleBadges } from "./ModuleBadges";
 
@@ -31,12 +32,12 @@ export function ModuleCard({
   footer,
   lockedReason,
 }: ModuleCardProps) {
+  const { t } = useTranslation();
+  const { moduleName, moduleNames, moduleDescription } = useModuleNames();
   const Icon = module.icon;
   const isLocked = module.isCore || Boolean(lockedReason);
-  const lockMessage = module.isCore
-    ? "Core modules are always on"
-    : lockedReason;
-  const needs = (module.requires ?? []).map((key) => getModule(key).label);
+  const lockMessage = module.isCore ? t("moduleCard.coreLocked") : lockedReason;
+  const needs = module.requires ?? [];
 
   return (
     <article
@@ -64,16 +65,18 @@ export function ModuleCard({
               isOn ? "text-fg" : "text-fg-muted",
             )}
           >
-            {module.label}
+            {moduleName(module.key)}
           </h3>
           <div className="mt-1.5">
             <ModuleBadges module={module} />
           </div>
-          <p className="mt-2 text-sm text-fg-muted">{module.description}</p>
+          <p className="mt-2 text-sm text-fg-muted">
+            {moduleDescription(module.key)}
+          </p>
           {needs.length > 0 && (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-fg-subtle">
               <Link2 className="size-3.5 shrink-0" aria-hidden="true" />
-              Needs {needs.join(", ")}
+              {t("moduleCard.needs", { names: moduleNames(needs) })}
             </p>
           )}
         </div>
@@ -83,7 +86,7 @@ export function ModuleCard({
             <Switch
               checked={isOn}
               onChange={onToggle}
-              label={module.label}
+              label={moduleName(module.key)}
               disabled={disabled || isLocked}
             />
           </span>
@@ -95,7 +98,7 @@ export function ModuleCard({
               isOn ? "text-primary" : "text-fg-subtle",
             )}
           >
-            {isOn ? "On" : "Off"}
+            {isOn ? t("moduleCard.on") : t("moduleCard.off")}
           </span>
         )}
       </div>
