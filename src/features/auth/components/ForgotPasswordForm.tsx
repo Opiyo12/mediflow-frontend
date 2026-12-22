@@ -4,11 +4,13 @@ import { Link } from "react-router";
 import { ArrowLeft, Mail } from "lucide-react";
 import { Alert, Button, TextField } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { validateEmail } from "@/lib/validation";
 import { authApi } from "../api/authApi";
 
 export function ForgotPasswordForm() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
   const [serverError, setServerError] = useState("");
@@ -19,7 +21,7 @@ export function ForgotPasswordForm() {
     event.preventDefault();
     setServerError("");
 
-    const error = validateEmail(email);
+    const error = validateEmail(email, t);
     setEmailError(error);
     if (error) {
       return;
@@ -42,7 +44,7 @@ export function ForgotPasswordForm() {
       className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-hover hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
-      Back to sign in
+      {t("forgot.back")}
     </Link>
   );
 
@@ -52,8 +54,8 @@ export function ForgotPasswordForm() {
     return (
       <div className="space-y-6">
         <Alert variant="success">
-          If an account exists for <strong>{email.trim()}</strong>, we have sent
-          instructions to reset the password.
+          {t("forgot.sentBefore")} <strong>{email.trim()}</strong>
+          {t("forgot.sentAfter")}
         </Alert>
         {backToLogin}
       </div>
@@ -69,8 +71,8 @@ export function ForgotPasswordForm() {
           id="email"
           name="email"
           type="email"
-          label="Email address"
-          placeholder="you@hospital.com"
+          label={t("login.email")}
+          placeholder={t("login.emailPlaceholder")}
           autoComplete="email"
           autoFocus
           icon={Mail}
@@ -83,7 +85,7 @@ export function ForgotPasswordForm() {
         />
 
         <Button type="submit" fullWidth isLoading={isSubmitting}>
-          {isSubmitting ? "Sending…" : "Send reset instructions"}
+          {isSubmitting ? t("forgot.submitting") : t("forgot.submit")}
         </Button>
 
         <div className="text-center">{backToLogin}</div>

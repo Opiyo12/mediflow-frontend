@@ -3,7 +3,7 @@
   Other parts of the app import from '@/features/auth' only, never from files
   deep inside this folder. That keeps each module's internals private.
 */
-export { FACILITY_ROLES, ROLE_LABELS } from "./constants";
+export { FACILITY_ROLES } from "./constants";
 export { AuthProvider } from "./context/AuthProvider";
 export { useAuth } from "./hooks/useAuth";
 export { ForgotPasswordPage } from "./pages/ForgotPasswordPage";

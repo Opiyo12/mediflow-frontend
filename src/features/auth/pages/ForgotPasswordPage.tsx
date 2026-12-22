@@ -1,14 +1,14 @@
+import { useTranslation } from "@/i18n";
 import { AuthHeading } from "../components/AuthHeading";
 import { ForgotPasswordForm } from "../components/ForgotPasswordForm";
 
 export function ForgotPasswordPage() {
+  const { t } = useTranslation();
+
   return (
     <>
-      <title>Reset password · MediFlow</title>
-      <AuthHeading
-        title="Reset your password"
-        subtitle="Enter your staff email and we'll send you instructions to reset your password."
-      />
+      <title>{`${t("forgot.pageTitle")} | MediFlow`}</title>
+      <AuthHeading title={t("forgot.title")} subtitle={t("forgot.subtitle")} />
       <ForgotPasswordForm />
     </>
   );

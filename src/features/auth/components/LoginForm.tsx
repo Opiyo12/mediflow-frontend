@@ -10,6 +10,7 @@ import {
   TextField,
 } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
+import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { hasErrors } from "@/lib/validation";
 import type { FormErrors } from "@/lib/validation";
@@ -25,6 +26,7 @@ const INITIAL_VALUES: LoginCredentials = {
 
 export function LoginForm() {
   const { login } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -48,7 +50,7 @@ export function LoginForm() {
     setServerError("");
 
     // 1. Check the form before calling the server.
-    const validationErrors = validateLoginForm(values);
+    const validationErrors = validateLoginForm(values, t);
     setErrors(validationErrors);
     if (hasErrors(validationErrors)) {
       return;
@@ -76,8 +78,8 @@ export function LoginForm() {
           id="email"
           name="email"
           type="email"
-          label="Email address"
-          placeholder="you@hospital.com"
+          label={t("login.email")}
+          placeholder={t("login.emailPlaceholder")}
           autoComplete="username"
           autoFocus
           icon={Mail}
@@ -89,8 +91,8 @@ export function LoginForm() {
         <PasswordField
           id="password"
           name="password"
-          label="Password"
-          placeholder="Enter your password"
+          label={t("login.password")}
+          placeholder={t("login.passwordPlaceholder")}
           autoComplete="current-password"
           value={values.password}
           onChange={handleChange}
@@ -101,7 +103,7 @@ export function LoginForm() {
           <Checkbox
             id="rememberMe"
             name="rememberMe"
-            label="Keep me signed in"
+            label={t("login.rememberMe")}
             checked={values.rememberMe}
             onChange={handleChange}
           />
@@ -109,12 +111,12 @@ export function LoginForm() {
             to={ROUTES.forgotPassword}
             className="text-sm font-medium text-primary hover:text-primary-hover hover:underline"
           >
-            Forgot password?
+            {t("login.forgot")}
           </Link>
         </div>
 
         <Button type="submit" fullWidth isLoading={isSubmitting}>
-          {isSubmitting ? "Signing in…" : "Sign in"}
+          {isSubmitting ? t("login.submitting") : t("login.submit")}
         </Button>
       </fieldset>
     </form>
