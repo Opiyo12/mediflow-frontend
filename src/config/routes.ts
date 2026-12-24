@@ -36,6 +36,10 @@ export const ROUTES = {
   editPatient: "/patients/:patientId/edit",
   /** Opened by scanning the QR code on a patient card. */
   patientByMrn: "/patients/mrn/:mrn",
+  /** Emergency department board. */
+  emergency: "/emergency",
+  /** Triage (and re-triage) of one emergency visit. */
+  triage: "/emergency/visits/:visitId/triage",
   facilitySettings: "/settings",
   /** One module's pages, e.g. "/modules/pharmacy". */
   facilityModule: "/modules/:moduleKey",

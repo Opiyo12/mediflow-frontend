@@ -9,6 +9,7 @@ import {
   ProtectedRoute,
 } from "@/features/auth";
 import { FacilityDashboardPage } from "@/features/facility/dashboard";
+import { EmergencyBoardPage, TriagePage } from "@/features/facility/emergency";
 import { FacilityModulePage } from "@/features/facility/module-pages";
 import {
   EditPatientPage,
@@ -176,6 +177,29 @@ export const router = createBrowserRouter([
                 element: (
                   <RequirePermission permission="registration.edit">
                     <EditPatientPage />
+                  </RequirePermission>
+                ),
+              },
+              // Emergency & casualty (an optional module)
+              {
+                path: ROUTES.emergency,
+                element: (
+                  <RequirePermission
+                    permission="emergency.view"
+                    module="emergency"
+                  >
+                    <EmergencyBoardPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.triage,
+                element: (
+                  <RequirePermission
+                    permission="emergency.edit"
+                    module="emergency"
+                  >
+                    <TriagePage />
                   </RequirePermission>
                 ),
               },

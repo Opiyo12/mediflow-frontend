@@ -1,0 +1,112 @@
+import { USE_MOCK_API } from "@/config/env";
+import { apiRequest } from "@/lib/apiClient";
+import type {
+  CloseVisitInput,
+  QuickRegistrationInput,
+  StartVisitInput,
+  TriageInput,
+  VisitDetails,
+  VisitSummary,
+} from "../types";
+import { visitsMock } from "./visitsMock";
+
+/*
+  Server calls for visits: emergency visits and triage.
+  The server knows the facility from the sign-in token and checks every
+  rule itself (see ../triageRules.ts). Changes send `expectedUpdatedAt`,
+  the version the person opened, so two people can't overwrite each other.
+*/
+
+/** The open emergency visits, in priority order, and how many closed today. */
+async function getEmergencyBoard(): Promise<{
+  visits: VisitSummary[];
+  closedToday: number;
+}> {
+  if (USE_MOCK_API) return visitsMock.getEmergencyBoard();
+  return apiRequest("/emergency/board");
+}
+
+/** One click: a temporary patient record and its emergency visit. */
+async function quickRegister(
+  input: QuickRegistrationInput,
+): Promise<VisitSummary> {
+  if (USE_MOCK_API) return visitsMock.quickRegister(input);
+  return apiRequest<VisitSummary>("/emergency/quick-registrations", {
+    method: "POST",
+    body: input,
+  });
+}
+
+/** An emergency visit for a patient who already has a record. */
+async function startEmergencyVisit(
+  patientId: string,
+  input: StartVisitInput,
+): Promise<VisitSummary> {
+  if (USE_MOCK_API) return visitsMock.startEmergencyVisit(patientId, input);
+  return apiRequest<VisitSummary>("/emergency/visits", {
+    method: "POST",
+    body: { patientId, ...input },
+  });
+}
+
+async function getVisit(visitId: string): Promise<VisitDetails> {
+  if (USE_MOCK_API) return visitsMock.getVisit(visitId);
+  return apiRequest<VisitDetails>(`/visits/${visitId}`);
+}
+
+async function recordTriage(
+  visitId: string,
+  input: TriageInput,
+  expectedUpdatedAt: string,
+): Promise<VisitSummary> {
+  if (USE_MOCK_API) {
+    return visitsMock.recordTriage(visitId, input, expectedUpdatedAt);
+  }
+  return apiRequest<VisitSummary>(`/visits/${visitId}/triage`, {
+    method: "POST",
+    body: { ...input, expectedUpdatedAt },
+  });
+}
+
+async function startTreatment(
+  visitId: string,
+  expectedUpdatedAt: string,
+): Promise<VisitSummary> {
+  if (USE_MOCK_API)
+    return visitsMock.startTreatment(visitId, expectedUpdatedAt);
+  return apiRequest<VisitSummary>(`/visits/${visitId}/start-treatment`, {
+    method: "POST",
+    body: { expectedUpdatedAt },
+  });
+}
+
+async function closeVisit(
+  visitId: string,
+  input: CloseVisitInput,
+  expectedUpdatedAt: string,
+): Promise<VisitSummary> {
+  if (USE_MOCK_API) {
+    return visitsMock.closeVisit(visitId, input, expectedUpdatedAt);
+  }
+  return apiRequest<VisitSummary>(`/visits/${visitId}/close`, {
+    method: "POST",
+    body: { ...input, expectedUpdatedAt },
+  });
+}
+
+/** A patient's visits, newest first (for the patient record). */
+async function listPatientVisits(patientId: string): Promise<VisitSummary[]> {
+  if (USE_MOCK_API) return visitsMock.listPatientVisits(patientId);
+  return apiRequest<VisitSummary[]>(`/patients/${patientId}/visits`);
+}
+
+export const visitsApi = {
+  getEmergencyBoard,
+  quickRegister,
+  startEmergencyVisit,
+  getVisit,
+  recordTriage,
+  startTreatment,
+  closeVisit,
+  listPatientVisits,
+};

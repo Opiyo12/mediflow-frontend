@@ -13,6 +13,7 @@ import { rolesFr } from "./roles";
 import { staffFr } from "./staff";
 import { patientsFr } from "./patients";
 import { settingsFr } from "./settings";
+import { emergencyFr } from "./emergency";
 
 /* French texts: the same keys as ../en, one file per area. */
 export const fr: Record<TranslationKey, string> = {
@@ -30,4 +31,5 @@ export const fr: Record<TranslationKey, string> = {
   ...staffFr,
   ...patientsFr,
   ...settingsFr,
+  ...emergencyFr,
 };

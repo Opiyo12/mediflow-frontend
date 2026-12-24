@@ -5,6 +5,7 @@ import type { ModuleKey } from "@/features/modules";
 /** Modules whose real pages are built. The others open the shared "being built" page. */
 const BUILT_MODULE_PAGES: Partial<Record<ModuleKey, string>> = {
   registration: ROUTES.patients,
+  emergency: ROUTES.emergency,
 };
 
 /** The page of a module on the facility side, e.g. "/patients" or "/modules/pharmacy". */

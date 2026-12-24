@@ -10,6 +10,7 @@ import { DEFAULT_ROLES } from "@/features/roles/defaultRoles";
 import type { MockDatabase } from "./mockDb";
 import { RIVERSIDE_LOGO } from "./seedLogos";
 import { SEED_PATIENTS } from "./seedPatients";
+import { SEED_TRIAGE, SEED_VISITS } from "./seedVisits";
 import { SEED_TICKETS } from "./seedTickets";
 
 /*
@@ -145,6 +146,16 @@ export const SEED_DATA: MockDatabase = {
       createdAt: "2026-08-10T08:00:00.000Z",
       password: DEMO_PASSWORD,
     },
+    {
+      id: "acc-10",
+      fullName: "Joy Wambui",
+      email: "nurse@riverside.test",
+      isSuperAdmin: false,
+      isLocked: false,
+      lastSignInAt: "2026-12-23T07:00:00.000Z",
+      createdAt: "2026-12-01T08:00:00.000Z",
+      password: DEMO_PASSWORD,
+    },
   ],
 
   /* ---------- Memberships: who works where, with which role ---------- */
@@ -160,6 +171,7 @@ export const SEED_DATA: MockDatabase = {
     membership("mem-2", "acc-3", "fac-riverside", "doctor", "2026-09-05"),
     membership("mem-3", "acc-4", "fac-riverside", "pharmacist", "2026-09-05"),
     membership("mem-4", "acc-5", "fac-riverside", "receptionist", "2026-09-06"),
+    membership("mem-11", "acc-10", "fac-riverside", "nurse", "2026-12-01"),
     // Hillcrest Medical Centre
     membership(
       "mem-5",
@@ -403,6 +415,10 @@ export const SEED_DATA: MockDatabase = {
 
   /* ---------- Patients (see seedPatients.ts) ---------- */
   patients: SEED_PATIENTS,
+
+  /* ---------- Visits and triage (see seedVisits.ts) ---------- */
+  visits: SEED_VISITS,
+  triageAssessments: SEED_TRIAGE,
 
   /* ---------- Audit log: every important change, platform-wide ---------- */
   // Each facility's Activity tab shows the entries with its facilityId.

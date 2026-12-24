@@ -280,6 +280,61 @@ duplicate**. Later modules use **visit** (one occasion of care) and **encounter*
 - **Privacy:** a facility only ever sees its own patients; the Audit Logs record the MRN, never the name; the
   browser tab shows the MRN, not the name.
 
+### Emergency & casualty: fast-track intake and triage
+
+The **Emergency & casualty** module (optional; role needs `emergency.view`) opens `/emergency`. **Emergency care is
+never blocked**, either by a missing identity or by payment. Rules BR-EMG-01..12 and BR-TRI-01..08 are in
+`src/features/facility/visits/triageRules.ts`; the form checks them and the server checks them again.
+
+- **Quick registration** (`emergency.create`): one click, every field optional. It creates a **temporary record**
+  (a real MRN plus the alias `EMG-{YYYY}-{SEQ}`; sex may be "unknown", the age unknown or estimated) and its
+  emergency visit. A patient who already has a record is found first (**Registered patient**), so no second record
+  is made. A patient has at most one open emergency visit.
+- **Billing is deferred** automatically for emergency visits, and the deferral is recorded in the Audit Logs.
+  The Billing module will settle the charges after stabilisation.
+- **Board:** *Awaiting triage* (by arrival, target 15 min), *Waiting for a clinician* (acuity first, then arrival:
+  a RED patient is always on top), *In treatment*. Waiting times and over-target flags; it reloads every 30 s.
+- **Triage** (`emergency.edit`): South African Triage Scale (adult TEWS) with the WHO emergency signs. The screen
+  suggests an acuity (RED / ORANGE / YELLOW / GREEN) and says why; **the nurse decides**:
+  - any emergency sign, unresponsive or glucose < 3 → RED; a very urgent sign, SpO2 < 92 % or pain 8–10 → at least ORANGE;
+  - GREEN or YELLOW only with a complete assessment (adults: every TEWS item; children: breathing, heart rate,
+    temperature, AVPU);
+  - choosing a lower acuity than suggested needs a reason, audited as a warning;
+  - vitals must be possible values; blood pressure is a pair; re-triage keeps the history.
+  The thresholds should be reviewed by the facility's clinical lead before use.
+- **Closing a visit** needs an outcome; "left without being seen" only before treatment; a referral or a death
+  needs a note.
+- **Identifying the patient once stable**, from the temporary record:
+  - **Merge into existing record** (`registration.approve`, "merge patient records"; Facility Admin by default):
+    pick the confirmed record, see any sex or age mismatch, give a reason and confirm the identity. Visits and triage
+    move; known allergies are added; the temporary record is kept as "merged" and points to the target. Refused if
+    both records have an open emergency visit. Audited with MRNs only.
+  - **Complete registration**: the normal form with every BR-REG rule, after a duplicate check. The record keeps
+    its MRN and becomes a confirmed patient.
+- **Security:** the server refuses any request when the module is off for the facility, as well as requests for
+  another facility's data or without the permission.
+
+API the real backend must provide (the mock in `visits/api/visitsMock.ts` shows the behaviour). Changes send
+`expectedUpdatedAt` and get **409** if someone saved first:
+
+| Method | Path | |
+|---|---|---|
+| GET | `/emergency/board` | open emergency visits in priority order, and `closedToday` |
+| POST | `/emergency/quick-registrations` | temporary patient + visit |
+| POST | `/emergency/visits` | visit for an existing patient (`patientId`) |
+| GET | `/visits/:id` | visit with triage history |
+| POST | `/visits/:id/triage` | the server works out TEWS and the suggestion again |
+| POST | `/visits/:id/start-treatment` | |
+| POST | `/visits/:id/close` | `outcome`, `note` |
+| GET | `/patients/:id/visits` | the patient's visits |
+| POST | `/patients/:id/merge` | `targetPatientId`, `reason` |
+
+Database changes for the backend: `patients` gains `identity_status` (confirmed / temporary / merged),
+`temporary_alias` (unique per facility) and the merge details, and `sex` allows `unknown`. New tables are
+`visits` (facility, patient, visit number unique per facility, type, status, arrival mode, acuity, timestamps,
+outcome, billing status) and `triage_assessments` (visit, vitals, signs, TEWS, suggested and chosen acuity,
+override reason, recorded by). Every query is scoped by `facility_id`.
+
 ### Settings: facility profile (Facility Admin)
 
 **Administration → Settings** (`/settings`, role needs `settings.view`) shows the facility's details and its
@@ -306,7 +361,7 @@ features/<module>/api/
 
 - All real requests go through `apiRequest()` in `src/lib/apiClient.ts`.
 - The mock database (`src/mocks/`) is saved in the browser, so data you create survives a refresh.
-  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v13")` in the browser console.
+  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v14")` in the browser console.
 - Settings are read from `src/config/env.ts`, never from `import.meta.env` directly.
 - Values in `.env` files are visible in the browser, so never put secrets there.
 

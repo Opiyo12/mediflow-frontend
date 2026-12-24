@@ -17,6 +17,7 @@ import { rolesEn } from "./roles";
 import { staffEn } from "./staff";
 import { patientsEn } from "./patients";
 import { settingsEn } from "./settings";
+import { emergencyEn } from "./emergency";
 
 export const en = {
   ...commonEn,
@@ -33,6 +34,7 @@ export const en = {
   ...staffEn,
   ...patientsEn,
   ...settingsEn,
+  ...emergencyEn,
 };
 
 /** The name of one text, e.g. "nav.dashboard". */
