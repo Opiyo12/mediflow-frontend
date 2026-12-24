@@ -4,6 +4,7 @@ import {
   CreditCard,
   LifeBuoy,
   ShieldAlert,
+  Contact,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -25,6 +26,7 @@ export const AUDIT_CATEGORIES: AuditCategory[] = [
   "module",
   "security",
   "support",
+  "patient",
 ];
 
 export const AUDIT_CATEGORY_ICONS: Record<AuditCategory, LucideIcon> = {
@@ -35,6 +37,7 @@ export const AUDIT_CATEGORY_ICONS: Record<AuditCategory, LucideIcon> = {
   module: Blocks,
   security: ShieldAlert,
   support: LifeBuoy,
+  patient: Contact,
 };
 
 export const AUDIT_SEVERITY_TONES: Record<AuditSeverity, BadgeTone> = {

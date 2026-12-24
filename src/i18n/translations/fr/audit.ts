@@ -59,4 +59,7 @@ export const auditFr: Translations<typeof auditEn> = {
   "audit.readOnly":
     "Les entrées sont ajoutées automatiquement et ne peuvent être ni modifiées ni supprimées. Les textes restent en anglais, tels qu'enregistrés.",
   "audit.openForFacility": "Ouvrir dans les journaux d'audit",
+
+  // Patients category
+  "auditCategory.patient": "Patients",
 };

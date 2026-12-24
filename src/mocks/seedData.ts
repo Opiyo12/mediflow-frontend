@@ -8,6 +8,8 @@ import type {
 } from "@/features/audit/types";
 import { DEFAULT_ROLES } from "@/features/roles/defaultRoles";
 import type { MockDatabase } from "./mockDb";
+import { RIVERSIDE_LOGO } from "./seedLogos";
+import { SEED_PATIENTS } from "./seedPatients";
 import { SEED_TICKETS } from "./seedTickets";
 
 /*
@@ -196,6 +198,7 @@ export const SEED_DATA: MockDatabase = {
       id: "fac-riverside",
       name: "Riverside General Hospital",
       registrationNumber: "MOH-HSP-2019-0412",
+      logoUrl: RIVERSIDE_LOGO,
       type: "hospital",
       phone: "0700 100 200",
       email: "info@riverside.test",
@@ -242,6 +245,7 @@ export const SEED_DATA: MockDatabase = {
       id: "fac-hillcrest",
       name: "Hillcrest Medical Centre",
       registrationNumber: "MOH-MC-2021-1187",
+      logoUrl: "",
       type: "medical_center",
       phone: "0700 300 400",
       email: "info@hillcrest.test",
@@ -267,6 +271,7 @@ export const SEED_DATA: MockDatabase = {
       id: "fac-sunrise",
       name: "Sunrise Family Clinic",
       registrationNumber: "MOH-CLN-2022-0098",
+      logoUrl: "",
       type: "clinic",
       phone: "0700 500 600",
       email: "info@sunrise.test",
@@ -292,6 +297,7 @@ export const SEED_DATA: MockDatabase = {
       id: "fac-lakeview",
       name: "Lakeview Health Centre",
       registrationNumber: "MOH-HC-2026-0311",
+      logoUrl: "",
       type: "medical_center",
       phone: "0700 700 800",
       email: "info@lakeview.test",
@@ -317,6 +323,7 @@ export const SEED_DATA: MockDatabase = {
       id: "fac-oldtown",
       name: "Old Town Clinic",
       registrationNumber: "MOH-CLN-2018-0050",
+      logoUrl: "",
       type: "clinic",
       phone: "0700 900 100",
       email: "info@oldtown.test",
@@ -393,6 +400,9 @@ export const SEED_DATA: MockDatabase = {
 
   /* ---------- Support tickets (see seedTickets.ts) ---------- */
   tickets: SEED_TICKETS,
+
+  /* ---------- Patients (see seedPatients.ts) ---------- */
+  patients: SEED_PATIENTS,
 
   /* ---------- Audit log: every important change, platform-wide ---------- */
   // Each facility's Activity tab shows the entries with its facilityId.

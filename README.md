@@ -200,6 +200,92 @@ Who can open which pages:
 - Each side has its own layout and menu (`src/app/layouts/`), and
   `<ProtectedRoute allowedRoles={[...]}>` blocks the pages themselves (`src/app/router/router.tsx`).
 
+## The facility side
+
+When facility staff sign in, `FacilityLayout` first loads their **workspace** (`features/facility/workspace/`):
+their facility, its plan, the modules it can use, and their role's permissions. Every facility page reads it with
+`useWorkspace()`:
+
+```tsx
+const { workspace, can, hasModule } = useWorkspace();
+if (can("staff.create")) { /* show "Add staff" */ }
+```
+
+- **A module the facility can use** = chosen for the facility (core modules always are) + switched on in Module
+  Management + included in its plan.
+- **The menu is built per person** (`src/app/layouts/facilityMenu.ts`): a module shows when the facility can use it
+  AND the role has `<module>.view`. "Staff" shows for `staff.view`. A doctor sees the clinical modules; a cashier sees Billing.
+- **Pages are guarded too:** `<RequirePermission permission="staff.view">` around a route, and the module page
+  (`/modules/:moduleKey`) refuses modules the person can't open. Each module shows a "being built" page until its screens exist.
+- **The server checks again:** every facility mock API starts with `requirePermission()` (`src/mocks/callerWorkplace.ts`),
+  so typing a URL or calling the API by hand can't get around the menu.
+
+### Staff management (Facility Admin)
+
+`/staff` lists everyone who works at the facility.
+
+- **Add staff:** name, email and role. If the email already has a MediFlow account (e.g. they work at another
+  facility), that account is linked and they keep their password. Otherwise a new account gets a first password.
+- **Change role** and **Deactivate / Reactivate** (from the ⋯ menu). Deactivated people can't sign in to this
+  facility; their account and history are kept.
+- **Plan limit:** only active staff count. At the limit, "Add staff" and "Reactivate" are turned off and a warning
+  explains why. The server refuses it as well.
+- **Safety rules** (`staff/utils/staffRules.ts`, shared by screen and server): nobody changes their own role or
+  status; only a Facility Admin can make or change an admin; a facility always keeps at least one active admin.
+- Every change is written to the Audit Logs.
+
+### Patient registration
+
+Modelled on how hospital systems do it (OpenMRS / Bahmni registration, the NHS patient banner, the HL7 FHIR
+"Patient" resource). The **Patient registration** menu item opens `/patients` (role needs `registration.view`).
+
+Words used: **MRN** (medical record number, one per patient per facility), **patient record**, **demographics**
+(who the patient is, as opposed to clinical data), **payer** (self-pay, insurance or corporate), **potential
+duplicate**. Later modules use **visit** (one occasion of care) and **encounter** (triage, consultation...).
+
+- **Search first, register second.** Search by name, MRN, ID number or phone (digits only, so "0711204330" finds
+  "0711 204 330"). Filter by sex, payer and registration date, sort, 10 per page. If nobody matches,
+  **Register new patient** opens the form with the search already filled in.
+- **Register patient** (`registration.create`), six numbered sections: 1. patient identity, 2. identification,
+  3. contact and address, 4. next of kin (a parent or guardian for a child), 5. payer, 6. allergies & alerts.
+  Fields marked `*` are required. A side panel shows the patient as typed and the state of each section;
+  Cancel / Register stay fixed at the bottom. Leaving with unsaved changes asks first.
+- **Business rules** (all in `src/features/facility/patients/registrationRules.ts`, checked by the form AND again
+  by the server, IDs BR-REG-01 to 18), the main ones:
+  - names: letters of any language, spaces, `-`, `'` and `.`, at most 50 characters;
+  - date of birth: not in the future, at most 120 years ago; or an **estimated age** in years and months
+    (a baby of 0 years 6 months), saved as an estimated date of birth;
+  - phones: 9 to 15 digits;
+  - a patient **under 18 needs a parent or guardian** (name, relationship, phone);
+  - insurance needs the insurer and member number; corporate needs the company;
+  - **allergy status** is recorded on purpose: *Not recorded*, *No known allergies (NKA)* or *Has allergies*
+    with the list. An empty list never means "no allergies". There is no self-reported blood group: it comes
+    from the laboratory.
+  - the same ID document (national ID, passport, birth certificate, refugee ID; spaces and dashes ignored) can't
+    be on two records: registering or saving it is **refused**;
+  - **potential duplicates** (same phone, or same name and birth year) are shown with the reason: open the
+    record, or confirm it is a different person;
+  - the **MRN** comes from the server, from the facility's initials (`RGH-00013`), in order, never reused;
+  - saving over a record someone else changed meanwhile is refused (HTTP 409): **Load the latest version**.
+- **Patient card, physical and digital:** after registering, and from the record (**Patient card**). It shows
+  the facility's logo and name, the patient's name, MRN, date of birth and sex, and a **QR code**.
+  **Print card** prints only the card (bank-card size); **Download** saves it as a picture, and **Share** (phones and
+  tablets) sends it, e.g. by WhatsApp, so the patient keeps it on their phone.
+- **Scanning a card:** the QR code holds only a link with the MRN (`/patients/mrn/RGH-00013`), never the name.
+  A phone or tablet camera opens the record after signing in; a desk scanner "types" it into the patient search and
+  Enter opens the record. Only the patient's own facility finds them.
+- **Patient record** (`/patients/:id`): the **patient banner** ("FAMILY, Given (Title)", MRN, date of birth and
+  age, sex, ID, phone, allergy status in colour, payer), then **Demographics** and **Visits** tabs (visits come
+  with OPD). **Edit demographics** needs `registration.edit`.
+- **Privacy:** a facility only ever sees its own patients; the Audit Logs record the MRN, never the name; the
+  browser tab shows the MRN, not the name.
+
+### Settings: facility profile (Facility Admin)
+
+**Administration → Settings** (`/settings`, role needs `settings.view`) shows the facility's details and its
+**logo**. With `settings.edit` the admin uploads a PNG, JPEG or WebP (up to 2 MB); the browser shrinks it to
+256 × 256 before saving. Without a logo, cards show the facility's initials. Changes go to the Audit Logs.
+
 ## Environment: mock data or real API
 
 | File | Used by | `VITE_USE_MOCK_API` | Result |
@@ -220,7 +306,7 @@ features/<module>/api/
 
 - All real requests go through `apiRequest()` in `src/lib/apiClient.ts`.
 - The mock database (`src/mocks/`) is saved in the browser, so data you create survives a refresh.
-  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v9")` in the browser console.
+  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v13")` in the browser console.
 - Settings are read from `src/config/env.ts`, never from `import.meta.env` directly.
 - Values in `.env` files are visible in the browser, so never put secrets there.
 
@@ -293,7 +379,12 @@ src/
 │   │   ├── audit-logs/      Audit Logs: filter, search and export the history
 │   │   └── support/         Support & Issues: ticket list, ticket conversation, new ticket
 │   └── facility/            Pages for facility staff
-│       └── dashboard/
+│       ├── workspace/       The signed-in person's facility, modules and permissions: useWorkspace(), RequirePermission
+│       ├── dashboard/       Home page: the person's modules; plan, staff and modules for the admin
+│       ├── staff/           Staff management: add, change role, deactivate, plan staff limit
+│       ├── patients/        Patient registration: list + search, register (duplicate check), patient file, edit
+│       ├── settings/        Facility profile and logo (Settings)
+│       └── module-pages/    The page of each module (/modules/:moduleKey) until it is built
 ├── i18n/                    Languages (English / French): translations/en|fr/<area>.ts, useTranslation()
 ├── components/              Shared, reusable UI (no business logic)
 │   ├── ui/                  Button, TextField, Card, Badge, Modal, Dropdown, Tabs, Stepper, ChoiceCard, ...
@@ -325,7 +416,7 @@ Inside a module (example: `features/super-admin/facilities/`):
 | Who | Home | Example |
 |---|---|---|
 | Super admin | `/platform` | `/platform/facilities/fac-riverside?tab=staff` |
-| Facility staff | `/dashboard` | (staff, patients, ... will follow) |
+| Facility staff | `/dashboard` | `/patients`, `/patients/new`, `/staff`, `/modules/pharmacy` |
 
 `/` sends every signed-in user to their own home. Opening the other side's pages also sends you home.
 
@@ -356,6 +447,10 @@ Visit any protected page ──(not signed in)──► /login
 
 ## Look and feel
 
+- **Colours: hospital blue.** The main colour is a clear medical blue (`--primary: #0b6fc2`) on a very light
+  blue page, with a deep-to-sky blue brand gradient on the logo and sign-in panel (`brand-deep`, `brand`,
+  `brand-bright`). Dark mode uses a bright sky blue on navy. Every text/background pair passes WCAG AA contrast.
+  To change the look, change the tokens in `src/styles/index.css`, never colours inside components.
 - **Light and dark mode**: the sun/moon button in the top bar (and on the login page). The choice is saved
   in the browser; the first visit follows the computer's setting. Colours come from tokens such as
   `bg-surface`, `text-fg`, `border-line` (see `src/styles/index.css`), so components never need `dark:` classes.

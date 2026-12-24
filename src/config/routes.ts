@@ -29,4 +29,14 @@ export const ROUTES = {
 
   // Facility staff: inside one facility
   facilityDashboard: "/dashboard",
+  facilityStaff: "/staff",
+  patients: "/patients",
+  newPatient: "/patients/new",
+  patientRecord: "/patients/:patientId",
+  editPatient: "/patients/:patientId/edit",
+  /** Opened by scanning the QR code on a patient card. */
+  patientByMrn: "/patients/mrn/:mrn",
+  facilitySettings: "/settings",
+  /** One module's pages, e.g. "/modules/pharmacy". */
+  facilityModule: "/modules/:moduleKey",
 } as const;

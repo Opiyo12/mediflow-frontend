@@ -21,10 +21,24 @@ export const dashboardEn = {
   "dashboard.quick.suspended": "Suspended facilities",
   "dashboard.quick.archived": "Archived facilities",
   "dashboard.quick.all": "All facilities",
-  "dashboard.facility.welcome": "Welcome to {name}.",
-  "dashboard.facility.readyTitle": "Your workspace is ready",
-  "dashboard.facility.readyDescription":
-    "Staff management, patient registration, pharmacy and more will appear in the menu as each module is added.",
   "comingSoon.badge": "Coming soon",
   "comingSoon.heading": "What you'll be able to do here",
+
+  // Facility dashboard
+  "dashboard.facility.roleAt": "{role} at {facility}",
+  "dashboard.facility.manageStaff": "Manage staff",
+  "dashboard.facility.billingProblem":
+    "Your facility's subscription needs attention. Please contact MediFlow to keep your access.",
+  "dashboard.facility.staff": "Staff accounts",
+  "dashboard.facility.noLimit": "No limit on your plan",
+  "dashboard.facility.limitHint": "Limit of the {plan} plan",
+  "dashboard.facility.modules": "Modules in use",
+  "dashboard.facility.modulesHint": "Switched on for your facility",
+  "dashboard.facility.plan": "Plan",
+  "dashboard.facility.yourModules": "Your modules",
+  "dashboard.facility.yourModulesHint":
+    "The parts of MediFlow your role can open here.",
+  "dashboard.facility.noModulesTitle": "No modules for your role yet",
+  "dashboard.facility.noModulesDescription":
+    "Ask your facility administrator which modules you should use.",
 };

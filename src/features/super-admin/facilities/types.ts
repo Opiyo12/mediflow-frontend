@@ -54,6 +54,11 @@ export interface Facility {
   phone: string;
   email: string;
   address: FacilityAddress;
+  /**
+   * The facility's logo, shown on patient cards and printouts. "" = no logo yet
+   * (its initials are shown instead). Set by the Facility Admin in Settings.
+   */
+  logoUrl: string;
   status: FacilityStatus;
   modules: ModuleKey[];
   departments: DepartmentKey[];

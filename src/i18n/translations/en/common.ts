@@ -71,4 +71,28 @@ export const commonEn = {
   "notFound.title": "Page not found",
   "notFound.description": "The page you are looking for does not exist.",
   "notFound.home": "Go to home page",
+
+  // Facility menu
+  "nav.administration": "Administration",
+  "nav.staff": "Staff",
+
+  // Pagination and printing
+  "common.pagination.label": "Pages",
+  "common.pagination.showing": "Showing {from}–{to} of {total}",
+  "common.pagination.previous": "Previous",
+  "common.pagination.next": "Next",
+  "common.pagination.page": "Page {page} of {pageCount}",
+  "common.print": "Print",
+
+  // Dialogs
+  "common.close": "Close",
+
+  // Facility menu: settings
+  "nav.settings": "Settings",
+
+  // Unsaved changes prompt
+  "common.unsaved.title": "Leave without saving?",
+  "common.unsaved.message":
+    "You have changes that are not saved. If you leave now, they will be lost.",
+  "common.unsaved.leave": "Leave without saving",
 };

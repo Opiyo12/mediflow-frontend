@@ -197,6 +197,7 @@ async function registerFacility(
     id: createId("fac"),
     name: details.name.trim(),
     registrationNumber: details.registrationNumber.trim(),
+    logoUrl: "",
     type: details.type as FacilityType,
     phone: details.phone.trim(),
     email: details.email.trim().toLowerCase(),

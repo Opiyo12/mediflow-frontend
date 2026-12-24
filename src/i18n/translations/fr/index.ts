@@ -10,6 +10,9 @@ import { authFr } from "./auth";
 import { dashboardFr } from "./dashboard";
 import { modulesFr } from "./modules";
 import { rolesFr } from "./roles";
+import { staffFr } from "./staff";
+import { patientsFr } from "./patients";
+import { settingsFr } from "./settings";
 
 /* French texts: the same keys as ../en, one file per area. */
 export const fr: Record<TranslationKey, string> = {
@@ -24,4 +27,7 @@ export const fr: Record<TranslationKey, string> = {
   ...dashboardFr,
   ...modulesFr,
   ...rolesFr,
+  ...staffFr,
+  ...patientsFr,
+  ...settingsFr,
 };

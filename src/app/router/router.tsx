@@ -9,6 +9,17 @@ import {
   ProtectedRoute,
 } from "@/features/auth";
 import { FacilityDashboardPage } from "@/features/facility/dashboard";
+import { FacilityModulePage } from "@/features/facility/module-pages";
+import {
+  EditPatientPage,
+  OpenPatientByMrnPage,
+  PatientRecordPage,
+  PatientsPage,
+  RegisterPatientPage,
+} from "@/features/facility/patients";
+import { FacilitySettingsPage } from "@/features/facility/settings";
+import { StaffPage } from "@/features/facility/staff";
+import { RequirePermission } from "@/features/facility/workspace";
 import { AuditLogsPage } from "@/features/super-admin/audit-logs";
 import { PlatformDashboardPage } from "@/features/super-admin/dashboard";
 import {
@@ -110,6 +121,67 @@ export const router = createBrowserRouter([
               {
                 path: ROUTES.facilityDashboard,
                 element: <FacilityDashboardPage />,
+              },
+              {
+                path: ROUTES.facilityStaff,
+                element: (
+                  <RequirePermission permission="staff.view">
+                    <StaffPage />
+                  </RequirePermission>
+                ),
+              },
+              // Patient registration (a core module, so every facility has it)
+              {
+                path: ROUTES.patients,
+                element: (
+                  <RequirePermission permission="registration.view">
+                    <PatientsPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.newPatient,
+                element: (
+                  <RequirePermission permission="registration.create">
+                    <RegisterPatientPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.patientRecord,
+                element: (
+                  <RequirePermission permission="registration.view">
+                    <PatientRecordPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.patientByMrn,
+                element: (
+                  <RequirePermission permission="registration.view">
+                    <OpenPatientByMrnPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.facilitySettings,
+                element: (
+                  <RequirePermission permission="settings.view">
+                    <FacilitySettingsPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.editPatient,
+                element: (
+                  <RequirePermission permission="registration.edit">
+                    <EditPatientPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.facilityModule,
+                element: <FacilityModulePage />,
               },
             ],
           },

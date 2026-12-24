@@ -14,6 +14,9 @@ import { authEn } from "./auth";
 import { dashboardEn } from "./dashboard";
 import { modulesEn } from "./modules";
 import { rolesEn } from "./roles";
+import { staffEn } from "./staff";
+import { patientsEn } from "./patients";
+import { settingsEn } from "./settings";
 
 export const en = {
   ...commonEn,
@@ -27,6 +30,9 @@ export const en = {
   ...dashboardEn,
   ...modulesEn,
   ...rolesEn,
+  ...staffEn,
+  ...patientsEn,
+  ...settingsEn,
 };
 
 /** The name of one text, e.g. "nav.dashboard". */

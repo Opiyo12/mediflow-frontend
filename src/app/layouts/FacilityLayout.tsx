@@ -1,37 +1,32 @@
-import { LayoutDashboard } from "lucide-react";
-import { ROUTES } from "@/config/routes";
 import { useAuth } from "@/features/auth";
+import { useWorkspace, WorkspaceProvider } from "@/features/facility/workspace";
 import { useTranslation } from "@/i18n";
+import { buildFacilityMenu } from "./facilityMenu";
 import { SidebarLayout } from "./sidebar-layout/SidebarLayout";
-import type { NavGroup } from "./sidebar-layout/navigation";
 
 /*
   The facility side of MediFlow: the staff of one hospital or clinic.
-  To add a facility module (staff, patients, pharmacy, ...), add it to this menu
-  and to the facility routes in router.tsx.
-  Labels are translation keys: add new ones to src/i18n/translations/en/common.ts and fr/common.ts.
+  WorkspaceProvider first loads the facility and the person's role,
+  then the menu is built from them (see facilityMenu.ts).
+  To add a facility page: add its route in router.tsx, and its menu entry in facilityMenu.ts.
 */
-const FACILITY_MENU: NavGroup[] = [
-  {
-    label: "nav.overview",
-    items: [
-      {
-        label: "nav.dashboard",
-        to: ROUTES.facilityDashboard,
-        icon: LayoutDashboard,
-        end: true,
-      },
-    ],
-  },
-];
-
 export function FacilityLayout() {
+  return (
+    <WorkspaceProvider>
+      <FacilityFrame />
+    </WorkspaceProvider>
+  );
+}
+
+/** The sidebar and top bar, with the menu this person may use. */
+function FacilityFrame() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const { workspace, can } = useWorkspace();
 
   return (
     <SidebarLayout
-      navGroups={FACILITY_MENU}
+      navGroups={buildFacilityMenu(workspace.modules, can)}
       subtitle={user?.facility?.name ?? t("shell.facility")}
     />
   );

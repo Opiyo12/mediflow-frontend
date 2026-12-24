@@ -53,4 +53,7 @@ export const auditEn = {
   "audit.readOnly":
     "Entries are added automatically and can't be changed or deleted. Event texts are kept in English, exactly as recorded.",
   "audit.openForFacility": "Open in Audit Logs",
+
+  // Patients category
+  "auditCategory.patient": "Patients",
 };

@@ -1,0 +1,289 @@
+import { useState } from "react";
+import { useLocation, useParams } from "react-router";
+import { ClipboardList, IdCard, Pencil, UserRound } from "lucide-react";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  Card,
+  DetailList,
+  EmptyState,
+  LoadingState,
+  Modal,
+  PageHeader,
+  Tabs,
+} from "@/components/ui";
+import { ROUTES } from "@/config/routes";
+import { useWorkspace } from "@/features/facility/workspace";
+import { useApiData } from "@/hooks/useApiData";
+import { useTranslation } from "@/i18n";
+import { formatDateTimeIn } from "@/lib/format";
+import { patientsApi } from "../api/patientsApi";
+import { PatientBanner } from "../components/PatientBanner";
+import { PatientCard } from "../components/PatientCard";
+import { PatientCardActions } from "../components/PatientCardActions";
+import { usePatientText } from "../hooks/usePatientText";
+import type { Patient } from "../types";
+import { getFullName } from "../utils/patientName";
+import { getEditPatientUrl } from "../utils/patientLinks";
+
+type PatientTab = "demographics" | "visits";
+
+/** The patient's file: the banner on top, then their details and visits. */
+export function PatientRecordPage() {
+  const { patientId = "" } = useParams();
+  const location = useLocation();
+  const { t } = useTranslation();
+  const { can } = useWorkspace();
+  const [tab, setTab] = useState<PatientTab>("demographics");
+  const [isCardOpen, setIsCardOpen] = useState(false);
+  const {
+    data: patient,
+    isLoading,
+    error,
+  } = useApiData(() => patientsApi.getPatient(patientId), [patientId]);
+  const backLink = { to: ROUTES.patients, label: t("patients.title") };
+
+  if (isLoading && !patient) {
+    return <LoadingState label={t("patients.loadingOne")} />;
+  }
+  if (error || !patient) {
+    return (
+      <>
+        <PageHeader title={t("patients.title")} backLink={backLink} />
+        <Alert variant="error">{error}</Alert>
+      </>
+    );
+  }
+
+  const justSaved = (location.state as { saved?: boolean } | null)?.saved;
+
+  return (
+    <>
+      <title>{`${patient.mrn} | MediFlow`}</title>
+      <PageHeader title={t("patients.record")} backLink={backLink} />
+
+      <div className="space-y-6">
+        {justSaved && <Alert variant="success">{t("patients.saved")}</Alert>}
+
+        <PatientBanner
+          patient={patient}
+          actions={
+            <>
+              <Button variant="secondary" onClick={() => setIsCardOpen(true)}>
+                <IdCard className="size-4" aria-hidden="true" />
+                {t("patients.card.button")}
+              </Button>
+              {can("registration.edit") && (
+                <ButtonLink
+                  to={getEditPatientUrl(patient.id)}
+                  variant="secondary"
+                >
+                  <Pencil className="size-4" aria-hidden="true" />
+                  {t("patients.edit")}
+                </ButtonLink>
+              )}
+            </>
+          }
+        />
+
+        <Tabs
+          label={t("patients.record")}
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            {
+              value: "demographics",
+              label: t("patients.tab.demographics"),
+              icon: UserRound,
+            },
+            {
+              value: "visits",
+              label: t("patients.tab.visits"),
+              icon: ClipboardList,
+            },
+          ]}
+        />
+
+        {tab === "demographics" ? (
+          <Demographics patient={patient} />
+        ) : (
+          <Card>
+            <EmptyState
+              icon={ClipboardList}
+              title={t("patients.visits.emptyTitle")}
+              description={t("patients.visits.emptyDescription")}
+            />
+          </Card>
+        )}
+      </div>
+
+      <Modal
+        isOpen={isCardOpen}
+        title={t("patients.card.title")}
+        onClose={() => setIsCardOpen(false)}
+      >
+        <div className="space-y-4 py-4">
+          <PatientCard patient={patient} />
+          <p className="text-center text-xs text-fg-muted">
+            {t("patients.card.digitalHint")}
+          </p>
+        </div>
+        <PatientCardActions patient={patient} />
+      </Modal>
+    </>
+  );
+}
+
+/** Everything recorded at registration, in the same groups as the form. */
+function Demographics({ patient }: { patient: Patient }) {
+  const { t, language } = useTranslation();
+  const { birthText, payerText } = usePatientText();
+  const dash = "—";
+  const { address, nextOfKin, payer, identifier } = patient;
+  const place = [
+    address.village,
+    address.town,
+    address.district,
+    address.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card title={t("patients.section.identity")}>
+        <DetailList
+          items={[
+            {
+              label: t("patients.field.fullName"),
+              value: getFullName(patient),
+            },
+            {
+              label: t("patients.field.title"),
+              value: patient.title
+                ? t(`patients.title.${patient.title}`)
+                : dash,
+            },
+            {
+              label: t("patients.field.dateOfBirth"),
+              value: birthText(patient),
+            },
+            {
+              label: t("patients.field.maritalStatus"),
+              value: patient.maritalStatus
+                ? t(`patients.marital.${patient.maritalStatus}`)
+                : dash,
+            },
+          ]}
+        />
+      </Card>
+
+      <Card title={t("patients.section.identification")}>
+        <DetailList
+          items={[
+            {
+              label: identifier.type
+                ? t(`patients.idType.${identifier.type}`)
+                : t("patients.field.idType"),
+              value: identifier.number || t("patients.idType.none"),
+            },
+            {
+              label: t("patients.field.nationality"),
+              value: patient.nationality || dash,
+            },
+            {
+              label: t("patients.field.occupation"),
+              value: patient.occupation || dash,
+            },
+          ]}
+        />
+      </Card>
+
+      <Card title={t("patients.section.contact")}>
+        <DetailList
+          items={[
+            { label: t("patients.field.phone"), value: patient.phone || dash },
+            {
+              label: t("patients.field.alternativePhone"),
+              value: patient.alternativePhone || dash,
+            },
+            { label: t("patients.field.email"), value: patient.email || dash },
+            { label: t("patients.field.address"), value: place || dash },
+          ]}
+        />
+      </Card>
+
+      <Card title={t("patients.section.nextOfKin")}>
+        {nextOfKin.name ? (
+          <DetailList
+            items={[
+              { label: t("patients.field.kinName"), value: nextOfKin.name },
+              {
+                label: t("patients.field.kinRelationship"),
+                value: nextOfKin.relationship
+                  ? t(`patients.relationship.${nextOfKin.relationship}`)
+                  : dash,
+              },
+              {
+                label: t("patients.field.kinPhone"),
+                value: nextOfKin.phone || dash,
+              },
+            ]}
+          />
+        ) : (
+          <p className="text-sm text-fg-muted">{t("patients.noKin")}</p>
+        )}
+      </Card>
+
+      <Card title={t("patients.section.payer")}>
+        <DetailList
+          items={[
+            {
+              label: t("patients.col.payer"),
+              value: t(`patients.payer.${payer.category}`),
+            },
+            ...(payer.category !== "cash"
+              ? [
+                  {
+                    label: t(`patients.field.payerName.${payer.category}`),
+                    value: payerText(patient),
+                  },
+                  {
+                    label:
+                      payer.category === "insurance"
+                        ? t("patients.field.memberNumber")
+                        : t("patients.field.employeeNumber"),
+                    value: payer.memberNumber || dash,
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </Card>
+
+      <Card title={t("patients.section.registration")}>
+        <DetailList
+          items={[
+            {
+              label: t("patients.field.mrn"),
+              value: patient.mrn,
+            },
+            {
+              label: t("patients.field.registeredAt"),
+              value: formatDateTimeIn(patient.registeredAt, language),
+            },
+            {
+              label: t("patients.field.registeredBy"),
+              value: patient.registeredBy,
+            },
+            {
+              label: t("patients.field.updatedAt"),
+              value: formatDateTimeIn(patient.updatedAt, language),
+            },
+          ]}
+        />
+      </Card>
+    </div>
+  );
+}

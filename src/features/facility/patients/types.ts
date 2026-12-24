@@ -1,0 +1,116 @@
+/*
+  A patient registered at one facility.
+  Field names follow the HL7 FHIR "Patient" resource and OpenMRS where they can.
+  The business rules for these fields are listed in ./registrationRules.ts.
+*/
+
+export type Sex = "female" | "male";
+
+/** How the person is addressed, e.g. "Mrs". Optional. */
+export type Title = "mr" | "mrs" | "ms" | "miss" | "dr" | "master";
+
+export type MaritalStatus =
+  "single" | "married" | "divorced" | "widowed" | "separated";
+
+/** The identity document the patient showed. */
+export type IdType =
+  "nationalId" | "passport" | "birthCertificate" | "refugeeId" | "other";
+
+/**
+ * Who pays the bills (the "payer category" in billing):
+ * cash = self-pay, insurance = an insurer or health scheme,
+ * corporate = an employer or organisation with an agreement with the facility.
+ */
+export type PayerCategory = "cash" | "insurance" | "corporate";
+
+/**
+ * Allergy status must be recorded on purpose (rule BR-REG-11):
+ * unknown = not asked yet, none = "No known allergies" (NKA), known = listed in `allergies`.
+ * An empty list never means "no allergies".
+ */
+export type AllergyStatus = "unknown" | "none" | "known";
+
+/** How the next of kin is related to the patient. */
+export type Relationship =
+  | "parent"
+  | "guardian"
+  | "spouse"
+  | "child"
+  | "sibling"
+  | "relative"
+  | "friend"
+  | "other";
+
+export interface Patient {
+  id: string;
+  facilityId: string;
+  /** Medical Record Number: the facility's own number for the patient, e.g. "RGH-00012". Never changes. */
+  mrn: string;
+
+  title: Title | "";
+  firstName: string;
+  middleName: string;
+  /** Family name (surname). */
+  lastName: string;
+  sex: Sex;
+  /** "YYYY-MM-DD" */
+  dateOfBirth: string;
+  /** true = only the age was known; the date is worked out from it. */
+  isDateOfBirthEstimated: boolean;
+  maritalStatus: MaritalStatus | "";
+  occupation: string;
+  nationality: string;
+  /** An identity document. Both parts are "" when the patient has none with them. */
+  identifier: { type: IdType | ""; number: string };
+
+  phone: string;
+  /** A second number, e.g. work or a relative's phone. */
+  alternativePhone: string;
+  email: string;
+  address: {
+    /** Village, estate or street. */
+    village: string;
+    town: string;
+    /** District, county or region. */
+    district: string;
+    country: string;
+  };
+
+  /** Next of kin; for a patient under 18, the parent or guardian. */
+  nextOfKin: {
+    name: string;
+    relationship: Relationship | "";
+    phone: string;
+  };
+  payer: {
+    category: PayerCategory;
+    /** The insurer or the company that pays. "" for cash. */
+    name: string;
+    /** The patient's member (insurance) or employee (corporate) number. */
+    memberNumber: string;
+  };
+
+  allergyStatus: AllergyStatus;
+  /** The known allergies, e.g. "Penicillin". Only when allergyStatus is "known". */
+  allergies: string;
+
+  registeredAt: string;
+  registeredBy: string;
+  /** Changes on every save. Also used to stop two people overwriting each other (BR-REG-14). */
+  updatedAt: string;
+}
+
+/** What is sent to the server to register or update a patient. */
+export type PatientInput = Omit<
+  Patient,
+  "id" | "facilityId" | "mrn" | "registeredAt" | "registeredBy" | "updatedAt"
+>;
+
+/** Why an existing record may be the same person (shown to the clerk). */
+export type DuplicateReason = "samePhone" | "sameNameAndBirthYear";
+
+/** An existing record that may be the same person as the one being registered. */
+export interface PotentialDuplicate {
+  patient: Patient;
+  reasons: DuplicateReason[];
+}

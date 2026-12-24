@@ -75,4 +75,28 @@ export const commonFr: Translations<typeof commonEn> = {
   "notFound.title": "Page introuvable",
   "notFound.description": "La page que vous cherchez n'existe pas.",
   "notFound.home": "Aller à l'accueil",
+
+  // Facility menu
+  "nav.administration": "Administration",
+  "nav.staff": "Personnel",
+
+  // Pagination and printing
+  "common.pagination.label": "Pages",
+  "common.pagination.showing": "{from}–{to} sur {total}",
+  "common.pagination.previous": "Précédent",
+  "common.pagination.next": "Suivant",
+  "common.pagination.page": "Page {page} sur {pageCount}",
+  "common.print": "Imprimer",
+
+  // Dialogs
+  "common.close": "Fermer",
+
+  // Facility menu: settings
+  "nav.settings": "Paramètres",
+
+  // Unsaved changes prompt
+  "common.unsaved.title": "Quitter sans enregistrer ?",
+  "common.unsaved.message":
+    "Vous avez des modifications non enregistrées. Si vous quittez maintenant, elles seront perdues.",
+  "common.unsaved.leave": "Quitter sans enregistrer",
 };
