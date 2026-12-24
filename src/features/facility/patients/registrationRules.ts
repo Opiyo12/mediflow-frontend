@@ -51,6 +51,8 @@ import { getAge, getTodayText, yearsAgoText } from "./utils/age";
 export const NAME_MAX_LENGTH = 50;
 export const MAX_AGE_YEARS = 120;
 export const ADULT_AGE = 18;
+/** BR-EMG-10: a merge must say why (e.g. "Identified by his wife with his national ID"). */
+export const MERGE_REASON_MIN_LENGTH = 10;
 
 /** The fields a rule can complain about (the same names as the form's fields). */
 export type RuleField =

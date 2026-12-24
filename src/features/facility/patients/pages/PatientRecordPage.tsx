@@ -1,13 +1,19 @@
 import { useState } from "react";
-import { useLocation, useParams } from "react-router";
-import { ClipboardList, IdCard, Pencil, UserRound } from "lucide-react";
+import { useLocation, useNavigate, useParams } from "react-router";
+import {
+  ClipboardList,
+  GitMerge,
+  IdCard,
+  Pencil,
+  Siren,
+  UserRound,
+} from "lucide-react";
 import {
   Alert,
   Button,
   ButtonLink,
   Card,
   DetailList,
-  EmptyState,
   LoadingState,
   Modal,
   PageHeader,
@@ -22,10 +28,12 @@ import { patientsApi } from "../api/patientsApi";
 import { PatientBanner } from "../components/PatientBanner";
 import { PatientCard } from "../components/PatientCard";
 import { PatientCardActions } from "../components/PatientCardActions";
+import { MergePatientDialog } from "../components/MergePatientDialog";
+import { PatientVisits } from "../components/PatientVisits";
 import { usePatientText } from "../hooks/usePatientText";
 import type { Patient } from "../types";
 import { getFullName } from "../utils/patientName";
-import { getEditPatientUrl } from "../utils/patientLinks";
+import { getEditPatientUrl, getPatientRecordUrl } from "../utils/patientLinks";
 
 type PatientTab = "demographics" | "visits";
 
@@ -33,10 +41,12 @@ type PatientTab = "demographics" | "visits";
 export function PatientRecordPage() {
   const { patientId = "" } = useParams();
   const location = useLocation();
-  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { t, language } = useTranslation();
   const { can } = useWorkspace();
   const [tab, setTab] = useState<PatientTab>("demographics");
   const [isCardOpen, setIsCardOpen] = useState(false);
+  const [isMergeOpen, setIsMergeOpen] = useState(false);
   const {
     data: patient,
     isLoading,
@@ -56,7 +66,38 @@ export function PatientRecordPage() {
     );
   }
 
-  const justSaved = (location.state as { saved?: boolean } | null)?.saved;
+  const state = location.state as { saved?: boolean; merged?: string } | null;
+  const justSaved = state?.saved;
+
+  // BR-EMG-10: a merged record is history; the patient's record is the target.
+  if (patient.identityStatus === "merged" && patient.mergedInto) {
+    const into = patient.mergedInto;
+    return (
+      <>
+        <title>{`${patient.mrn} | MediFlow`}</title>
+        <PageHeader title={t("patients.record")} backLink={backLink} />
+        <Alert variant="warning">
+          <p>
+            {t("patients.merged.notice", {
+              alias: patient.temporaryAlias,
+              mrn: into.intoMrn,
+              date: formatDateTimeIn(into.mergedAt, language),
+              name: into.mergedBy,
+            })}
+          </p>
+          <ButtonLink
+            to={getPatientRecordUrl(into.intoPatientId)}
+            variant="secondary"
+            size="sm"
+            className="mt-3"
+          >
+            {t("patients.merged.open", { mrn: into.intoMrn })}
+          </ButtonLink>
+        </Alert>
+      </>
+    );
+  }
+  const isTemporary = patient.identityStatus === "temporary";
 
   return (
     <>
@@ -65,6 +106,11 @@ export function PatientRecordPage() {
 
       <div className="space-y-6">
         {justSaved && <Alert variant="success">{t("patients.saved")}</Alert>}
+        {state?.merged && (
+          <Alert variant="success">
+            {t("patients.merged.done", { alias: state.merged })}
+          </Alert>
+        )}
 
         <PatientBanner
           patient={patient}
@@ -74,7 +120,7 @@ export function PatientRecordPage() {
                 <IdCard className="size-4" aria-hidden="true" />
                 {t("patients.card.button")}
               </Button>
-              {can("registration.edit") && (
+              {can("registration.edit") && !isTemporary && (
                 <ButtonLink
                   to={getEditPatientUrl(patient.id)}
                   variant="secondary"
@@ -86,6 +132,41 @@ export function PatientRecordPage() {
             </>
           }
         />
+
+        {/* BR-EMG-10, 11: identify a temporary emergency record once stable. */}
+        {isTemporary && (
+          <section className="rounded-xl border border-warning/30 bg-warning-soft p-5">
+            <h2 className="flex items-center gap-2 font-semibold text-fg">
+              <Siren className="size-4 text-warning" aria-hidden="true" />
+              {t("patients.identify.title")}
+            </h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              {t("patients.identify.description")}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {can("registration.approve") && (
+                <Button onClick={() => setIsMergeOpen(true)}>
+                  <GitMerge className="size-4" aria-hidden="true" />
+                  {t("patients.identify.merge")}
+                </Button>
+              )}
+              {can("registration.edit") && (
+                <ButtonLink
+                  to={getEditPatientUrl(patient.id)}
+                  variant="secondary"
+                >
+                  <Pencil className="size-4" aria-hidden="true" />
+                  {t("patients.identify.complete")}
+                </ButtonLink>
+              )}
+            </div>
+            {!can("registration.approve") && (
+              <p className="mt-3 text-xs text-fg-muted">
+                {t("patients.identify.askToMerge")}
+              </p>
+            )}
+          </section>
+        )}
 
         <Tabs
           label={t("patients.record")}
@@ -108,13 +189,7 @@ export function PatientRecordPage() {
         {tab === "demographics" ? (
           <Demographics patient={patient} />
         ) : (
-          <Card>
-            <EmptyState
-              icon={ClipboardList}
-              title={t("patients.visits.emptyTitle")}
-              description={t("patients.visits.emptyDescription")}
-            />
-          </Card>
+          <PatientVisits patientId={patient.id} />
         )}
       </div>
 
@@ -131,6 +206,19 @@ export function PatientRecordPage() {
         </div>
         <PatientCardActions patient={patient} />
       </Modal>
+
+      {isTemporary && (
+        <MergePatientDialog
+          source={patient}
+          isOpen={isMergeOpen}
+          onClose={() => setIsMergeOpen(false)}
+          onMerged={(target) =>
+            navigate(getPatientRecordUrl(target.id), {
+              state: { merged: patient.temporaryAlias },
+            })
+          }
+        />
+      )}
     </>
   );
 }

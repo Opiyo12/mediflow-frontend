@@ -3,6 +3,7 @@ import {
   CircleHelp,
   ShieldCheck,
   ShieldPlus,
+  Siren,
   TriangleAlert,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -20,6 +21,8 @@ import { getFormalName } from "../utils/patientName";
  *   red    = has allergies (listed),
  *   amber  = not recorded yet (must be asked; never read as "none"),
  *   green  = no known allergies (NKA), confirmed.
+ * A temporary emergency record says so, with its alias (BR-EMG-02). Its payer
+ * was never asked, so it is not shown.
  */
 export function PatientBanner({
   patient,
@@ -85,13 +88,22 @@ export function PatientBanner({
           </dl>
 
           <div className="mt-3 flex flex-wrap gap-2">
+            {patient.identityStatus === "temporary" && (
+              <Chip tone="warning" icon={Siren}>
+                {t("patients.temporary.chip", {
+                  alias: patient.temporaryAlias,
+                })}
+              </Chip>
+            )}
             <AllergyChip patient={patient} />
-            <Chip
-              tone={patient.payer.category === "cash" ? "neutral" : "info"}
-              icon={ShieldPlus}
-            >
-              {payerText(patient)}
-            </Chip>
+            {patient.identityStatus === "confirmed" && (
+              <Chip
+                tone={patient.payer.category === "cash" ? "neutral" : "info"}
+                icon={ShieldPlus}
+              >
+                {payerText(patient)}
+              </Chip>
+            )}
           </div>
         </div>
 

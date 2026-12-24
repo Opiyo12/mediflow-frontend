@@ -19,6 +19,11 @@ interface ExistingRecordsDialogProps {
   onClose: () => void;
   onRegisterAnyway: () => void;
   isSaving: boolean;
+  /**
+   * Completing a temporary emergency record (BR-EMG-11): if it is the same
+   * person, the clerk merges the records instead of saving.
+   */
+  isCompleting?: boolean;
 }
 
 /**
@@ -33,6 +38,7 @@ export function ExistingRecordsDialog({
   onClose,
   onRegisterAnyway,
   isSaving,
+  isCompleting = false,
 }: ExistingRecordsDialogProps) {
   const { t } = useTranslation();
   const isBlocked = Boolean(found?.sameIdRecord);
@@ -66,6 +72,12 @@ export function ExistingRecordsDialog({
         </div>
       )}
 
+      {isCompleting && (
+        <p className="mt-3 text-sm text-fg-muted">
+          {t("patients.existing.mergeInstead")}
+        </p>
+      )}
+
       <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
         {found?.sameIdRecord ? (
           <RecordRow patient={found.sameIdRecord} reasons={["sameId"]} />
@@ -86,7 +98,9 @@ export function ExistingRecordsDialog({
             onClick={onRegisterAnyway}
             isLoading={isSaving}
           >
-            {t("patients.existing.registerAnyway")}
+            {isCompleting
+              ? t("patients.existing.saveAnyway")
+              : t("patients.existing.registerAnyway")}
           </Button>
         )}
       </div>

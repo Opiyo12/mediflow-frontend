@@ -44,6 +44,7 @@ export function matchesSearch(patient: Patient, search: string): boolean {
     getFullName(patient),
     `${patient.lastName} ${patient.firstName}`,
     patient.mrn,
+    patient.temporaryAlias,
     patient.identifier.number,
   ]
     .join(" ")

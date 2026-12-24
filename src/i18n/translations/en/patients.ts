@@ -162,7 +162,7 @@ export const patientsEn = {
   "patients.noKin": "No next of kin recorded.",
   "patients.visits.emptyTitle": "No visits yet",
   "patients.visits.emptyDescription":
-    "Consultations, tests and bills will appear here once Outpatient (OPD) is in use.",
+    "Emergency and outpatient visits will appear here.",
   "patients.record": "Patient record",
   "patients.tab.demographics": "Demographics",
   "patients.col.payer": "Payer",
@@ -247,4 +247,63 @@ export const patientsEn = {
   "patients.error.changedMeanwhile":
     "Someone else changed this record while you were editing. Load the latest version, then make your changes again.",
   "patients.loadLatest": "Load the latest version",
+  "patients.sex.unknown": "Unknown",
+  "patients.age.unknown": "Age unknown",
+  "patients.birthUnknown": "Not known",
+  "patients.temporary.chip": "Temporary record · {alias}",
+  "patients.picker.none":
+    "No patient matches. Check the spelling, or search by MRN or phone.",
+  "patients.picker.results": "Matching patients",
+  "patients.visits.loading": "Loading visits…",
+  "patients.visits.type.emergency": "Emergency",
+  "patients.identify.title": "Temporary emergency record",
+  "patients.identify.description":
+    "Created during emergency care. Once the patient is stable and identified: if they already have a record, merge this one into it; if not, complete the registration.",
+  "patients.identify.merge": "Merge into existing record",
+  "patients.identify.complete": "Complete registration",
+  "patients.identify.askToMerge":
+    "Merging records needs the “merge patient records” permission: ask your Facility Admin.",
+  "patients.complete.title": "Complete registration",
+  "patients.complete.submit": "Complete registration",
+  "patients.complete.notice":
+    "This record was created in the emergency department as {alias}. Fill in every required field: it then becomes a normal patient record with the same MRN.",
+  "patients.existing.mergeInstead":
+    "If one of these is the same person, go back to the temporary record and merge it into theirs instead.",
+  "patients.existing.saveAnyway": "Not the same person: save",
+  "patients.merge.title": "Merge into an existing record",
+  "patients.merge.description":
+    "Find the patient's own record. Everything recorded under {alias} will move to it.",
+  "patients.merge.from": "Temporary record",
+  "patients.merge.into": "Patient's record",
+  "patients.merge.mismatch.sex": "The sex is different on the two records.",
+  "patients.merge.mismatch.age":
+    "The estimated age is far from the record's age.",
+  "patients.merge.whatHappens": "What happens",
+  "patients.merge.effect.visits":
+    "Visits and triage move to the patient's record.",
+  "patients.merge.effect.allergies":
+    "Allergies recorded in the emergency department are added to it.",
+  "patients.merge.effect.kept":
+    "{alias} is kept as history and points to the patient's record. This can't be undone here.",
+  "patients.merge.reason": "How was the patient identified?",
+  "patients.merge.reasonHint": "e.g. “National ID shown by his wife”.",
+  "patients.merge.check": "I have confirmed this is the same person.",
+  "patients.merge.checkRequired": "Confirm the identity before merging.",
+  "patients.merge.submit": "Merge records",
+  "patients.merge.error.same": "A record can't be merged into itself.",
+  "patients.merge.error.notTemporary":
+    "Only a temporary emergency record can be merged.",
+  "patients.merge.error.targetNotConfirmed":
+    "Merge into a confirmed patient record.",
+  "patients.merge.error.reason":
+    "Say how the patient was identified (at least {min} characters).",
+  "patients.merge.error.twoOpenVisits":
+    "Both records have an open emergency visit. Close one of them first.",
+  "patients.merged.notice":
+    "Temporary record {alias} was merged into {mrn} on {date} by {name}.",
+  "patients.merged.open": "Open record {mrn}",
+  "patients.merged.done":
+    "Temporary record {alias} was merged into this record.",
+  "patients.error.merged":
+    "This record was merged into {mrn}. Use that record.",
 };

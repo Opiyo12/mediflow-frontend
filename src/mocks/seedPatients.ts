@@ -21,6 +21,9 @@ type PatientDetails = Pick<
 function patient(details: PatientDetails): Patient {
   const { born, date, by, lives = ["", "", ""], ...rest } = details;
   return {
+    identityStatus: "confirmed",
+    temporaryAlias: "",
+    mergedInto: null,
     title: "",
     middleName: "",
     dateOfBirth: born,

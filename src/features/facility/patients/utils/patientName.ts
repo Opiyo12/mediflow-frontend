@@ -1,12 +1,14 @@
 import type { Patient } from "../types";
 
-type NameParts = Pick<Patient, "firstName" | "middleName" | "lastName">;
+type NameParts = Pick<Patient, "firstName" | "middleName" | "lastName"> &
+  Partial<Pick<Patient, "temporaryAlias">>;
 
 /** "Joseph Kariuki Mwangi": given names first, as people say it. */
 export function getFullName(patient: NameParts): string {
-  return [patient.firstName, patient.middleName, patient.lastName]
+  const name = [patient.firstName, patient.middleName, patient.lastName]
     .filter(Boolean)
     .join(" ");
+  return name || (patient.temporaryAlias ?? "");
 }
 
 /**
@@ -19,6 +21,8 @@ export function getFormalName(patient: NameParts): string {
     .filter(Boolean)
     .join(" ");
   const familyName = patient.lastName.toUpperCase();
+  // An unidentified emergency patient is shown by their alias: "EMG-2026-0001".
+  if (!familyName && !givenNames) return patient.temporaryAlias ?? "";
   if (!familyName) return givenNames;
   return givenNames ? `${familyName}, ${givenNames}` : familyName;
 }

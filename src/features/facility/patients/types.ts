@@ -4,7 +4,27 @@
   The business rules for these fields are listed in ./registrationRules.ts.
 */
 
-export type Sex = "female" | "male";
+/**
+ * "unknown" is only allowed on a temporary emergency record (BR-EMG-02):
+ * full registration needs female or male.
+ */
+export type Sex = "female" | "male" | "unknown";
+
+/**
+ * confirmed -> a normal, fully registered patient
+ * temporary -> created by emergency quick registration; demographics still missing
+ * merged    -> a temporary record that was merged into another record (kept for history)
+ */
+export type IdentityStatus = "confirmed" | "temporary" | "merged";
+
+/** Where a merged record went, and why (BR-EMG-10). */
+export interface MergeDetails {
+  intoPatientId: string;
+  intoMrn: string;
+  mergedAt: string;
+  mergedBy: string;
+  reason: string;
+}
 
 /** How the person is addressed, e.g. "Mrs". Optional. */
 export type Title = "mr" | "mrs" | "ms" | "miss" | "dr" | "master";
@@ -46,6 +66,11 @@ export interface Patient {
   facilityId: string;
   /** Medical Record Number: the facility's own number for the patient, e.g. "RGH-00012". Never changes. */
   mrn: string;
+  identityStatus: IdentityStatus;
+  /** For a temporary emergency record: "EMG-2026-0001". Kept after identification. "" otherwise. */
+  temporaryAlias: string;
+  /** Set when identityStatus is "merged". */
+  mergedInto: MergeDetails | null;
 
   title: Title | "";
   firstName: string;
@@ -53,7 +78,7 @@ export interface Patient {
   /** Family name (surname). */
   lastName: string;
   sex: Sex;
-  /** "YYYY-MM-DD" */
+  /** "YYYY-MM-DD". "" only on a temporary record whose age is unknown. */
   dateOfBirth: string;
   /** true = only the age was known; the date is worked out from it. */
   isDateOfBirthEstimated: boolean;
@@ -103,7 +128,15 @@ export interface Patient {
 /** What is sent to the server to register or update a patient. */
 export type PatientInput = Omit<
   Patient,
-  "id" | "facilityId" | "mrn" | "registeredAt" | "registeredBy" | "updatedAt"
+  | "id"
+  | "facilityId"
+  | "mrn"
+  | "identityStatus"
+  | "temporaryAlias"
+  | "mergedInto"
+  | "registeredAt"
+  | "registeredBy"
+  | "updatedAt"
 >;
 
 /** Why an existing record may be the same person (shown to the clerk). */

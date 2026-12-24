@@ -297,19 +297,24 @@ export function toPatientInput(values: PatientFormValues): PatientInput {
 
 /** A saved patient as form values, for "Edit demographics". */
 export function toFormValues(patient: Patient): PatientFormValues {
-  const years = getAge(patient.dateOfBirth);
+  // A temporary emergency record may have no date of birth and an unknown sex:
+  // the form then starts empty there, so the clerk must fill them in.
+  const hasBirth = patient.dateOfBirth !== "";
+  const years = hasBirth ? getAge(patient.dateOfBirth) : 0;
   return {
     title: patient.title,
     firstName: patient.firstName,
     middleName: patient.middleName,
     lastName: patient.lastName,
-    sex: patient.sex,
+    sex: patient.sex === "unknown" ? "" : patient.sex,
     birthMode: patient.isDateOfBirthEstimated ? "age" : "date",
     dateOfBirth: patient.dateOfBirth,
-    ageYears: String(years),
+    ageYears: hasBirth ? String(years) : "",
     // Months only matter for young children (under 2).
     ageMonths:
-      years < 2 ? String(getAgeInMonths(patient.dateOfBirth) % 12) : "",
+      hasBirth && years < 2
+        ? String(getAgeInMonths(patient.dateOfBirth) % 12)
+        : "",
     maritalStatus: patient.maritalStatus,
     idType: patient.identifier.type,
     idNumber: patient.identifier.number,

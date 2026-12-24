@@ -55,7 +55,14 @@ export function PatientsTable({ patients }: { patients: Patient[] }) {
                     >
                       {getFormalName(patient)}
                     </Link>
-                    {patient.allergies && (
+                    {patient.identityStatus === "temporary" && (
+                      <p className="text-xs font-medium text-warning">
+                        {t("patients.temporary.chip", {
+                          alias: patient.temporaryAlias,
+                        })}
+                      </p>
+                    )}
+                    {patient.allergyStatus === "known" && (
                       <p className="flex items-center gap-1 text-xs font-medium text-danger">
                         <TriangleAlert
                           className="size-3.5"
@@ -81,11 +88,18 @@ export function PatientsTable({ patients }: { patients: Patient[] }) {
                 {patient.phone || "—"}
               </td>
               <td className="px-5 py-3">
-                <Badge
-                  tone={patient.payer.category === "cash" ? "neutral" : "info"}
-                >
-                  {payerText(patient)}
-                </Badge>
+                {/* A temporary record's payer was never asked. */}
+                {patient.identityStatus === "temporary" ? (
+                  <span className="text-fg-muted">—</span>
+                ) : (
+                  <Badge
+                    tone={
+                      patient.payer.category === "cash" ? "neutral" : "info"
+                    }
+                  >
+                    {payerText(patient)}
+                  </Badge>
+                )}
               </td>
               <td className="px-5 py-3 whitespace-nowrap text-fg-muted">
                 {formatDateIn(patient.registeredAt, language)}

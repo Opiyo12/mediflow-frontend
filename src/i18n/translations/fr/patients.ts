@@ -168,7 +168,7 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.noKin": "Aucune personne à contacter.",
   "patients.visits.emptyTitle": "Aucune visite pour l'instant",
   "patients.visits.emptyDescription":
-    "Consultations, examens et factures apparaîtront ici une fois les consultations externes en service.",
+    "Les visites aux urgences et en consultation apparaîtront ici.",
   "patients.record": "Dossier patient",
   "patients.tab.demographics": "Données démographiques",
   "patients.col.payer": "Payeur",
@@ -254,4 +254,65 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.error.changedMeanwhile":
     "Quelqu'un d'autre a modifié ce dossier pendant votre saisie. Chargez la dernière version, puis refaites vos modifications.",
   "patients.loadLatest": "Charger la dernière version",
+  "patients.sex.unknown": "Inconnu",
+  "patients.age.unknown": "Âge inconnu",
+  "patients.birthUnknown": "Inconnue",
+  "patients.temporary.chip": "Dossier provisoire · {alias}",
+  "patients.picker.none":
+    "Aucun patient ne correspond. Vérifiez l'orthographe, ou cherchez par NIP ou téléphone.",
+  "patients.picker.results": "Patients correspondants",
+  "patients.visits.loading": "Chargement des visites…",
+  "patients.visits.type.emergency": "Urgences",
+  "patients.identify.title": "Dossier provisoire des urgences",
+  "patients.identify.description":
+    "Créé pendant les soins d'urgence. Une fois le patient stabilisé et identifié : s'il a déjà un dossier, fusionnez celui-ci dedans ; sinon, complétez l'inscription.",
+  "patients.identify.merge": "Fusionner avec un dossier existant",
+  "patients.identify.complete": "Compléter l'inscription",
+  "patients.identify.askToMerge":
+    "La fusion de dossiers demande la permission « fusionner des dossiers patients » : demandez à votre administrateur.",
+  "patients.complete.title": "Compléter l'inscription",
+  "patients.complete.submit": "Compléter l'inscription",
+  "patients.complete.notice":
+    "Ce dossier a été créé aux urgences sous {alias}. Remplissez tous les champs obligatoires : il devient alors un dossier patient normal avec le même NIP.",
+  "patients.existing.mergeInstead":
+    "Si l'un d'eux est la même personne, revenez au dossier provisoire et fusionnez-le plutôt dans le sien.",
+  "patients.existing.saveAnyway": "Personne différente : enregistrer",
+  "patients.merge.title": "Fusionner avec un dossier existant",
+  "patients.merge.description":
+    "Trouvez le dossier du patient. Tout ce qui a été enregistré sous {alias} y sera déplacé.",
+  "patients.merge.from": "Dossier provisoire",
+  "patients.merge.into": "Dossier du patient",
+  "patients.merge.mismatch.sex": "Le sexe est différent sur les deux dossiers.",
+  "patients.merge.mismatch.age":
+    "L'âge estimé est très différent de celui du dossier.",
+  "patients.merge.whatHappens": "Ce qui se passe",
+  "patients.merge.effect.visits":
+    "Les visites et le tri passent sur le dossier du patient.",
+  "patients.merge.effect.allergies":
+    "Les allergies notées aux urgences y sont ajoutées.",
+  "patients.merge.effect.kept":
+    "{alias} est conservé comme historique et renvoie au dossier du patient. Cela ne peut pas être annulé ici.",
+  "patients.merge.reason": "Comment le patient a-t-il été identifié ?",
+  "patients.merge.reasonHint":
+    "ex. « Carte d'identité montrée par son épouse ».",
+  "patients.merge.check": "J'ai confirmé qu'il s'agit de la même personne.",
+  "patients.merge.checkRequired": "Confirmez l'identité avant de fusionner.",
+  "patients.merge.submit": "Fusionner les dossiers",
+  "patients.merge.error.same":
+    "Un dossier ne peut pas être fusionné avec lui-même.",
+  "patients.merge.error.notTemporary":
+    "Seul un dossier provisoire des urgences peut être fusionné.",
+  "patients.merge.error.targetNotConfirmed":
+    "Fusionnez avec un dossier patient confirmé.",
+  "patients.merge.error.reason":
+    "Indiquez comment le patient a été identifié (au moins {min} caractères).",
+  "patients.merge.error.twoOpenVisits":
+    "Les deux dossiers ont une visite aux urgences ouverte. Clôturez-en une d'abord.",
+  "patients.merged.notice":
+    "Le dossier provisoire {alias} a été fusionné avec {mrn} le {date} par {name}.",
+  "patients.merged.open": "Ouvrir le dossier {mrn}",
+  "patients.merged.done":
+    "Le dossier provisoire {alias} a été fusionné avec ce dossier.",
+  "patients.error.merged":
+    "Ce dossier a été fusionné avec {mrn}. Utilisez ce dossier.",
 };

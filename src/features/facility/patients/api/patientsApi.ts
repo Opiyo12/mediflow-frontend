@@ -29,14 +29,19 @@ async function getPatientByMrn(mrn: string): Promise<Patient> {
  * Before registering: a record with the same ID document (registering is then
  * refused), and records that may be the same person, with the reason.
  */
-async function checkForExistingRecords(input: PatientInput): Promise<{
+async function checkForExistingRecords(
+  input: PatientInput,
+  ignorePatientId = "",
+): Promise<{
   sameIdRecord: Patient | null;
   potentialDuplicates: PotentialDuplicate[];
 }> {
-  if (USE_MOCK_API) return patientsMock.checkForExistingRecords(input);
+  if (USE_MOCK_API) {
+    return patientsMock.checkForExistingRecords(input, ignorePatientId);
+  }
   return apiRequest("/patients/existing-records", {
     method: "POST",
-    body: input,
+    body: { ...input, ignorePatientId },
   });
 }
 
@@ -60,6 +65,30 @@ async function updatePatient(
   });
 }
 
+/**
+ * Merges a temporary emergency record into the patient's confirmed record.
+ * `expectedUpdatedAt`: the version of the temporary record that was opened.
+ */
+async function mergePatient(
+  sourceId: string,
+  targetId: string,
+  reason: string,
+  expectedUpdatedAt: string,
+): Promise<Patient> {
+  if (USE_MOCK_API) {
+    return patientsMock.mergePatient(
+      sourceId,
+      targetId,
+      reason,
+      expectedUpdatedAt,
+    );
+  }
+  return apiRequest<Patient>(`/patients/${sourceId}/merge`, {
+    method: "POST",
+    body: { targetPatientId: targetId, reason, expectedUpdatedAt },
+  });
+}
+
 export const patientsApi = {
   listPatients,
   getPatient,
@@ -67,4 +96,5 @@ export const patientsApi = {
   checkForExistingRecords,
   registerPatient,
   updatePatient,
+  mergePatient,
 };

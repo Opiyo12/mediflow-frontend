@@ -19,7 +19,8 @@ function getAgeInDays(dateOfBirth: string, today = new Date()): number {
 
 /**
  * Short patient texts in the chosen language:
- *   ageFor("1990-05-14")  -> "36 years"; a baby -> "6 months"; a newborn -> "12 days"
+ *   ageFor("1990-05-14")  -> "36 years"; a baby -> "6 months"; a newborn -> "12 days";
+ *                            "" (a temporary emergency record) -> "Age unknown"
  *   ageText(patient)      -> the same, with "≈" when the date of birth is estimated
  *   ageAndSex(patient)    -> "42 years · Female"
  *   birthText(patient)    -> "12 Mar 1968", or "≈ 1951 (estimated)"
@@ -31,6 +32,7 @@ export function usePatientText() {
   const { t, plural, language } = useTranslation();
 
   function ageFor(dateOfBirth: string): string {
+    if (dateOfBirth === "") return t("patients.age.unknown");
     const months = getAgeInMonths(dateOfBirth);
     if (months < 1) {
       const days = getAgeInDays(dateOfBirth);
@@ -44,6 +46,7 @@ export function usePatientText() {
   }
 
   function ageText(patient: Patient): string {
+    if (patient.dateOfBirth === "") return ageFor("");
     const text = ageFor(patient.dateOfBirth);
     return patient.isDateOfBirthEstimated ? `≈ ${text}` : text;
   }
@@ -53,6 +56,7 @@ export function usePatientText() {
   }
 
   function birthText(patient: Patient): string {
+    if (patient.dateOfBirth === "") return t("patients.birthUnknown");
     if (patient.isDateOfBirthEstimated) {
       return t("patients.birthEstimated", {
         year: patient.dateOfBirth.slice(0, 4),

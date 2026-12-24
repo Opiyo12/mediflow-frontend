@@ -14,7 +14,8 @@ import type {
 */
 export const TITLES: Title[] = ["mr", "mrs", "ms", "miss", "dr", "master"];
 
-export const SEXES: Sex[] = ["female", "male"];
+/** The choices at full registration. "unknown" is only for temporary emergency records. */
+export const SEXES: Exclude<Sex, "unknown">[] = ["female", "male"];
 
 export const MARITAL_STATUSES: MaritalStatus[] = [
   "single",

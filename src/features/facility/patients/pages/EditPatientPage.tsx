@@ -9,6 +9,8 @@ import { useTranslation } from "@/i18n";
 import { getErrorMessage, isConflictError } from "@/lib/errors";
 import { hasErrors } from "@/lib/validation";
 import { patientsApi } from "../api/patientsApi";
+import { ExistingRecordsDialog } from "../components/ExistingRecordsDialog";
+import type { ExistingRecords } from "../components/ExistingRecordsDialog";
 import { PatientFormLayout } from "../components/PatientFormLayout";
 import type { Patient } from "../types";
 import {
@@ -24,7 +26,11 @@ import type {
 import { getPatientRecordUrl } from "../utils/patientLinks";
 import { getFormalName } from "../utils/patientName";
 
-/** Loads the patient, then shows the form filled in with their demographics. */
+/**
+ * Loads the patient, then shows the form filled in with their demographics.
+ * For a temporary emergency record this is "Complete registration" (BR-EMG-11):
+ * every registration rule applies, and possible duplicates are shown first.
+ */
 export function EditPatientPage() {
   const { patientId = "" } = useParams();
   const { t } = useTranslation();
@@ -36,6 +42,13 @@ export function EditPatientPage() {
 
   if (error) return <Alert variant="error">{error}</Alert>;
   if (!patient) return <LoadingState label={t("patients.loadingOne")} />;
+  if (patient.identityStatus === "merged") {
+    return (
+      <Alert variant="error">
+        {t("patients.error.merged", { mrn: patient.mergedInto!.intoMrn })}
+      </Alert>
+    );
+  }
   // A new version of the record (after "Load the latest version") starts a fresh form.
   return (
     <EditPatientForm
@@ -62,7 +75,9 @@ function EditPatientForm({
   const [hasConflict, setHasConflict] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const [existing, setExisting] = useState<ExistingRecords | null>(null);
   const recordUrl = getPatientRecordUrl(patient.id);
+  const isCompleting = patient.identityStatus === "temporary";
 
   // Leave only once saved, so the unsaved-changes guard is already off.
   useEffect(() => {
@@ -77,6 +92,10 @@ function EditPatientForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    await save(false);
+  }
+
+  async function save(isConfirmed: boolean) {
     if (isSaving) return;
     const newErrors = validatePatientForm(values, t);
     setErrors(newErrors);
@@ -88,15 +107,26 @@ function EditPatientForm({
     setIsSaving(true);
     setSaveError("");
     setHasConflict(false);
+    const input = toPatientInput(values);
     try {
+      // A temporary record may be a patient who already has a record.
+      if (isCompleting && !isConfirmed) {
+        const found = await patientsApi.checkForExistingRecords(
+          input,
+          patient.id,
+        );
+        if (found.sameIdRecord || found.potentialDuplicates.length > 0) {
+          setExisting(found);
+          setIsSaving(false);
+          return;
+        }
+      }
       // The version opened goes along (BR-REG-14).
-      await patientsApi.updatePatient(
-        patient.id,
-        toPatientInput(values),
-        patient.updatedAt,
-      );
+      await patientsApi.updatePatient(patient.id, input, patient.updatedAt);
+      setExisting(null);
       setIsSaved(true);
     } catch (error) {
+      setExisting(null);
       setSaveError(getErrorMessage(error));
       setHasConflict(isConflictError(error));
       setIsSaving(false);
@@ -105,9 +135,13 @@ function EditPatientForm({
 
   return (
     <>
-      <title>{`${t("patients.edit")} | MediFlow`}</title>
+      <title>{`${isCompleting ? t("patients.complete.title") : t("patients.edit")} | MediFlow`}</title>
       <PageHeader
-        title={t("patients.editTitle", { name: getFormalName(patient) })}
+        title={
+          isCompleting
+            ? t("patients.complete.title")
+            : t("patients.editTitle", { name: getFormalName(patient) })
+        }
         description={patient.mrn}
         backLink={{ to: recordUrl, label: getFormalName(patient) }}
       />
@@ -117,27 +151,49 @@ function EditPatientForm({
         onChange={update}
         onSubmit={submit}
         onCancel={() => navigate(recordUrl)}
-        submitLabel={t("patients.saveChanges")}
+        submitLabel={
+          isCompleting
+            ? t("patients.complete.submit")
+            : t("patients.saveChanges")
+        }
         isSaving={isSaving}
         mrn={patient.mrn}
         notice={
-          saveError && (
-            <Alert variant="error">
-              <p>{saveError}</p>
-              {hasConflict && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={onReload}
-                  className="mt-2"
-                >
-                  <RefreshCw className="size-3.5" aria-hidden="true" />
-                  {t("patients.loadLatest")}
-                </Button>
+          (isCompleting || saveError) && (
+            <div className="space-y-3">
+              {isCompleting && (
+                <Alert variant="info">
+                  {t("patients.complete.notice", {
+                    alias: patient.temporaryAlias,
+                  })}
+                </Alert>
               )}
-            </Alert>
+              {saveError && (
+                <Alert variant="error">
+                  <p>{saveError}</p>
+                  {hasConflict && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={onReload}
+                      className="mt-2"
+                    >
+                      <RefreshCw className="size-3.5" aria-hidden="true" />
+                      {t("patients.loadLatest")}
+                    </Button>
+                  )}
+                </Alert>
+              )}
+            </div>
           )
         }
+      />
+      <ExistingRecordsDialog
+        found={existing}
+        onClose={() => setExisting(null)}
+        onRegisterAnyway={() => save(true)}
+        isSaving={isSaving}
+        isCompleting
       />
       {/* BR-REG-15 */}
       <UnsavedChangesGuard

@@ -12,6 +12,7 @@ import { englishText } from "@/mocks/serverText";
 import {
   checkPatientInput,
   getIssueText,
+  MERGE_REASON_MIN_LENGTH,
   normaliseIdNumber,
   UNIQUE_ID_TYPES,
 } from "../registrationRules";
@@ -33,7 +34,7 @@ import type {
 /* ---------------- Helpers ---------------- */
 
 /** "Riverside General Hospital" -> "RGH": the start of every MRN. */
-function getMrnPrefix(facilityName: string): string {
+export function getMrnPrefix(facilityName: string): string {
   return facilityName
     .split(/\s+/)
     .filter((word) => /^[A-Za-z]/.test(word))
@@ -46,7 +47,7 @@ function getMrnPrefix(facilityName: string): string {
  * BR-REG-13: the next MRN at the facility, e.g. "RGH-00013".
  * One more than the highest ever given, so a number is never reused.
  */
-function getNextMrn(
+export function getNextMrn(
   database: MockDatabase,
   facilityId: string,
   facilityName: string,
@@ -62,9 +63,17 @@ function digits(phone: string) {
   return phone.replace(/\D/g, "");
 }
 
+/** Every record of the facility, merged ones included (MRNs are never reused). */
 function facilityPatients(database: MockDatabase, facilityId: string) {
   return database.patients.filter(
     (patient) => patient.facilityId === facilityId,
+  );
+}
+
+/** The records in use: a merged record is only history (BR-EMG-10). */
+function activePatients(database: MockDatabase, facilityId: string) {
+  return facilityPatients(database, facilityId).filter(
+    (patient) => patient.identityStatus !== "merged",
   );
 }
 
@@ -94,13 +103,39 @@ function findRecordWithSameId(
   if (type === "" || !UNIQUE_ID_TYPES.includes(type)) return null;
   const wanted = normaliseIdNumber(number);
   return (
-    facilityPatients(database, facilityId).find(
+    activePatients(database, facilityId).find(
       (patient) =>
         patient.id !== ignorePatientId &&
         patient.identifier.type === type &&
         normaliseIdNumber(patient.identifier.number) === wanted,
     ) ?? null
   );
+}
+
+/** A merged record can't be changed: the patient's record is now the target. */
+function assertNotMerged(patient: Patient) {
+  if (patient.identityStatus === "merged") {
+    throw new Error(
+      englishText("patients.error.merged", {
+        mrn: patient.mergedInto!.intoMrn,
+      }),
+    );
+  }
+}
+
+/** "Penicillin, aspirin" + "Aspirin, latex" -> "Penicillin, aspirin, latex" */
+function combineAllergies(first: string, second: string): string {
+  const seen = new Set<string>();
+  return [first, second]
+    .flatMap((text) => text.split(/[,;]/))
+    .map((item) => item.trim())
+    .filter((item) => {
+      const key = item.toLowerCase();
+      if (item === "" || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .join(", ");
 }
 
 /** BR-REG-18: refuse details that break a rule, with the first reason. */
@@ -131,7 +166,7 @@ async function listPatients(): Promise<Patient[]> {
   await fakeNetworkDelay(400);
   const database = readMockDb();
   const { facility } = requirePermission(database, "registration.view");
-  return facilityPatients(database, facility.id).sort((a, b) =>
+  return activePatients(database, facility.id).sort((a, b) =>
     b.registeredAt.localeCompare(a.registeredAt),
   );
 }
@@ -161,8 +196,12 @@ async function getPatientByMrn(mrn: string): Promise<Patient> {
  * Before registering (BR-REG-07 and BR-REG-12):
  *   - sameIdRecord: a record with the same ID document. Registering is refused.
  *   - potentialDuplicates: records that MAY be the same person, with why.
+ * `ignorePatientId`: the record being completed (BR-EMG-11), never its own duplicate.
  */
-async function checkForExistingRecords(input: PatientInput): Promise<{
+async function checkForExistingRecords(
+  input: PatientInput,
+  ignorePatientId = "",
+): Promise<{
   sameIdRecord: Patient | null;
   potentialDuplicates: PotentialDuplicate[];
 }> {
@@ -172,7 +211,8 @@ async function checkForExistingRecords(input: PatientInput): Promise<{
   const name = `${input.firstName} ${input.lastName}`.toLowerCase();
   const birthYear = input.dateOfBirth.slice(0, 4);
 
-  const potentialDuplicates = facilityPatients(database, facility.id)
+  const potentialDuplicates = activePatients(database, facility.id)
+    .filter((patient) => patient.id !== ignorePatientId)
     .map((patient): PotentialDuplicate => {
       const reasons: DuplicateReason[] = [];
       if (input.phone !== "" && digits(patient.phone) === digits(input.phone)) {
@@ -191,7 +231,12 @@ async function checkForExistingRecords(input: PatientInput): Promise<{
     .filter((match) => match.reasons.length > 0);
 
   return {
-    sameIdRecord: findRecordWithSameId(database, facility.id, input),
+    sameIdRecord: findRecordWithSameId(
+      database,
+      facility.id,
+      input,
+      ignorePatientId,
+    ),
     potentialDuplicates,
   };
 }
@@ -211,6 +256,9 @@ async function registerPatient(input: PatientInput): Promise<Patient> {
     id: createId("pat"),
     facilityId: facility.id,
     mrn: getNextMrn(database, facility.id, facility.name),
+    identityStatus: "confirmed",
+    temporaryAlias: "",
+    mergedInto: null,
     registeredAt: now,
     registeredBy: account.fullName,
     updatedAt: now,
@@ -240,22 +288,128 @@ async function updatePatient(
   const database = readMockDb();
   const { facility } = requirePermission(database, "registration.edit");
   const patient = findOwnPatient(database, facility.id, patientId);
+  assertNotMerged(patient);
 
   if (patient.updatedAt !== expectedUpdatedAt) {
     throw new ApiError(englishText("patients.error.changedMeanwhile"), 409);
   }
   assertValidInput(database, facility.id, input, patient.id);
 
-  Object.assign(patient, input, { updatedAt: new Date().toISOString() });
+  // BR-EMG-11: a temporary record that passes every registration rule
+  // becomes a normal (confirmed) patient. Its alias is kept for history.
+  const wasTemporary = patient.identityStatus === "temporary";
+  Object.assign(patient, input, {
+    identityStatus: "confirmed",
+    updatedAt: new Date().toISOString(),
+  });
 
   recordEvent(database, {
     category: "patient",
-    action: "patient.update",
-    message: `Patient ${patient.mrn}: demographics updated`,
+    action: wasTemporary ? "patient.identify" : "patient.update",
+    message: wasTemporary
+      ? `Temporary record ${patient.mrn} (${patient.temporaryAlias}) completed: now a confirmed patient`
+      : `Patient ${patient.mrn}: demographics updated`,
     facilityId: facility.id,
   });
   writeMockDb(database);
   return patient;
+}
+
+/**
+ * BR-EMG-10: merges a temporary emergency record into the patient's confirmed
+ * record. Visits (with their triage) move to the target; known allergies are
+ * carried over; the temporary record is kept, marked "merged".
+ * `expectedUpdatedAt` is the version of the temporary record that was opened.
+ */
+async function mergePatient(
+  sourceId: string,
+  targetId: string,
+  reason: string,
+  expectedUpdatedAt: string,
+): Promise<Patient> {
+  await fakeNetworkDelay(700);
+  const database = readMockDb();
+  const { facility, account } = requirePermission(
+    database,
+    "registration.approve",
+  );
+  const source = findOwnPatient(database, facility.id, sourceId);
+  const target = findOwnPatient(database, facility.id, targetId);
+
+  if (source.id === target.id) {
+    throw new Error(englishText("patients.merge.error.same"));
+  }
+  if (source.identityStatus !== "temporary") {
+    throw new Error(englishText("patients.merge.error.notTemporary"));
+  }
+  if (target.identityStatus !== "confirmed") {
+    throw new Error(englishText("patients.merge.error.targetNotConfirmed"));
+  }
+  if (source.updatedAt !== expectedUpdatedAt) {
+    throw new ApiError(englishText("patients.error.changedMeanwhile"), 409);
+  }
+  if (reason.trim().length < MERGE_REASON_MIN_LENGTH) {
+    throw new Error(
+      englishText("patients.merge.error.reason", {
+        min: MERGE_REASON_MIN_LENGTH,
+      }),
+    );
+  }
+  // BR-EMG-04 must still hold after the merge.
+  const isOpenEmergency = (patientId: string) =>
+    database.visits.some(
+      (visit) =>
+        visit.patientId === patientId &&
+        visit.type === "emergency" &&
+        visit.status !== "closed",
+    );
+  if (isOpenEmergency(source.id) && isOpenEmergency(target.id)) {
+    throw new Error(englishText("patients.merge.error.twoOpenVisits"));
+  }
+
+  const now = new Date().toISOString();
+  const moved = database.visits.filter(
+    (visit) => visit.patientId === source.id,
+  );
+  for (const visit of moved) {
+    visit.patientId = target.id;
+    visit.updatedAt = now;
+  }
+
+  // Allergies found in the emergency department must not be lost.
+  if (source.allergyStatus === "known") {
+    target.allergies = combineAllergies(target.allergies, source.allergies);
+    target.allergyStatus = "known";
+  } else if (
+    source.allergyStatus === "none" &&
+    target.allergyStatus === "unknown"
+  ) {
+    target.allergyStatus = "none";
+  }
+  target.updatedAt = now;
+
+  Object.assign(source, {
+    identityStatus: "merged",
+    mergedInto: {
+      intoPatientId: target.id,
+      intoMrn: target.mrn,
+      mergedAt: now,
+      mergedBy: account.fullName,
+      reason: reason.trim(),
+    },
+    updatedAt: now,
+  });
+
+  // The reason may name the patient, so it stays on the record, not in the log.
+  recordEvent(database, {
+    category: "patient",
+    action: "patient.merge",
+    severity: "warning",
+    message: `Temporary record ${source.mrn} (${source.temporaryAlias}) merged into ${target.mrn}; ${moved.length} visit${moved.length === 1 ? "" : "s"} moved`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+  return target;
 }
 
 export const patientsMock = {
@@ -265,4 +419,5 @@ export const patientsMock = {
   checkForExistingRecords,
   registerPatient,
   updatePatient,
+  mergePatient,
 };
