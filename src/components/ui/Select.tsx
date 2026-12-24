@@ -24,6 +24,7 @@ export function Select({
   error,
   hint,
   hideLabel,
+  isRequired,
   className,
   options,
   placeholder,
@@ -38,12 +39,14 @@ export function Select({
       error={error}
       hint={hint}
       hideLabel={hideLabel}
+      isRequired={isRequired}
       className={className}
     >
       <div className="relative">
         <select
           id={id}
           aria-invalid={error ? true : undefined}
+          aria-required={isRequired || undefined}
           aria-describedby={hasMessage ? getFieldMessageId(id) : undefined}
           className={cn(
             getFieldInputClasses(Boolean(error)),

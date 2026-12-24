@@ -14,6 +14,7 @@ export function TextArea({
   error,
   hint,
   hideLabel,
+  isRequired,
   className,
   rows = 4,
   ...textAreaProps
@@ -27,12 +28,14 @@ export function TextArea({
       error={error}
       hint={hint}
       hideLabel={hideLabel}
+      isRequired={isRequired}
       className={className}
     >
       <textarea
         id={id}
         rows={rows}
         aria-invalid={error ? true : undefined}
+        aria-required={isRequired || undefined}
         aria-describedby={hasMessage ? getFieldMessageId(id) : undefined}
         className={cn(getFieldInputClasses(Boolean(error)), "resize-y px-3")}
         {...textAreaProps}

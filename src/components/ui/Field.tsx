@@ -11,6 +11,8 @@ export interface FieldProps {
   hint?: string;
   /** Hides the label visually but keeps it for screen readers (e.g. a search box). */
   hideLabel?: boolean;
+  /** Shows a red * after the label. The form still checks the value itself. */
+  isRequired?: boolean;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export function Field({
   error,
   hint,
   hideLabel = false,
+  isRequired = false,
   className,
   children,
 }: FieldProps & { children: ReactNode }) {
@@ -36,6 +39,11 @@ export function Field({
         )}
       >
         {label}
+        {isRequired && (
+          <span className="ml-0.5 text-danger" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
 
       {children}

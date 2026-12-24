@@ -1,4 +1,5 @@
 import { API_URL } from "@/config/env";
+import { ApiError } from "./errors";
 
 /*
   The one place that talks to the real backend.
@@ -48,8 +49,9 @@ export async function apiRequest<TResponse>(
 
   if (!response.ok) {
     // Use the server's message if it sent one, e.g. { "message": "Incorrect email or password." }
-    throw new Error(
+    throw new ApiError(
       data?.message ?? `Request failed (error ${response.status}).`,
+      response.status,
     );
   }
 
