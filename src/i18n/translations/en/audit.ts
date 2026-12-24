@@ -56,4 +56,7 @@ export const auditEn = {
 
   // Patients category
   "auditCategory.patient": "Patients",
+
+  // Visits category
+  "auditCategory.visit": "Visits",
 };

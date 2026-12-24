@@ -99,4 +99,8 @@ export const commonFr: Translations<typeof commonEn> = {
   "common.unsaved.message":
     "Vous avez des modifications non enregistrées. Si vous quittez maintenant, elles seront perdues.",
   "common.unsaved.leave": "Quitter sans enregistrer",
+
+  // Yes / no
+  "common.yes": "Oui",
+  "common.no": "Non",
 };

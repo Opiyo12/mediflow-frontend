@@ -95,4 +95,8 @@ export const commonEn = {
   "common.unsaved.message":
     "You have changes that are not saved. If you leave now, they will be lost.",
   "common.unsaved.leave": "Leave without saving",
+
+  // Yes / no
+  "common.yes": "Yes",
+  "common.no": "No",
 };

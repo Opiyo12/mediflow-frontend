@@ -95,3 +95,25 @@ export function countActiveStaff(
     (item) => item.facilityId === facilityId && item.status === "active",
   ).length;
 }
+
+/**
+ * Like requirePermission, but also stops when the module is not usable at the
+ * caller's facility (not chosen, switched off for the platform, or not in the plan).
+ * The menu already hides such modules; this stops a hand-typed request too.
+ */
+export function requireModulePermission(
+  database: MockDatabase,
+  module: ModuleKey,
+  permission: Permission,
+) {
+  const workplace = requirePermission(database, permission);
+  const usable = getUsableModules(
+    database,
+    workplace.facility.modules,
+    workplace.plan,
+  );
+  if (!usable.includes(module)) {
+    throw new Error("This module is not switched on for your facility.");
+  }
+  return workplace;
+}

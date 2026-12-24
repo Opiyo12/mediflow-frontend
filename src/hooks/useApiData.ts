@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "@/lib/errors";
 
 /** The outcome of one finished request. `requestKey` says which request it belongs to. */
@@ -28,6 +28,8 @@ export function useApiData<TData>(
   // A text "fingerprint" of the current request. It changes when a dependency changes
   // or reload() is called, and that starts a new request.
   const requestKey = JSON.stringify([reloadCount, ...dependencies]);
+  // The same function on every render, so it can be used in effects and timers.
+  const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
   useEffect(() => {
     // If the page closes (or a newer request starts) first, ignore this result.
@@ -61,6 +63,6 @@ export function useApiData<TData>(
     isLoading: result?.requestKey !== requestKey,
     error: result?.error ?? "",
     /** Loads the data again, e.g. after saving a change. */
-    reload: () => setReloadCount((count) => count + 1),
+    reload,
   };
 }

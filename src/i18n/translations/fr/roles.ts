@@ -93,4 +93,7 @@ export const rolesFr: Translations<typeof rolesEn> = {
   "roles.form.nameRequired": "Saisissez un nom pour le rôle.",
   "roles.form.create": "Créer le rôle",
   "roles.form.save": "Enregistrer",
+
+  // Merge permission
+  "approveMeans.registration": "fusionner des dossiers patients",
 };

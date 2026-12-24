@@ -46,6 +46,7 @@ const EVERYDAY_ACTIONS: PermissionAction[] = [
  * is shown as "Approve: <text>", from t(`approveMeans.${key}`).
  */
 export const APPROVE_MODULES = [
+  "registration",
   "discharge",
   "laboratory",
   "radiology",

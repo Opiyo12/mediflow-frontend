@@ -90,4 +90,7 @@ export const rolesEn = {
   "roles.form.nameRequired": "Enter a name for the role.",
   "roles.form.create": "Create role",
   "roles.form.save": "Save details",
+
+  // Merge permission
+  "approveMeans.registration": "merge patient records",
 };

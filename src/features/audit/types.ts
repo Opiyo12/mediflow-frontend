@@ -7,7 +7,8 @@ export type AuditCategory =
   | "module"
   | "security"
   | "support"
-  | "patient";
+  | "patient"
+  | "visit";
 
 /**
  * How important an event is:
