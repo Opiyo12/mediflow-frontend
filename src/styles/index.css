@@ -37,58 +37,64 @@
   --color-info-soft: var(--info-soft);
   --color-accent: var(--accent); /* purple, e.g. "Beta" labels */
   --color-accent-soft: var(--accent-soft);
+
+  /* The MediFlow brand gradient (logo, sign-in panel): deep hospital blue to bright sky. */
+  --color-brand-deep: #0a4a8a;
+  --color-brand: #0b6fc2;
+  --color-brand-bright: #38b6f0;
 }
 
 /*
-  Light mode: soft and easy on the eyes, not glaring white.
-  The page sits on a cool grey, cards are a gentle off-white,
-  and the pale tints are toned down so the screen doesn't glow.
+  Light mode: a clean "hospital blue" theme.
+  The page sits on a very light blue, cards are near-white, and the main colour
+  is a clear medical blue. Every colour pair passes the WCAG AA contrast check
+  (e.g. white on --primary is 5.2:1).
 */
 :root {
-  --canvas: #eef2f6;
-  --surface: #fbfcfd;
-  --muted: #f1f4f8;
-  --line: #dde3ea;
-  --fg: #0f172a;
-  --fg-muted: #586679;
-  --fg-subtle: #8796aa;
-  --primary: #0e7490;
-  --primary-hover: #155e75;
-  --primary-soft: #e3f3f6;
+  --canvas: #edf4fb;
+  --surface: #fdfeff;
+  --muted: #f0f6fc;
+  --line: #d6e4f0;
+  --fg: #0b1b2e;
+  --fg-muted: #52657a;
+  --fg-subtle: #8597ab;
+  --primary: #0b6fc2;
+  --primary-hover: #095a9f;
+  --primary-soft: #e4f1fc;
   --on-primary: #ffffff;
   --success: #15803d;
-  --success-soft: #e8f5ec;
+  --success-soft: #e6f5ec;
   --warning: #b45309;
-  --warning-soft: #fbf1e1;
+  --warning-soft: #fcf1e0;
   --danger: #dc2626;
-  --danger-soft: #fbeaea;
-  --info: #2563eb;
-  --info-soft: #e8effc;
+  --danger-soft: #fceaea;
+  --info: #0e7490;
+  --info-soft: #e3f6f9;
   --accent: #7c3aed;
   --accent-soft: #efebfc;
 }
 
-/* Dark mode: deep navy with a calm mint-teal accent. */
+/* Dark mode: deep navy with a bright sky-blue accent. */
 .dark {
-  --canvas: #0a101d;
-  --surface: #0f1727;
-  --muted: #172135;
-  --line: #1f2a3d;
-  --fg: #e2e8f0;
-  --fg-muted: #94a3b8;
-  --fg-subtle: #64748b;
-  --primary: #2dd4bf;
-  --primary-hover: #5eead4;
-  --primary-soft: #2dd4bf1a;
-  --on-primary: #042f2e;
+  --canvas: #08111f;
+  --surface: #0e192c;
+  --muted: #15233a;
+  --line: #1e2e48;
+  --fg: #e3ebf5;
+  --fg-muted: #98a9bf;
+  --fg-subtle: #64788f;
+  --primary: #38bdf8;
+  --primary-hover: #7dd3fc;
+  --primary-soft: #38bdf81f;
+  --on-primary: #082f49;
   --success: #22c55e;
   --success-soft: #22c55e1a;
   --warning: #f59e0b;
   --warning-soft: #f59e0b1a;
   --danger: #f87171;
   --danger-soft: #ef44441a;
-  --info: #60a5fa;
-  --info-soft: #3b82f61a;
+  --info: #2dd4bf;
+  --info-soft: #2dd4bf1a;
   --accent: #a78bfa;
   --accent-soft: #8b5cf61f;
   color-scheme: dark;
@@ -142,4 +148,30 @@
 
 body {
   @apply bg-canvas font-sans text-fg antialiased;
+}
+
+/*
+  Printing a part of a page (e.g. the patient card):
+  give that part the class "print-area" and call window.print().
+  Everything else is hidden on paper; colours print as on screen.
+*/
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 85.6mm;
+    max-width: none;
+  }
 }

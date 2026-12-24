@@ -26,8 +26,8 @@ export function Logo({
           "flex size-10 shrink-0 items-center justify-center rounded-xl",
           isLight
             ? "bg-white/15 text-white"
-            : // Light mode: a solid tile. Dark mode: an outlined tile with a glowing icon.
-              "bg-primary text-on-primary dark:bg-primary-soft dark:text-primary dark:ring-1 dark:ring-primary/30",
+            : // The brand gradient tile, with a soft blue glow.
+              "bg-linear-to-br from-brand-deep to-brand-bright text-white shadow-md shadow-brand/25",
         )}
       >
         <HeartPulse className="size-5" aria-hidden="true" />

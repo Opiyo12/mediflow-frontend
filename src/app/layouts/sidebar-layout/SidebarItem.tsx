@@ -16,9 +16,11 @@ interface SidebarItemProps {
 
 const rowClasses =
   "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[0.925rem] font-medium ring-1 ring-inset transition";
-const activeClasses = "bg-primary-soft text-primary ring-primary/25";
+// The current page: a solid blue pill, easy to spot.
+const activeClasses =
+  "bg-primary text-on-primary shadow-md shadow-primary/25 ring-primary";
 const idleClasses =
-  "text-fg-muted ring-transparent hover:bg-muted hover:text-fg";
+  "text-fg-muted ring-transparent hover:bg-primary-soft hover:text-primary";
 
 /** One menu entry: a simple link, or a group that opens to show its sub-items. */
 export function SidebarItem({

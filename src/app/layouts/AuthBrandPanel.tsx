@@ -25,7 +25,7 @@ export function AuthBrandPanel() {
   const { t } = useTranslation();
 
   return (
-    <aside className="hidden w-1/2 flex-col justify-between bg-cyan-900 p-10 text-white lg:flex xl:p-14">
+    <aside className="hidden w-1/2 flex-col justify-between bg-linear-to-br from-brand-deep via-brand to-brand-bright p-10 text-white lg:flex xl:p-14">
       <Logo variant="light" />
 
       <div className="mx-auto w-full max-w-xl">
@@ -35,7 +35,7 @@ export function AuthBrandPanel() {
             <h2 className="text-3xl leading-tight font-semibold">
               {t("brand.headline")}
             </h2>
-            <p className="mt-2 text-cyan-100">{t("brand.subline")}</p>
+            <p className="mt-2 text-white/85">{t("brand.subline")}</p>
           </div>
           <img
             src={doctorsIllustration}
@@ -56,7 +56,7 @@ export function AuthBrandPanel() {
               </span>
               <div>
                 <h3 className="text-sm font-semibold">{t(`brand.${key}`)}</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-cyan-100">
+                <p className="mt-0.5 text-xs leading-relaxed text-white/85">
                   {t(`brand.${key}Text`)}
                 </p>
               </div>
@@ -65,7 +65,7 @@ export function AuthBrandPanel() {
         </ul>
       </div>
 
-      <p className="text-xs text-cyan-200">{t("brand.footer")}</p>
+      <p className="text-xs text-white/75">{t("brand.footer")}</p>
     </aside>
   );
 }
