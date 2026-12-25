@@ -256,6 +256,7 @@ export const patientsEn = {
   "patients.picker.results": "Matching patients",
   "patients.visits.loading": "Loading visits…",
   "patients.visits.type.emergency": "Emergency",
+  "patients.visits.type.outpatient": "Outpatient",
   "patients.identify.title": "Temporary emergency record",
   "patients.identify.description":
     "Created during emergency care. Once the patient is stable and identified: if they already have a record, merge this one into it; if not, complete the registration.",
@@ -298,7 +299,7 @@ export const patientsEn = {
   "patients.merge.error.reason":
     "Say how the patient was identified (at least {min} characters).",
   "patients.merge.error.twoOpenVisits":
-    "Both records have an open emergency visit. Close one of them first.",
+    "Both records have an open visit. Close one of them first.",
   "patients.merged.notice":
     "Temporary record {alias} was merged into {mrn} on {date} by {name}.",
   "patients.merged.open": "Open record {mrn}",

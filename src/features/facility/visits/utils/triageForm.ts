@@ -7,7 +7,7 @@ import type {
   TriageInput,
   VeryUrgentSign,
   Vitals,
-} from "@/features/facility/visits";
+} from "../types";
 
 /* The triage form's values, kept as typed text until they are sent. */
 

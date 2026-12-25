@@ -263,6 +263,7 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.picker.results": "Patients correspondants",
   "patients.visits.loading": "Chargement des visites…",
   "patients.visits.type.emergency": "Urgences",
+  "patients.visits.type.outpatient": "Consultation externe",
   "patients.identify.title": "Dossier provisoire des urgences",
   "patients.identify.description":
     "Créé pendant les soins d'urgence. Une fois le patient stabilisé et identifié : s'il a déjà un dossier, fusionnez celui-ci dedans ; sinon, complétez l'inscription.",
@@ -307,7 +308,7 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.merge.error.reason":
     "Indiquez comment le patient a été identifié (au moins {min} caractères).",
   "patients.merge.error.twoOpenVisits":
-    "Les deux dossiers ont une visite aux urgences ouverte. Clôturez-en une d'abord.",
+    "Les deux dossiers ont une visite ouverte. Clôturez-en une d'abord.",
   "patients.merged.notice":
     "Le dossier provisoire {alias} a été fusionné avec {mrn} le {date} par {name}.",
   "patients.merged.open": "Ouvrir le dossier {mrn}",

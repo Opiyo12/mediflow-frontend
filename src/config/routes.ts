@@ -39,7 +39,13 @@ export const ROUTES = {
   /** Emergency department board. */
   emergency: "/emergency",
   /** Triage (and re-triage) of one emergency visit. */
-  triage: "/emergency/visits/:visitId/triage",
+  emergencyTriage: "/emergency/visits/:visitId/triage",
+  /** Outpatient department (OPD) waiting list. */
+  opd: "/opd",
+  /** Triage (vital signs) of one outpatient visit. */
+  opdTriage: "/opd/visits/:visitId/triage",
+  /** The clinician's consultation of one outpatient visit. */
+  consultation: "/opd/visits/:visitId/consultation",
   facilitySettings: "/settings",
   /** One module's pages, e.g. "/modules/pharmacy". */
   facilityModule: "/modules/:moduleKey",

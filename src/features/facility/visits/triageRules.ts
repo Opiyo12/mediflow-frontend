@@ -18,7 +18,8 @@ import type { Acuity, TriageInput, Visit, VisitStatus, Vitals } from "./types";
              Sex may be "unknown" and the age unknown or estimated.
   BR-EMG-03  A patient who can be identified is found first and the visit is
              started on their existing record (no second record).
-  BR-EMG-04  A patient has at most one open emergency visit.
+  BR-EMG-04  A patient has at most one open visit, emergency or outpatient
+             (BR-VIS-01, see opdRules.ts).
   BR-EMG-05  Payment never blocks emergency care: billing is DEFERRED
              automatically, recorded in the audit log, and settled after
              stabilisation (by the Billing module).

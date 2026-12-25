@@ -1,6 +1,12 @@
-/* Visits and triage: shared by Emergency now, and Outpatient (OPD) later. */
+/* Visits, triage and consultations: shared by Emergency and Outpatient (OPD). */
 export { visitsApi } from "./api/visitsApi";
 export { AcuityBadge } from "./components/AcuityBadge";
-export { ACUITY_BARS, ACUITY_COLOURS } from "./constants";
+export { VisitRow } from "./components/VisitRow";
+export { useWaitText } from "./hooks/useWaitText";
+export * from "./constants";
+export * from "./icd10";
+export * from "./opdRules";
+export { TriagePage } from "./pages/TriagePage";
 export * from "./triageRules";
 export type * from "./types";
+export * from "./utils/visitLinks";

@@ -1,7 +1,13 @@
+import { Link } from "react-router";
 import { ClipboardList } from "lucide-react";
 import { Alert, Card, EmptyState, LoadingState } from "@/components/ui";
-import { AcuityBadge, visitsApi } from "@/features/facility/visits";
-import type { VisitSummary } from "@/features/facility/visits";
+// Straight to the files, not the visits index: the visits feature uses the
+// patients index, and importing back through it would make a loop.
+import { visitsApi } from "@/features/facility/visits/api/visitsApi";
+import { AcuityBadge } from "@/features/facility/visits/components/AcuityBadge";
+import type { VisitSummary } from "@/features/facility/visits/types";
+import { getConsultationUrl } from "@/features/facility/visits/utils/visitLinks";
+import { useWorkspace } from "@/features/facility/workspace";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
 import { formatDateTimeIn } from "@/lib/format";
@@ -9,6 +15,7 @@ import { formatDateTimeIn } from "@/lib/format";
 /** The patient's visits, newest first, with how each one ended. */
 export function PatientVisits({ patientId }: { patientId: string }) {
   const { t, language } = useTranslation();
+  const { can } = useWorkspace();
   const { data: visits, error } = useApiData(
     () => visitsApi.listPatientVisits(patientId),
     [patientId],
@@ -37,10 +44,22 @@ export function PatientVisits({ patientId }: { patientId: string }) {
             className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-sm"
           >
             <div className="w-48">
-              <p className="font-mono text-xs text-fg">{visit.visitNumber}</p>
+              {/* Clinical notes are for clinical staff only (BR-OPD-14). */}
+              {visit.type === "outpatient" && can("opd.edit") ? (
+                <Link
+                  to={getConsultationUrl(visit.id)}
+                  className="font-mono text-xs text-primary hover:underline"
+                >
+                  {visit.visitNumber}
+                </Link>
+              ) : (
+                <p className="font-mono text-xs text-fg">{visit.visitNumber}</p>
+              )}
               <p className="text-xs text-fg-muted">
-                {t(`patients.visits.type.${visit.type}`)} ·{" "}
-                {formatDateTimeIn(visit.arrivedAt, language)}
+                {visit.clinic
+                  ? t(`opd.clinic.${visit.clinic}`)
+                  : t(`patients.visits.type.${visit.type}`)}{" "}
+                · {formatDateTimeIn(visit.arrivedAt, language)}
               </p>
             </div>
             <AcuityBadge acuity={visit.acuity} size="sm" />
@@ -63,6 +82,12 @@ function statusText(
   visit: VisitSummary,
   t: ReturnType<typeof useTranslation>["t"],
 ): string {
+  if (visit.status === "closed" && visit.followUpDate) {
+    return t("opd.followUpOn", {
+      outcome: t(`emergency.outcome.${visit.outcome ?? "discharged"}`),
+      date: visit.followUpDate,
+    });
+  }
   return visit.status === "closed" && visit.outcome
     ? t(`emergency.outcome.${visit.outcome}`)
     : t(`emergency.status.${visit.status}`);

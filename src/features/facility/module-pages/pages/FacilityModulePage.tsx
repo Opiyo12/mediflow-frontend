@@ -1,10 +1,11 @@
-import { useParams } from "react-router";
+import { generatePath, Navigate, useParams } from "react-router";
 import { Construction, ShieldX } from "lucide-react";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { useWorkspace } from "@/features/facility/workspace";
 import { MODULE_CATALOG, useModuleNames } from "@/features/modules";
 import { useTranslation } from "@/i18n";
+import { getModulePageUrl } from "../utils/moduleLinks";
 
 /**
  * The page of one module, e.g. /modules/pharmacy.
@@ -36,6 +37,14 @@ export function FacilityModulePage() {
         />
       </Card>
     );
+  }
+
+  // A module whose own pages are built opens them (an old link or bookmark).
+  const builtPage = getModulePageUrl(module.key);
+  if (
+    builtPage !== generatePath(ROUTES.facilityModule, { moduleKey: module.key })
+  ) {
+    return <Navigate to={builtPage} replace />;
   }
 
   const Icon = module.icon;

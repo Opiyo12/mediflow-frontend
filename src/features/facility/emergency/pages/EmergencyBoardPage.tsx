@@ -11,6 +11,7 @@ import {
 import {
   Alert,
   Button,
+  ButtonLink,
   Card,
   ConfirmDialog,
   LoadingState,
@@ -18,18 +19,21 @@ import {
   StatCard,
 } from "@/components/ui";
 import { getFormalName } from "@/features/facility/patients";
-import { isOverdue, visitsApi } from "@/features/facility/visits";
+import {
+  BOARD_REFRESH_MS,
+  getTriageUrl,
+  isOverdue,
+  VisitRow,
+  visitsApi,
+} from "@/features/facility/visits";
 import type { VisitStatus, VisitSummary } from "@/features/facility/visits";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage, isConflictError } from "@/lib/errors";
-import { BoardRow } from "../components/BoardRow";
 import { CloseVisitDialog } from "../components/CloseVisitDialog";
 import { QuickRegisterDialog } from "../components/QuickRegisterDialog";
 import { StartVisitDialog } from "../components/StartVisitDialog";
-import { BOARD_REFRESH_MS } from "../constants";
-import { getTriageUrl } from "../utils/emergencyLinks";
 
 /** The board's lanes, in the order a patient moves through them (BR-EMG-06). */
 const LANES: { status: VisitStatus; icon: typeof Siren }[] = [
@@ -144,7 +148,7 @@ export function EmergencyBoardPage() {
             {notice.text}{" "}
             {notice.visit && canEdit && (
               <Link
-                to={getTriageUrl(notice.visit.id)}
+                to={getTriageUrl(notice.visit)}
                 className="font-semibold underline"
               >
                 {t("emergency.notice.triageNow")}
@@ -202,17 +206,50 @@ export function EmergencyBoardPage() {
                 ) : (
                   <ul className="divide-y divide-line">
                     {laneVisits.map((visit) => (
-                      <BoardRow
+                      <VisitRow
                         key={visit.id}
                         visit={visit}
                         now={now}
-                        canEdit={canEdit}
-                        isBusy={isBusy}
-                        onStartTreatment={(item) => {
-                          setActionError("");
-                          setToTreat(item);
-                        }}
-                        onClose={setToClose}
+                        actions={
+                          canEdit && (
+                            <>
+                              <ButtonLink
+                                to={getTriageUrl(visit)}
+                                size="sm"
+                                variant={
+                                  visit.status === "awaiting_triage"
+                                    ? "primary"
+                                    : "secondary"
+                                }
+                              >
+                                {visit.acuity
+                                  ? t("emergency.retriage")
+                                  : t("emergency.triage")}
+                              </ButtonLink>
+                              {visit.status !== "in_treatment" && (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => {
+                                    setActionError("");
+                                    setToTreat(visit);
+                                  }}
+                                  disabled={isBusy}
+                                >
+                                  {t("emergency.startTreatment")}
+                                </Button>
+                              )}
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => setToClose(visit)}
+                                disabled={isBusy}
+                              >
+                                {t("emergency.closeVisit")}
+                              </Button>
+                            </>
+                          )
+                        }
                       />
                     ))}
                   </ul>

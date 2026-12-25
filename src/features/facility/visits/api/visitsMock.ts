@@ -1,18 +1,26 @@
 import {
+  checkAllergies,
   checkName,
+  checkPayer,
   getIssueText,
 } from "@/features/facility/patients/registrationRules";
 import {
   getMrnPrefix,
   getNextMrn,
 } from "@/features/facility/patients/api/patientsMock";
-import type { Patient } from "@/features/facility/patients/types";
+import type {
+  AllergyStatus,
+  Patient,
+} from "@/features/facility/patients/types";
 import { dateOfBirthFromAge } from "@/features/facility/patients/utils/age";
 import { ApiError } from "@/lib/errors";
 import { recordEvent } from "@/mocks/auditLog";
 import {
+  getCallerWorkplace,
+  getUsableModules,
   requireModulePermission,
   requirePermission,
+  roleCan,
 } from "@/mocks/callerWorkplace";
 import {
   createId,
@@ -31,9 +39,18 @@ import {
   isOpen,
   suggestAcuity,
 } from "../triageRules";
+import {
+  ADDENDUM_MIN_LENGTH,
+  checkConsultationDraft,
+  checkConsultationForSigning,
+  OPD_CLINICS,
+} from "../opdRules";
 import type {
   ArrivalMode,
+  CheckInInput,
   CloseVisitInput,
+  Consultation,
+  ConsultationInput,
   QuickRegistrationInput,
   StartVisitInput,
   TriageAssessment,
@@ -42,14 +59,17 @@ import type {
   VisitDetails,
   VisitOutcome,
   VisitSummary,
+  VisitType,
 } from "../types";
 
 /*
-  FAKE version of the visits API (emergency visits and triage), used while
-  VITE_USE_MOCK_API=true. Like the real server must, it checks every rule
-  again (BR-EMG-12, see ../triageRules.ts): only the caller's facility, only
-  when the Emergency module is on there, and only with the right permission.
-  For privacy, the audit log records MRNs and visit numbers, never names.
+  FAKE version of the visits API (emergency and outpatient visits, triage,
+  consultations), used while VITE_USE_MOCK_API=true. Like the real server
+  must, it checks every rule again (BR-EMG-12, BR-OPD-12; see ../triageRules.ts
+  and ../opdRules.ts): only the caller's facility, only when the visit's module
+  is on there, and only with the right permission.
+  For privacy, the audit log records MRNs and visit numbers, never names or
+  clinical text.
 */
 
 const ARRIVAL_MODES: ArrivalMode[] = [
@@ -68,6 +88,17 @@ const OUTCOMES: VisitOutcome[] = [
 /** BR-EMG-08: these outcomes need a note (where to, or what happened). */
 const OUTCOMES_NEEDING_NOTE: VisitOutcome[] = ["referred", "died"];
 const MAX_ESTIMATED_AGE = 120;
+const PAYER_CATEGORIES: Patient["payer"]["category"][] = [
+  "cash",
+  "insurance",
+  "corporate",
+];
+
+/** The module (and permission area) each type of visit belongs to. */
+const MODULE_OF = {
+  emergency: "emergency",
+  outpatient: "opd",
+} as const satisfies Record<VisitType, string>;
 
 /* ---------------- Helpers ---------------- */
 
@@ -99,11 +130,37 @@ function findOwnPatient(
   return patient;
 }
 
-/** Stops a save over a visit someone else changed meanwhile. */
-function assertSameVersion(visit: Visit, expectedUpdatedAt: string) {
-  if (visit.updatedAt !== expectedUpdatedAt) {
+/** Stops a save over a visit (or consultation) someone else changed meanwhile. */
+function assertSameVersion(
+  item: { updatedAt: string },
+  expectedUpdatedAt: string,
+) {
+  if (item.updatedAt !== expectedUpdatedAt) {
     throw new ApiError(englishText("emergency.error.changedMeanwhile"), 409);
   }
+}
+
+/**
+ * The caller, and one of their facility's visits, after checking the visit's
+ * module is usable and the role has `<module>.<action>` (emergency.edit,
+ * opd.view, ...). Another facility's visit is simply "not found".
+ */
+function requireVisitPermission(
+  database: MockDatabase,
+  visitId: string,
+  action: "view" | "edit" | "approve",
+) {
+  const { facility } = getCallerWorkplace(database);
+  const visit = findOwnVisit(database, facility.id, visitId);
+  const module = MODULE_OF[visit.type];
+  return {
+    ...requireModulePermission(database, module, `${module}.${action}`),
+    visit,
+  };
+}
+
+function assertOpen(visit: Visit) {
+  if (!isOpen(visit)) throw new Error(englishText("emergency.error.closed"));
 }
 
 /** "RGH-V-2026-00001": the facility's next visit number this year, never reused. */
@@ -145,17 +202,56 @@ function assertArrival(arrivalMode: ArrivalMode, reasonForVisit: string) {
   }
 }
 
-/** BR-EMG-04 */
-function findOpenEmergencyVisit(
-  database: MockDatabase,
-  patientId: string,
-): Visit | undefined {
-  return database.visits.find(
-    (visit) =>
-      visit.patientId === patientId &&
-      visit.type === "emergency" &&
-      isOpen(visit),
+/** BR-VIS-01 (and BR-EMG-04): refuses a second open visit, of any type. */
+function assertNoOpenVisit(database: MockDatabase, patientId: string) {
+  const open = database.visits.find(
+    (visit) => visit.patientId === patientId && isOpen(visit),
   );
+  if (open) {
+    throw new Error(
+      englishText("emergency.error.alreadyOpen", {
+        visitNumber: open.visitNumber,
+      }),
+    );
+  }
+}
+
+function assertNotMerged(patient: Patient) {
+  if (patient.identityStatus === "merged") {
+    throw new Error(
+      englishText("patients.error.merged", {
+        mrn: patient.mergedInto!.intoMrn,
+      }),
+    );
+  }
+}
+
+function consultationOf(
+  database: MockDatabase,
+  visitId: string,
+): Consultation | undefined {
+  return database.consultations.find((item) => item.visitId === visitId);
+}
+
+/** Keeps only the fields of a consultation, trimmed (never trust extra fields). */
+function cleanConsultation(input: ConsultationInput): ConsultationInput {
+  return {
+    presentingComplaint: input.presentingComplaint.trim(),
+    history: input.history.trim(),
+    examination: input.examination.trim(),
+    diagnoses: input.diagnoses.map((item) => ({
+      code: item.code,
+      description: item.description,
+      isPrimary: item.isPrimary === true,
+      certainty: item.certainty,
+    })),
+    plan: input.plan.trim(),
+    disposition: input.disposition,
+    followUpDate:
+      input.disposition === "discharged" ? input.followUpDate.trim() : "",
+    dispositionNote:
+      input.disposition === "discharged" ? "" : input.dispositionNote.trim(),
+  };
 }
 
 function latestTriageOf(
@@ -205,6 +301,10 @@ function createEmergencyVisit(
     outcome: null,
     outcomeNote: "",
     billing: { status: "deferred", reason: "emergency" },
+    clinic: "",
+    isFollowUp: false,
+    visitPayer: null,
+    followUpDate: null,
     updatedAt: now,
   };
   database.visits.push(visit);
@@ -350,21 +450,8 @@ async function startEmergencyVisit(
     "emergency.create",
   );
   const patient = findOwnPatient(database, facility.id, patientId);
-  if (patient.identityStatus === "merged") {
-    throw new Error(
-      englishText("patients.error.merged", {
-        mrn: patient.mergedInto!.intoMrn,
-      }),
-    );
-  }
-  const open = findOpenEmergencyVisit(database, patient.id);
-  if (open) {
-    throw new Error(
-      englishText("emergency.error.alreadyOpen", {
-        visitNumber: open.visitNumber,
-      }),
-    );
-  }
+  assertNotMerged(patient);
+  assertNoOpenVisit(database, patient.id);
   assertArrival(input.arrivalMode, input.reasonForVisit);
 
   const visit = createEmergencyVisit(
@@ -382,12 +469,7 @@ async function startEmergencyVisit(
 async function getVisit(visitId: string): Promise<VisitDetails> {
   await fakeNetworkDelay(300);
   const database = readMockDb();
-  const { facility } = requireModulePermission(
-    database,
-    "emergency",
-    "emergency.view",
-  );
-  const visit = findOwnVisit(database, facility.id, visitId);
+  const { visit } = requireVisitPermission(database, visitId, "view");
   return {
     ...summarise(database, visit),
     triageHistory: database.triageAssessments
@@ -404,13 +486,12 @@ async function recordTriage(
 ): Promise<VisitSummary> {
   await fakeNetworkDelay(500);
   const database = readMockDb();
-  const { facility, account } = requireModulePermission(
+  const { facility, account, visit } = requireVisitPermission(
     database,
-    "emergency",
-    "emergency.edit",
+    visitId,
+    "edit",
   );
-  const visit = findOwnVisit(database, facility.id, visitId);
-  if (!isOpen(visit)) throw new Error(englishText("emergency.error.closed"));
+  assertOpen(visit);
   assertSameVersion(visit, expectedUpdatedAt);
 
   const issues = checkTriageInput(input);
@@ -464,13 +545,16 @@ async function startTreatment(
 ): Promise<VisitSummary> {
   await fakeNetworkDelay(400);
   const database = readMockDb();
-  const { facility, account } = requireModulePermission(
+  const { facility, account, visit } = requireVisitPermission(
     database,
-    "emergency",
-    "emergency.edit",
+    visitId,
+    "edit",
   );
-  const visit = findOwnVisit(database, facility.id, visitId);
-  if (!isOpen(visit)) throw new Error(englishText("emergency.error.closed"));
+  // An outpatient is seen through a consultation (BR-OPD-08).
+  if (visit.type !== "emergency") {
+    throw new Error(englishText("opd.error.useConsultation"));
+  }
+  assertOpen(visit);
   if (visit.status === "in_treatment") {
     throw new Error(
       englishText("emergency.error.alreadyInTreatment", {
@@ -505,15 +589,18 @@ async function closeVisit(
 ): Promise<VisitSummary> {
   await fakeNetworkDelay(400);
   const database = readMockDb();
-  const { facility } = requireModulePermission(
-    database,
-    "emergency",
-    "emergency.edit",
-  );
-  const visit = findOwnVisit(database, facility.id, visitId);
-  if (!isOpen(visit)) throw new Error(englishText("emergency.error.closed"));
+  const { facility, visit } = requireVisitPermission(database, visitId, "edit");
+  assertOpen(visit);
   assertSameVersion(visit, expectedUpdatedAt);
 
+  // BR-OPD-13: an outpatient visit ends by signing the consultation; closing
+  // it here is only for a patient who left before being seen.
+  if (
+    visit.type === "outpatient" &&
+    input.outcome !== "left_without_being_seen"
+  ) {
+    throw new Error(englishText("opd.error.closeBySigning"));
+  }
   if (!OUTCOMES.includes(input.outcome)) {
     throw new Error(englishText("emergency.error.outcomeRequired"));
   }
@@ -565,6 +652,424 @@ async function listPatientVisits(patientId: string): Promise<VisitSummary[]> {
     .map((visit) => summarise(database, visit));
 }
 
+/* ---------------- Outpatient (OPD) ---------------- */
+
+/** The open outpatient visits in priority order (BR-OPD-06), and how many closed today. */
+async function getOpdBoard(): Promise<{
+  visits: VisitSummary[];
+  closedToday: number;
+  canTransfer: boolean;
+}> {
+  await fakeNetworkDelay(300);
+  const database = readMockDb();
+  const { facility, plan } = requireModulePermission(
+    database,
+    "opd",
+    "opd.view",
+  );
+  const outpatient = facilityVisits(database, facility.id).filter(
+    (visit) => visit.type === "outpatient",
+  );
+  const today = new Date().toDateString();
+  return {
+    visits: outpatient
+      .filter(isOpen)
+      .sort(compareByPriority)
+      .map((visit) => summarise(database, visit)),
+    closedToday: outpatient.filter(
+      (visit) =>
+        visit.closedAt !== null &&
+        new Date(visit.closedAt).toDateString() === today,
+    ).length,
+    // BR-OPD-07: transfer is offered only when Emergency is usable here.
+    canTransfer: getUsableModules(database, facility.modules, plan).includes(
+      "emergency",
+    ),
+  };
+}
+
+/** BR-VIS-01, BR-OPD-01 to 04: checks a registered patient in to a clinic. */
+async function checkIn(
+  patientId: string,
+  input: CheckInInput,
+): Promise<VisitSummary> {
+  await fakeNetworkDelay(400);
+  const database = readMockDb();
+  const { facility, account } = requireModulePermission(
+    database,
+    "opd",
+    "opd.create",
+  );
+  const patient = findOwnPatient(database, facility.id, patientId);
+  assertNotMerged(patient);
+  if (patient.identityStatus !== "confirmed") {
+    throw new Error(englishText("opd.error.temporaryRecord"));
+  }
+  if (!OPD_CLINICS.includes(input.clinic)) {
+    throw new Error(englishText("opd.error.clinicRequired"));
+  }
+  if (typeof input.isFollowUp !== "boolean") {
+    throw new Error(englishText("opd.error.followUpRequired"));
+  }
+  if (input.reasonForVisit.trim().length > CHIEF_COMPLAINT_MAX_LENGTH) {
+    throw new Error(
+      englishText("triage.rule.tooLong", { max: CHIEF_COMPLAINT_MAX_LENGTH }),
+    );
+  }
+  // BR-OPD-04: a copy, so a later change to the patient's payer doesn't change this visit.
+  const payer = input.visitPayer ?? patient.payer;
+  if (!PAYER_CATEGORIES.includes(payer.category)) {
+    throw new Error(englishText("opd.error.payer"));
+  }
+  const payerIssue = checkPayer(payer)[0];
+  if (payerIssue) throw new Error(getIssueText(payerIssue, englishText));
+  assertNoOpenVisit(database, patient.id);
+
+  const now = new Date().toISOString();
+  const visit: Visit = {
+    id: createId("vis"),
+    facilityId: facility.id,
+    patientId: patient.id,
+    visitNumber: getNextVisitNumber(database, facility.id, facility.name),
+    type: "outpatient",
+    status: "awaiting_triage",
+    arrivalMode: "walk_in",
+    reasonForVisit: input.reasonForVisit.trim(),
+    arrivedAt: now,
+    registeredBy: account.fullName,
+    acuity: null,
+    triagedAt: null,
+    treatmentStartedAt: null,
+    treatedBy: "",
+    closedAt: null,
+    outcome: null,
+    outcomeNote: "",
+    billing: { status: "standard", reason: "" },
+    clinic: input.clinic,
+    isFollowUp: input.isFollowUp,
+    visitPayer: {
+      category: payer.category,
+      name: payer.category === "cash" ? "" : payer.name.trim(),
+      memberNumber:
+        payer.category === "insurance" ? payer.memberNumber.trim() : "",
+    },
+    followUpDate: null,
+    updatedAt: now,
+  };
+  database.visits.push(visit);
+  recordEvent(database, {
+    category: "visit",
+    action: "visit.check_in",
+    message: `Outpatient visit ${visit.visitNumber} checked in for ${patient.mrn} (${visit.clinic} clinic${visit.isFollowUp ? ", follow-up" : ""})`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+  return summarise(database, visit);
+}
+
+/**
+ * BR-OPD-07: an outpatient who needs emergency care moves to Emergency. The
+ * visit keeps its number and triage; billing becomes deferred.
+ */
+async function transferToEmergency(
+  visitId: string,
+  expectedUpdatedAt: string,
+): Promise<VisitSummary> {
+  await fakeNetworkDelay(400);
+  const database = readMockDb();
+  const { facility, plan, visit } = requireVisitPermission(
+    database,
+    visitId,
+    "edit",
+  );
+  if (visit.type !== "outpatient") {
+    throw new Error(englishText("opd.error.notOutpatient"));
+  }
+  assertOpen(visit);
+  assertSameVersion(visit, expectedUpdatedAt);
+  if (
+    !getUsableModules(database, facility.modules, plan).includes("emergency")
+  ) {
+    throw new Error(englishText("opd.error.noEmergencyModule"));
+  }
+
+  const now = new Date().toISOString();
+  const wasDeferred = visit.billing.status === "deferred";
+  Object.assign(visit, {
+    type: "emergency",
+    status: visit.acuity ? "waiting" : "awaiting_triage",
+    treatmentStartedAt: null,
+    treatedBy: "",
+    billing: { status: "deferred", reason: "emergency" },
+    updatedAt: now,
+  });
+  recordEvent(database, {
+    category: "visit",
+    action: "visit.transfer_to_emergency",
+    severity: "warning",
+    message: `${visit.visitNumber} transferred from outpatients to Emergency${visit.acuity ? ` (${visit.acuity.toUpperCase()})` : ""}`,
+    facilityId: facility.id,
+  });
+  if (!wasDeferred) {
+    recordEvent(database, {
+      category: "visit",
+      action: "visit.billing_deferred",
+      message: `Billing deferred for ${visit.visitNumber}: emergency care comes first`,
+      facilityId: facility.id,
+    });
+  }
+  writeMockDb(database);
+  return summarise(database, visit);
+}
+
+/** The consultation of a visit, or null. Clinical notes: clinical staff only (BR-OPD-14). */
+async function getConsultation(visitId: string): Promise<Consultation | null> {
+  await fakeNetworkDelay(200);
+  const database = readMockDb();
+  const { visit } = requireVisitPermission(database, visitId, "edit");
+  return consultationOf(database, visit.id) ?? null;
+}
+
+/** BR-OPD-05, 08: a clinician starts the consultation; the visit is "in treatment". */
+async function startConsultation(
+  visitId: string,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  await fakeNetworkDelay(400);
+  const database = readMockDb();
+  const { facility, account, visit } = requireVisitPermission(
+    database,
+    visitId,
+    "approve",
+  );
+  if (visit.type !== "outpatient") {
+    throw new Error(englishText("opd.error.notOutpatient"));
+  }
+  assertOpen(visit);
+  if (visit.status === "in_treatment" || consultationOf(database, visit.id)) {
+    throw new Error(
+      englishText("emergency.error.alreadyInTreatment", {
+        name: visit.treatedBy,
+      }),
+    );
+  }
+  assertSameVersion(visit, expectedUpdatedAt);
+
+  const now = new Date().toISOString();
+  const wasTriaged = visit.acuity !== null;
+  const consultation: Consultation = {
+    id: createId("con"),
+    visitId: visit.id,
+    facilityId: facility.id,
+    status: "draft",
+    // Starts from what was said at triage (or check-in); the clinician refines it.
+    presentingComplaint:
+      latestTriageOf(database, visit.id)?.chiefComplaint ||
+      visit.reasonForVisit,
+    history: "",
+    examination: "",
+    diagnoses: [],
+    plan: "",
+    disposition: "",
+    followUpDate: "",
+    dispositionNote: "",
+    startedAt: now,
+    startedBy: account.fullName,
+    signedAt: null,
+    signedBy: "",
+    addenda: [],
+    updatedAt: now,
+  };
+  database.consultations.push(consultation);
+  Object.assign(visit, {
+    status: "in_treatment",
+    treatmentStartedAt: now,
+    treatedBy: account.fullName,
+    updatedAt: now,
+  });
+  recordEvent(database, {
+    category: "visit",
+    action: "visit.consultation_start",
+    severity: wasTriaged ? "info" : "warning",
+    message: wasTriaged
+      ? `Consultation started for ${visit.visitNumber}`
+      : `Consultation started for ${visit.visitNumber} before triage`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+  return consultation;
+}
+
+/** The draft consultation of an open outpatient visit, after the common checks. */
+function requireDraft(
+  database: MockDatabase,
+  visitId: string,
+  expectedUpdatedAt: string,
+) {
+  const workplace = requireVisitPermission(database, visitId, "approve");
+  const { visit } = workplace;
+  const consultation = consultationOf(database, visit.id);
+  if (!consultation) throw new Error(englishText("opd.error.notStarted"));
+  if (consultation.status === "signed") {
+    throw new Error(englishText("opd.error.signed"));
+  }
+  if (visit.type !== "outpatient") {
+    throw new Error(englishText("opd.error.notOutpatient"));
+  }
+  assertOpen(visit);
+  assertSameVersion(consultation, expectedUpdatedAt);
+  return { ...workplace, consultation };
+}
+
+/** BR-OPD-08: saves the draft; only lengths and codes are checked. */
+async function saveConsultationDraft(
+  visitId: string,
+  input: ConsultationInput,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  await fakeNetworkDelay(400);
+  const database = readMockDb();
+  const { consultation } = requireDraft(database, visitId, expectedUpdatedAt);
+  const issue = checkConsultationDraft(input)[0];
+  if (issue) throw new Error(englishText(issue.message, issue.values));
+
+  Object.assign(consultation, cleanConsultation(input), {
+    updatedAt: new Date().toISOString(),
+  });
+  writeMockDb(database);
+  return consultation;
+}
+
+/** BR-OPD-09: signs the consultation and closes the visit. */
+async function signConsultation(
+  visitId: string,
+  input: ConsultationInput,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  await fakeNetworkDelay(500);
+  const database = readMockDb();
+  const { facility, account, visit, consultation } = requireDraft(
+    database,
+    visitId,
+    expectedUpdatedAt,
+  );
+  const patient = findOwnPatient(database, facility.id, visit.patientId);
+  const issue = checkConsultationForSigning(input, patient.allergyStatus)[0];
+  if (issue) throw new Error(englishText(issue.message, issue.values));
+
+  const clean = cleanConsultation(input);
+  const now = new Date().toISOString();
+  Object.assign(consultation, clean, {
+    status: "signed",
+    signedAt: now,
+    signedBy: account.fullName,
+    updatedAt: now,
+  });
+  Object.assign(visit, {
+    status: "closed",
+    outcome: clean.disposition,
+    outcomeNote: clean.dispositionNote,
+    followUpDate: clean.followUpDate || null,
+    closedAt: now,
+    updatedAt: now,
+  });
+  recordEvent(database, {
+    category: "visit",
+    action: "visit.consultation_sign",
+    message: `Consultation for ${visit.visitNumber} signed; visit closed: ${clean.disposition}`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+  return consultation;
+}
+
+/** BR-OPD-10: a signed consultation is never changed; corrections are added. */
+async function addAddendum(
+  visitId: string,
+  text: string,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  await fakeNetworkDelay(400);
+  const database = readMockDb();
+  const { facility, account, visit } = requireVisitPermission(
+    database,
+    visitId,
+    "approve",
+  );
+  const consultation = consultationOf(database, visit.id);
+  if (!consultation || consultation.status !== "signed") {
+    throw new Error(englishText("opd.error.notSigned"));
+  }
+  assertSameVersion(consultation, expectedUpdatedAt);
+  if (text.trim().length < ADDENDUM_MIN_LENGTH) {
+    throw new Error(
+      englishText("opd.rule.addendum", { min: ADDENDUM_MIN_LENGTH }),
+    );
+  }
+  const now = new Date().toISOString();
+  consultation.addenda.push({
+    id: createId("add"),
+    text: text.trim(),
+    addedAt: now,
+    addedBy: account.fullName,
+  });
+  consultation.updatedAt = now;
+  recordEvent(database, {
+    category: "visit",
+    action: "visit.consultation_addendum",
+    message: `Addendum added to the consultation for ${visit.visitNumber}`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+  return consultation;
+}
+
+/**
+ * BR-OPD-09: the clinician records the patient's allergy status during the
+ * consultation (needs opd.approve). Returns the updated patient.
+ */
+async function recordAllergies(
+  visitId: string,
+  allergyStatus: AllergyStatus,
+  allergies: string,
+  expectedPatientUpdatedAt: string,
+): Promise<Patient> {
+  await fakeNetworkDelay(300);
+  const database = readMockDb();
+  const { facility, role, visit } = requireVisitPermission(
+    database,
+    visitId,
+    "view",
+  );
+  if (!roleCan(role, "opd.approve")) {
+    throw new Error("Your role doesn't allow this.");
+  }
+  assertOpen(visit);
+  const patient = findOwnPatient(database, facility.id, visit.patientId);
+  if (patient.updatedAt !== expectedPatientUpdatedAt) {
+    throw new ApiError(englishText("patients.error.changedMeanwhile"), 409);
+  }
+  if (!["none", "known"].includes(allergyStatus)) {
+    throw new Error(englishText("opd.rule.allergyStatus"));
+  }
+  const issue = checkAllergies(allergyStatus, allergies);
+  if (issue) throw new Error(getIssueText(issue, englishText));
+
+  Object.assign(patient, {
+    allergyStatus,
+    allergies: allergyStatus === "known" ? allergies.trim() : "",
+    updatedAt: new Date().toISOString(),
+  });
+  recordEvent(database, {
+    category: "patient",
+    action: "patient.allergies",
+    message: `Allergy status of ${patient.mrn} recorded during ${visit.visitNumber}`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+  return patient;
+}
+
 export const visitsMock = {
   getEmergencyBoard,
   quickRegister,
@@ -574,4 +1079,13 @@ export const visitsMock = {
   startTreatment,
   closeVisit,
   listPatientVisits,
+  getOpdBoard,
+  checkIn,
+  transferToEmergency,
+  getConsultation,
+  startConsultation,
+  saveConsultationDraft,
+  signConsultation,
+  addAddendum,
+  recordAllergies,
 };

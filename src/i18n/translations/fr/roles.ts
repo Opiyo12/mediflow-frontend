@@ -95,5 +95,6 @@ export const rolesFr: Translations<typeof rolesEn> = {
   "roles.form.save": "Enregistrer",
 
   // Merge permission
+  "approveMeans.opd": "signer les notes de consultation",
   "approveMeans.registration": "fusionner des dossiers patients",
 };

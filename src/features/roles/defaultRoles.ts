@@ -38,6 +38,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
     hasFullAccess: false,
     permissions: [
       ...allow("registration", "view", "create", "edit"),
+      ...allow("opd", "view", "create"),
       ...allow("appointments", "view", "create", "edit", "delete"),
       ...allow("queue", "view", "create", "edit"),
       ...allow("patient_engagement", "view", "create"),
@@ -80,7 +81,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       ...allow("queue", "view", "edit"),
       ...allow("telemedicine", "view", "create", "edit"),
       ...allow("emergency", "view", "create", "edit"),
-      ...allow("opd", "view", "create", "edit"),
+      ...allow("opd", "view", "create", "edit", "approve"),
       ...allow("ipd", "view", "create", "edit"),
       ...allow("nursing", "view"),
       ...allow("icu", "view", "create", "edit"),

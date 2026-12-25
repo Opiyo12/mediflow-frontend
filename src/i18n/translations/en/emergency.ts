@@ -77,7 +77,7 @@ export const emergencyEn = {
     "Someone else changed this visit meanwhile. The board has been reloaded: check it and try again.",
   "emergency.error.arrivalMode": "Choose how the patient arrived.",
   "emergency.error.alreadyOpen":
-    "This patient already has an open emergency visit ({visitNumber}).",
+    "This patient already has an open visit ({visitNumber}). Close it before starting another.",
   "emergency.error.closed": "This visit is closed and can't be changed.",
   "emergency.error.alreadyInTreatment":
     "Treatment has already started (with {name}).",

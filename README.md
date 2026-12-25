@@ -275,8 +275,9 @@ duplicate**. Later modules use **visit** (one occasion of care) and **encounter*
   A phone or tablet camera opens the record after signing in; a desk scanner "types" it into the patient search and
   Enter opens the record. Only the patient's own facility finds them.
 - **Patient record** (`/patients/:id`): the **patient banner** ("FAMILY, Given (Title)", MRN, date of birth and
-  age, sex, ID, phone, allergy status in colour, payer), then **Demographics** and **Visits** tabs (visits come
-  with OPD). **Edit demographics** needs `registration.edit`.
+  age, sex, ID, phone, allergy status in colour, payer), then **Demographics** and **Visits** tabs (every
+  emergency and outpatient visit, with its outcome and any follow-up date; clinical staff open an outpatient
+  visit's consultation from there). **Edit demographics** needs `registration.edit`.
 - **Privacy:** a facility only ever sees its own patients; the Audit Logs record the MRN, never the name; the
   browser tab shows the MRN, not the name.
 
@@ -289,7 +290,7 @@ never blocked**, either by a missing identity or by payment. Rules BR-EMG-01..12
 - **Quick registration** (`emergency.create`): one click, every field optional. It creates a **temporary record**
   (a real MRN plus the alias `EMG-{YYYY}-{SEQ}`; sex may be "unknown", the age unknown or estimated) and its
   emergency visit. A patient who already has a record is found first (**Registered patient**), so no second record
-  is made. A patient has at most one open emergency visit.
+  is made. A patient has at most one open visit, emergency or outpatient (BR-VIS-01).
 - **Billing is deferred** automatically for emergency visits, and the deferral is recorded in the Audit Logs.
   The Billing module will settle the charges after stabilisation.
 - **Board:** *Awaiting triage* (by arrival, target 15 min), *Waiting for a clinician* (acuity first, then arrival:
@@ -308,11 +309,12 @@ never blocked**, either by a missing identity or by payment. Rules BR-EMG-01..12
   - **Merge into existing record** (`registration.approve`, "merge patient records"; Facility Admin by default):
     pick the confirmed record, see any sex or age mismatch, give a reason and confirm the identity. Visits and triage
     move; known allergies are added; the temporary record is kept as "merged" and points to the target. Refused if
-    both records have an open emergency visit. Audited with MRNs only.
+    both records have an open visit. Audited with MRNs only.
   - **Complete registration**: the normal form with every BR-REG rule, after a duplicate check. The record keeps
     its MRN and becomes a confirmed patient.
 - **Security:** the server refuses any request when the module is off for the facility, as well as requests for
   another facility's data or without the permission.
+- **Triage is shared with OPD:** the triage page, the queue row and the rules live in `features/facility/visits/`.
 
 API the real backend must provide (the mock in `visits/api/visitsMock.ts` shows the behaviour). Changes send
 `expectedUpdatedAt` and get **409** if someone saved first:
@@ -322,10 +324,10 @@ API the real backend must provide (the mock in `visits/api/visitsMock.ts` shows 
 | GET | `/emergency/board` | open emergency visits in priority order, and `closedToday` |
 | POST | `/emergency/quick-registrations` | temporary patient + visit |
 | POST | `/emergency/visits` | visit for an existing patient (`patientId`) |
-| GET | `/visits/:id` | visit with triage history |
+| GET | `/visits/:id` | visit with triage history (emergency or outpatient; permission by visit type) |
 | POST | `/visits/:id/triage` | the server works out TEWS and the suggestion again |
 | POST | `/visits/:id/start-treatment` | |
-| POST | `/visits/:id/close` | `outcome`, `note` |
+| POST | `/visits/:id/close` | `outcome`, `note` (outpatient: only "left without being seen") |
 | GET | `/patients/:id/visits` | the patient's visits |
 | POST | `/patients/:id/merge` | `targetPatientId`, `reason` |
 
@@ -334,6 +336,56 @@ Database changes for the backend: `patients` gains `identity_status` (confirmed 
 `visits` (facility, patient, visit number unique per facility, type, status, arrival mode, acuity, timestamps,
 outcome, billing status) and `triage_assessments` (visit, vitals, signs, TEWS, suggested and chosen acuity,
 override reason, recorded by). Every query is scoped by `facility_id`.
+
+### Outpatient department (OPD): check-in, triage, consultation
+
+The **Outpatient (OPD)** module (core; role needs `opd.view`) opens `/opd`. Rules BR-VIS-01 and BR-OPD-01..14 are
+in `src/features/facility/visits/opdRules.ts`; the screens check them and the server checks them again.
+
+| Who (default roles) | Can |
+|---|---|
+| Receptionist (`opd.view`, `opd.create`) | see the waiting list, check patients in. Not the clinical notes. |
+| Nurse (`opd.edit`) | triage, read consultations, transfer to Emergency, close as "left without being seen" |
+| Doctor (`opd.approve`, "sign consultation notes") | start, write and sign consultations, add addenda, record allergies |
+
+- **Check-in** (`opd.create`): find the patient (only **confirmed** records; a temporary emergency record is
+  completed or merged first), choose the **clinic** (General OPD, Paediatrics, Medical, Surgical, Dental, Eye),
+  **new visit or follow-up**, and the reason. The visit's **payer** is a copy of the patient's usual payer, or
+  another one for this visit (same rules as registration: insurer + member number, or company). A patient with any
+  open visit is refused (BR-VIS-01). Billing is *standard*: the payment step comes with the Billing module.
+- **Waiting list:** *Awaiting triage* (by arrival), *Waiting for a clinician* (acuity, then arrival), *In
+  consultation*. Clinic and follow-up chips; reloads every 30 s.
+- **Triage:** the same SATS triage as Emergency (`/opd/visits/:id/triage`, `opd.edit`).
+- **RED or ORANGE** is flagged "Needs emergency care". **Transfer to Emergency** (when that module is on) keeps the
+  visit number and triage, makes it an emergency visit and defers billing; both are audited.
+- **Consultation** (`/opd/visits/:id/consultation`): a clinician starts it (before triage only after confirming;
+  audited as a warning, flagged on the board). Latest vital signs at the top, then presenting complaint, history,
+  examination, **ICD-10 diagnoses** (search by code or words; exactly one **primary**; provisional or confirmed;
+  no code twice), allergy check, plan and **disposition**. **Save draft** at any time.
+- **Sign and close visit** needs: presenting complaint, at least one diagnosis with one primary, the patient's
+  **allergy status recorded** (the clinician can record it right there, on the patient's record), and a
+  disposition: *discharged* (optional follow-up date, tomorrow to one year ahead), *referred* or *admitted*
+  (where to). Signing closes the visit.
+- **Signed notes never change.** Corrections are **addenda** (at least 5 characters), each with who and when.
+- **Privacy:** the Audit Logs carry visit numbers and MRNs, never names or clinical text. The ICD-10 list is a
+  starter list of common codes (`visits/icd10.ts`); the full WHO list should come from the server.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/opd/board` | open outpatient visits in priority order, `closedToday`, `canTransfer` |
+| POST | `/opd/check-ins` | `patientId`, `clinic`, `isFollowUp`, `reasonForVisit`, `visitPayer` (null = usual payer) |
+| POST | `/visits/:id/transfer-to-emergency` | |
+| GET | `/visits/:id/consultation` | the consultation or null (`opd.edit`) |
+| POST | `/visits/:id/consultation` | start it (`opd.approve`) |
+| PUT | `/visits/:id/consultation` | save the draft |
+| POST | `/visits/:id/consultation/sign` | sign: checks BR-OPD-09, closes the visit |
+| POST | `/visits/:id/consultation/addenda` | `text` |
+| PUT | `/visits/:id/patient-allergies` | `allergyStatus`, `allergies`, `expectedPatientUpdatedAt` |
+
+Database changes for the backend: `visits` gains `clinic`, `is_follow_up`, `visit_payer` (category, name, member
+number) and `follow_up_date`. A new table `consultations` (visit, status draft/signed, the notes, started by/at,
+signed by/at) with `consultation_diagnoses` (ICD-10 code, primary, certainty) and `consultation_addenda` (text,
+added by/at).
 
 ### Settings: facility profile (Facility Admin)
 
@@ -361,7 +413,7 @@ features/<module>/api/
 
 - All real requests go through `apiRequest()` in `src/lib/apiClient.ts`.
 - The mock database (`src/mocks/`) is saved in the browser, so data you create survives a refresh.
-  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v14")` in the browser console.
+  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v15")` in the browser console.
 - Settings are read from `src/config/env.ts`, never from `import.meta.env` directly.
 - Values in `.env` files are visible in the browser, so never put secrets there.
 
@@ -438,6 +490,9 @@ src/
 │       ├── dashboard/       Home page: the person's modules; plan, staff and modules for the admin
 │       ├── staff/           Staff management: add, change role, deactivate, plan staff limit
 │       ├── patients/        Patient registration: list + search, register (duplicate check), patient file, edit
+│       ├── visits/          Shared by Emergency and OPD: visits, triage page, queue row, triage + OPD rules, ICD-10
+│       ├── emergency/       Emergency board, quick registration, close visit
+│       ├── opd/             OPD waiting list, check-in, consultation (diagnoses, allergy check, addenda)
 │       ├── settings/        Facility profile and logo (Settings)
 │       └── module-pages/    The page of each module (/modules/:moduleKey) until it is built
 ├── i18n/                    Languages (English / French): translations/en|fr/<area>.ts, useTranslation()
@@ -471,7 +526,7 @@ Inside a module (example: `features/super-admin/facilities/`):
 | Who | Home | Example |
 |---|---|---|
 | Super admin | `/platform` | `/platform/facilities/fac-riverside?tab=staff` |
-| Facility staff | `/dashboard` | `/patients`, `/patients/new`, `/staff`, `/modules/pharmacy` |
+| Facility staff | `/dashboard` | `/patients`, `/emergency`, `/opd`, `/opd/visits/vis-r3/consultation`, `/staff`, `/modules/pharmacy` |
 
 `/` sends every signed-in user to their own home. Opening the other side's pages also sends you home.
 

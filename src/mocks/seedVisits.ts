@@ -1,8 +1,8 @@
 import type { TriageAssessment, Visit } from "@/features/facility/visits/types";
 
 /*
-  Demo emergency visits at Riverside, timed from when the demo data is
-  first loaded, so the Emergency board has patients waiting.
+  Demo visits at Riverside (emergency and outpatient), timed from when the
+  demo data is first loaded, so both boards have patients waiting.
 */
 
 function minutesAgo(minutes: number): string {
@@ -31,6 +31,10 @@ export const SEED_VISITS: Visit[] = [
     outcome: null,
     outcomeNote: "",
     billing: { status: "deferred", reason: "emergency" },
+    clinic: "",
+    isFollowUp: false,
+    visitPayer: null,
+    followUpDate: null,
     updatedAt: minutesAgo(28),
   },
   {
@@ -52,7 +56,67 @@ export const SEED_VISITS: Visit[] = [
     outcome: null,
     outcomeNote: "",
     billing: { status: "deferred", reason: "emergency" },
+    clinic: "",
+    isFollowUp: false,
+    visitPayer: null,
+    followUpDate: null,
     updatedAt: minutesAgo(6),
+  },
+  // Outpatient: triaged GREEN, waiting for the clinician (insured).
+  {
+    id: "vis-r3",
+    facilityId: "fac-riverside",
+    patientId: "pat-r5",
+    visitNumber: `RGH-V-${year}-00003`,
+    type: "outpatient",
+    status: "waiting",
+    arrivalMode: "walk_in",
+    reasonForVisit: "Blood pressure review",
+    arrivedAt: minutesAgo(50),
+    registeredBy: "Peter Collins",
+    acuity: "green",
+    triagedAt: minutesAgo(40),
+    treatmentStartedAt: null,
+    treatedBy: "",
+    closedAt: null,
+    outcome: null,
+    outcomeNote: "",
+    billing: { status: "standard", reason: "" },
+    clinic: "medical",
+    isFollowUp: true,
+    visitPayer: {
+      category: "insurance",
+      name: "National Health Fund",
+      memberNumber: "NHF-1047722",
+    },
+    followUpDate: null,
+    updatedAt: minutesAgo(40),
+  },
+  // Outpatient: just checked in; allergies not recorded yet (BR-OPD-09).
+  {
+    id: "vis-r4",
+    facilityId: "fac-riverside",
+    patientId: "pat-r6",
+    visitNumber: `RGH-V-${year}-00004`,
+    type: "outpatient",
+    status: "awaiting_triage",
+    arrivalMode: "walk_in",
+    reasonForVisit: "Cough for two weeks",
+    arrivedAt: minutesAgo(10),
+    registeredBy: "Peter Collins",
+    acuity: null,
+    triagedAt: null,
+    treatmentStartedAt: null,
+    treatedBy: "",
+    closedAt: null,
+    outcome: null,
+    outcomeNote: "",
+    billing: { status: "standard", reason: "" },
+    clinic: "general",
+    isFollowUp: false,
+    visitPayer: { category: "cash", name: "", memberNumber: "" },
+    followUpDate: null,
+    updatedAt: minutesAgo(10),
   },
 ];
 
@@ -85,6 +149,36 @@ export const SEED_TRIAGE: TriageAssessment[] = [
     acuity: "yellow",
     overrideReason: "",
     recordedAt: minutesAgo(28),
+    recordedBy: "Joy Wambui",
+  },
+  {
+    id: "tri-r3",
+    visitId: "vis-r3",
+    facilityId: "fac-riverside",
+    chiefComplaint: "Hypertension review, no complaints",
+    ageGroup: "adult",
+    isTrauma: false,
+    emergencySigns: [],
+    veryUrgentSigns: [],
+    vitals: {
+      systolic: 148,
+      diastolic: 94,
+      heartRate: 78,
+      respiratoryRate: 14,
+      temperature: 36.6,
+      spo2: 98,
+      glucose: null,
+      weight: 82,
+      painScore: 0,
+      avpu: "alert",
+      mobility: "walking",
+    },
+    // TEWS: all within normal ranges = 0 (green)
+    tews: 0,
+    suggestedAcuity: "green",
+    acuity: "green",
+    overrideReason: "",
+    recordedAt: minutesAgo(40),
     recordedBy: "Joy Wambui",
   },
 ];

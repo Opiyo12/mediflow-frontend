@@ -419,6 +419,7 @@ export const SEED_DATA: MockDatabase = {
   /* ---------- Visits and triage (see seedVisits.ts) ---------- */
   visits: SEED_VISITS,
   triageAssessments: SEED_TRIAGE,
+  consultations: [],
 
   /* ---------- Audit log: every important change, platform-wide ---------- */
   // Each facility's Activity tab shows the entries with its facilityId.

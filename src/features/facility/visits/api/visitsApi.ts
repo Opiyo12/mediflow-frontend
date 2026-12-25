@@ -1,7 +1,14 @@
 import { USE_MOCK_API } from "@/config/env";
 import { apiRequest } from "@/lib/apiClient";
 import type {
+  AllergyStatus,
+  Patient,
+} from "@/features/facility/patients/types";
+import type {
+  CheckInInput,
   CloseVisitInput,
+  Consultation,
+  ConsultationInput,
   QuickRegistrationInput,
   StartVisitInput,
   TriageInput,
@@ -11,9 +18,9 @@ import type {
 import { visitsMock } from "./visitsMock";
 
 /*
-  Server calls for visits: emergency visits and triage.
-  The server knows the facility from the sign-in token and checks every
-  rule itself (see ../triageRules.ts). Changes send `expectedUpdatedAt`,
+  Server calls for visits: emergency and outpatient visits, triage and
+  consultations. The server knows the facility from the sign-in token and
+  checks every rule itself (see ../triageRules.ts and ../opdRules.ts). Changes send `expectedUpdatedAt`,
   the version the person opened, so two people can't overwrite each other.
 */
 
@@ -100,6 +107,124 @@ async function listPatientVisits(patientId: string): Promise<VisitSummary[]> {
   return apiRequest<VisitSummary[]>(`/patients/${patientId}/visits`);
 }
 
+/* ---------------- Outpatient (OPD) ---------------- */
+
+/** The open outpatient visits, in priority order, and how many closed today. */
+async function getOpdBoard(): Promise<{
+  visits: VisitSummary[];
+  closedToday: number;
+  canTransfer: boolean;
+}> {
+  if (USE_MOCK_API) return visitsMock.getOpdBoard();
+  return apiRequest("/opd/board");
+}
+
+/** Checks a registered patient in to an outpatient clinic. */
+async function checkIn(
+  patientId: string,
+  input: CheckInInput,
+): Promise<VisitSummary> {
+  if (USE_MOCK_API) return visitsMock.checkIn(patientId, input);
+  return apiRequest<VisitSummary>("/opd/check-ins", {
+    method: "POST",
+    body: { patientId, ...input },
+  });
+}
+
+async function transferToEmergency(
+  visitId: string,
+  expectedUpdatedAt: string,
+): Promise<VisitSummary> {
+  if (USE_MOCK_API) {
+    return visitsMock.transferToEmergency(visitId, expectedUpdatedAt);
+  }
+  return apiRequest<VisitSummary>(`/visits/${visitId}/transfer-to-emergency`, {
+    method: "POST",
+    body: { expectedUpdatedAt },
+  });
+}
+
+async function getConsultation(visitId: string): Promise<Consultation | null> {
+  if (USE_MOCK_API) return visitsMock.getConsultation(visitId);
+  return apiRequest<Consultation | null>(`/visits/${visitId}/consultation`);
+}
+
+async function startConsultation(
+  visitId: string,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  if (USE_MOCK_API) {
+    return visitsMock.startConsultation(visitId, expectedUpdatedAt);
+  }
+  return apiRequest<Consultation>(`/visits/${visitId}/consultation`, {
+    method: "POST",
+    body: { expectedUpdatedAt },
+  });
+}
+
+async function saveConsultationDraft(
+  visitId: string,
+  input: ConsultationInput,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  if (USE_MOCK_API) {
+    return visitsMock.saveConsultationDraft(visitId, input, expectedUpdatedAt);
+  }
+  return apiRequest<Consultation>(`/visits/${visitId}/consultation`, {
+    method: "PUT",
+    body: { ...input, expectedUpdatedAt },
+  });
+}
+
+async function signConsultation(
+  visitId: string,
+  input: ConsultationInput,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  if (USE_MOCK_API) {
+    return visitsMock.signConsultation(visitId, input, expectedUpdatedAt);
+  }
+  return apiRequest<Consultation>(`/visits/${visitId}/consultation/sign`, {
+    method: "POST",
+    body: { ...input, expectedUpdatedAt },
+  });
+}
+
+async function addAddendum(
+  visitId: string,
+  text: string,
+  expectedUpdatedAt: string,
+): Promise<Consultation> {
+  if (USE_MOCK_API) {
+    return visitsMock.addAddendum(visitId, text, expectedUpdatedAt);
+  }
+  return apiRequest<Consultation>(`/visits/${visitId}/consultation/addenda`, {
+    method: "POST",
+    body: { text, expectedUpdatedAt },
+  });
+}
+
+/** Records the patient's allergy status during a consultation. */
+async function recordAllergies(
+  visitId: string,
+  allergyStatus: AllergyStatus,
+  allergies: string,
+  expectedPatientUpdatedAt: string,
+): Promise<Patient> {
+  if (USE_MOCK_API) {
+    return visitsMock.recordAllergies(
+      visitId,
+      allergyStatus,
+      allergies,
+      expectedPatientUpdatedAt,
+    );
+  }
+  return apiRequest<Patient>(`/visits/${visitId}/patient-allergies`, {
+    method: "PUT",
+    body: { allergyStatus, allergies, expectedPatientUpdatedAt },
+  });
+}
+
 export const visitsApi = {
   getEmergencyBoard,
   quickRegister,
@@ -109,4 +234,13 @@ export const visitsApi = {
   startTreatment,
   closeVisit,
   listPatientVisits,
+  getOpdBoard,
+  checkIn,
+  transferToEmergency,
+  getConsultation,
+  startConsultation,
+  saveConsultationDraft,
+  signConsultation,
+  addAddendum,
+  recordAllergies,
 };

@@ -82,7 +82,7 @@ export const emergencyFr: Translations<typeof emergencyEn> = {
     "Quelqu'un d'autre a modifié cette visite entre-temps. Le tableau a été rechargé : vérifiez et réessayez.",
   "emergency.error.arrivalMode": "Choisissez comment le patient est arrivé.",
   "emergency.error.alreadyOpen":
-    "Ce patient a déjà une visite aux urgences ouverte ({visitNumber}).",
+    "Ce patient a déjà une visite ouverte ({visitNumber}). Clôturez-la avant d'en commencer une autre.",
   "emergency.error.closed":
     "Cette visite est clôturée et ne peut plus être modifiée.",
   "emergency.error.alreadyInTreatment":

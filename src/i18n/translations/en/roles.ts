@@ -92,5 +92,6 @@ export const rolesEn = {
   "roles.form.save": "Save details",
 
   // Merge permission
+  "approveMeans.opd": "sign consultation notes",
   "approveMeans.registration": "merge patient records",
 };

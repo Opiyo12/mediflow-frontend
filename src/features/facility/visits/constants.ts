@@ -1,4 +1,10 @@
-import type { Acuity } from "./types";
+import type {
+  Acuity,
+  Avpu,
+  EmergencySign,
+  Mobility,
+  VeryUrgentSign,
+} from "./types";
 
 /** The triage colours. Always shown WITH the words, never colour alone. */
 export const ACUITY_COLOURS: Record<Acuity, string> = {
@@ -15,3 +21,36 @@ export const ACUITY_BARS: Record<Acuity, string> = {
   yellow: "bg-yellow-400",
   green: "bg-green-600",
 };
+
+/* The choices on the triage form, in the order they are shown. */
+
+export const EMERGENCY_SIGNS: EmergencySign[] = [
+  "obstructedAirway",
+  "severeRespiratoryDistress",
+  "centralCyanosis",
+  "shock",
+  "unresponsive",
+  "convulsing",
+  "hypoglycaemia",
+  "severeDehydration",
+];
+
+export const VERY_URGENT_SIGNS: VeryUrgentSign[] = [
+  "chestPain",
+  "strokeSigns",
+  "uncontrolledBleeding",
+  "majorBurn",
+  "poisoning",
+  "pregnancyProblem",
+  "threatenedLimb",
+];
+
+export const AVPU_LEVELS: Avpu[] = ["alert", "voice", "pain", "unresponsive"];
+export const MOBILITY_LEVELS: Mobility[] = [
+  "walking",
+  "with_help",
+  "stretcher",
+];
+
+/** How often the board reloads itself, so nobody works from an old list. */
+export const BOARD_REFRESH_MS = 30_000;

@@ -355,15 +355,12 @@ async function mergePatient(
       }),
     );
   }
-  // BR-EMG-04 must still hold after the merge.
-  const isOpenEmergency = (patientId: string) =>
+  // BR-VIS-01 (one open visit per patient) must still hold after the merge.
+  const hasOpenVisit = (patientId: string) =>
     database.visits.some(
-      (visit) =>
-        visit.patientId === patientId &&
-        visit.type === "emergency" &&
-        visit.status !== "closed",
+      (visit) => visit.patientId === patientId && visit.status !== "closed",
     );
-  if (isOpenEmergency(source.id) && isOpenEmergency(target.id)) {
+  if (hasOpenVisit(source.id) && hasOpenVisit(target.id)) {
     throw new Error(englishText("patients.merge.error.twoOpenVisits"));
   }
 

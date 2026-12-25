@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { Check } from "lucide-react";
 import { UnsavedChangesGuard } from "@/components/forms/UnsavedChangesGuard";
 import {
@@ -14,43 +14,43 @@ import {
   TextArea,
   TextField,
 } from "@/components/ui";
-import { ROUTES } from "@/config/routes";
 import { getAge, PatientBanner } from "@/features/facility/patients";
-import {
-  ACUITIES,
-  ACUITY_COLOURS,
-  ACUITY_TARGET_MINUTES,
-  AcuityBadge,
-  acuityRank,
-  checkTriageInput,
-  getTriageIssueText,
-  isOpen,
-  suggestAcuity,
-  visitsApi,
-} from "@/features/facility/visits";
-import type {
-  Acuity,
-  TriageField,
-  VisitDetails,
-} from "@/features/facility/visits";
+import { visitsApi } from "../api/visitsApi";
+import { AcuityBadge } from "../components/AcuityBadge";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { getErrorMessage, isConflictError } from "@/lib/errors";
 import { formatDateTimeIn } from "@/lib/format";
 import {
+  ACUITY_COLOURS,
   AVPU_LEVELS,
   EMERGENCY_SIGNS,
   MOBILITY_LEVELS,
   VERY_URGENT_SIGNS,
 } from "../constants";
+import {
+  ACUITIES,
+  ACUITY_TARGET_MINUTES,
+  acuityRank,
+  checkTriageInput,
+  getTriageIssueText,
+  isOpen,
+  suggestAcuity,
+} from "../triageRules";
+import type { TriageField } from "../triageRules";
+import type { Acuity, VisitDetails } from "../types";
 import { emptyTriageForm, toTriageInput } from "../utils/triageForm";
 import type { NumberVital, TriageFormValues } from "../utils/triageForm";
+import { getBoardUrl } from "../utils/visitLinks";
 
 /** SATS: the adult TEWS is for patients 12 years and older (or taller than 150 cm). */
 const ADULT_TEWS_AGE = 12;
 
-/** Triage (or re-triage) of one emergency visit. */
+/**
+ * Triage (or re-triage) of one visit, emergency or outpatient: the same
+ * SATS assessment in both departments (BR-TRI, BR-OPD-05).
+ */
 export function TriagePage() {
   const { visitId = "" } = useParams();
   const { t } = useTranslation();
@@ -59,7 +59,16 @@ export function TriagePage() {
     error,
     reload,
   } = useApiData(() => visitsApi.getVisit(visitId), [visitId]);
-  const backLink = { to: ROUTES.emergency, label: t("emergency.title") };
+  // The URL says which department the page was opened from.
+  const isOpd = useLocation().pathname.startsWith("/opd");
+  const backLink = {
+    to: getBoardUrl(visit?.type ?? (isOpd ? "outpatient" : "emergency")),
+    label: t(
+      (visit?.type ?? (isOpd ? "outpatient" : "emergency")) === "outpatient"
+        ? "opd.title"
+        : "emergency.title",
+    ),
+  };
 
   if (error) {
     return (
@@ -83,7 +92,10 @@ export function TriagePage() {
       />
       <div className="space-y-6">
         <PatientBanner patient={visit.patient} />
-        {isOpen(visit) ? (
+        {/* Opened from the wrong department (e.g. transferred meanwhile). */}
+        {(visit.type === "outpatient") !== isOpd ? (
+          <Alert variant="info">{t("opd.triage.otherDepartment")}</Alert>
+        ) : isOpen(visit) ? (
           // Keyed by version: after "Load the latest" the form starts again.
           <TriageForm key={visit.updatedAt} visit={visit} onReload={reload} />
         ) : (
@@ -133,9 +145,11 @@ function TriageForm({
   // Leave only once saved, so the unsaved-changes guard is already off.
   useEffect(() => {
     if (isSaved) {
-      navigate(ROUTES.emergency, { state: { triaged: visit.visitNumber } });
+      navigate(getBoardUrl(visit.type), {
+        state: { triaged: visit.visitNumber },
+      });
     }
-  }, [isSaved, navigate, visit.visitNumber]);
+  }, [isSaved, navigate, visit.type, visit.visitNumber]);
 
   function change(patch: Partial<TriageFormValues>) {
     setValues((current) => ({ ...current, ...patch }));

@@ -9,8 +9,9 @@ import {
   ProtectedRoute,
 } from "@/features/auth";
 import { FacilityDashboardPage } from "@/features/facility/dashboard";
-import { EmergencyBoardPage, TriagePage } from "@/features/facility/emergency";
+import { EmergencyBoardPage } from "@/features/facility/emergency";
 import { FacilityModulePage } from "@/features/facility/module-pages";
+import { ConsultationPage, OpdBoardPage } from "@/features/facility/opd";
 import {
   EditPatientPage,
   OpenPatientByMrnPage,
@@ -20,6 +21,7 @@ import {
 } from "@/features/facility/patients";
 import { FacilitySettingsPage } from "@/features/facility/settings";
 import { StaffPage } from "@/features/facility/staff";
+import { TriagePage } from "@/features/facility/visits";
 import { RequirePermission } from "@/features/facility/workspace";
 import { AuditLogsPage } from "@/features/super-admin/audit-logs";
 import { PlatformDashboardPage } from "@/features/super-admin/dashboard";
@@ -193,13 +195,38 @@ export const router = createBrowserRouter([
                 ),
               },
               {
-                path: ROUTES.triage,
+                path: ROUTES.emergencyTriage,
                 element: (
                   <RequirePermission
                     permission="emergency.edit"
                     module="emergency"
                   >
                     <TriagePage />
+                  </RequirePermission>
+                ),
+              },
+              // Outpatient department (a core module)
+              {
+                path: ROUTES.opd,
+                element: (
+                  <RequirePermission permission="opd.view" module="opd">
+                    <OpdBoardPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.opdTriage,
+                element: (
+                  <RequirePermission permission="opd.edit" module="opd">
+                    <TriagePage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.consultation,
+                element: (
+                  <RequirePermission permission="opd.edit" module="opd">
+                    <ConsultationPage />
                   </RequirePermission>
                 ),
               },

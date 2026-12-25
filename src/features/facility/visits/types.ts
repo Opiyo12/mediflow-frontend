@@ -1,16 +1,21 @@
 /*
-  Visits and triage, shared by Emergency now and Outpatient (OPD) later.
+  Visits, triage and consultations, shared by Emergency and Outpatient (OPD).
 
   Words used (as in OpenMRS / HL7 FHIR):
     Visit      one occasion of care at the facility, from arrival to leaving
                (FHIR "Encounter" of class emergency / ambulatory).
     Encounter  one contact inside a visit: triage, consultation, ...
-               Triage is the first one built (TriageAssessment below).
+               Built: TriageAssessment and Consultation (below).
 */
 
 import type { Patient } from "@/features/facility/patients/types";
 
-export type VisitType = "emergency";
+/** emergency -> Emergency & casualty; outpatient -> OPD (a clinic visit). */
+export type VisitType = "emergency" | "outpatient";
+
+/** The outpatient clinics a patient can be checked in to (BR-OPD-03). */
+export type OpdClinic =
+  "general" | "paediatrics" | "medical" | "surgical" | "dental" | "eye";
 
 /**
  * awaiting_triage -> arrived, not assessed yet
@@ -147,6 +152,16 @@ export interface Visit {
   outcome: VisitOutcome | null;
   outcomeNote: string;
   billing: VisitBilling;
+  /** Outpatient only: the clinic, and whether this is a follow-up. "" / false for emergency. */
+  clinic: OpdClinic | "";
+  isFollowUp: boolean;
+  /**
+   * Who pays for THIS visit (BR-OPD-04), copied from the patient's payer at
+   * check-in or changed for this visit. null for emergency (billing deferred).
+   */
+  visitPayer: Patient["payer"] | null;
+  /** Set when the patient is asked to come back, "YYYY-MM-DD". */
+  followUpDate: string | null;
   /** Changes on every save; stops two people overwriting each other. */
   updatedAt: string;
 }
@@ -183,4 +198,62 @@ export interface CloseVisitInput {
 /** A visit with its whole triage history, newest first. */
 export interface VisitDetails extends VisitSummary {
   triageHistory: TriageAssessment[];
+}
+
+/** Checking a patient in to an outpatient clinic (BR-OPD-01 to 04). */
+export interface CheckInInput {
+  clinic: OpdClinic;
+  isFollowUp: boolean;
+  reasonForVisit: string;
+  /** null = the patient's usual payer. */
+  visitPayer: Patient["payer"] | null;
+}
+
+/* ---------------- Consultation (outpatient) ---------------- */
+
+/** A coded diagnosis (ICD-10). */
+export interface Diagnosis {
+  code: string;
+  /** The description as listed, in English (codes are language-neutral). */
+  description: string;
+  isPrimary: boolean;
+  certainty: "provisional" | "confirmed";
+}
+
+/** How the consultation ends the visit (BR-OPD-09). */
+export type Disposition = "discharged" | "referred" | "admitted";
+
+/** What the clinician writes. Saved as a draft until signed. */
+export interface ConsultationInput {
+  presentingComplaint: string;
+  history: string;
+  examination: string;
+  diagnoses: Diagnosis[];
+  plan: string;
+  disposition: Disposition | "";
+  /** "YYYY-MM-DD" or "" (discharged only). */
+  followUpDate: string;
+  /** Where to (referral) or which ward (admission). */
+  dispositionNote: string;
+}
+
+/** A correction or late note added after signing (BR-OPD-10). */
+export interface Addendum {
+  id: string;
+  text: string;
+  addedAt: string;
+  addedBy: string;
+}
+
+export interface Consultation extends ConsultationInput {
+  id: string;
+  visitId: string;
+  facilityId: string;
+  status: "draft" | "signed";
+  startedAt: string;
+  startedBy: string;
+  signedAt: string | null;
+  signedBy: string;
+  addenda: Addendum[];
+  updatedAt: string;
 }

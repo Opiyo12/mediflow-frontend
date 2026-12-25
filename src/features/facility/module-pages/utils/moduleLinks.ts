@@ -6,6 +6,7 @@ import type { ModuleKey } from "@/features/modules";
 const BUILT_MODULE_PAGES: Partial<Record<ModuleKey, string>> = {
   registration: ROUTES.patients,
   emergency: ROUTES.emergency,
+  opd: ROUTES.opd,
 };
 
 /** The page of a module on the facility side, e.g. "/patients" or "/modules/pharmacy". */

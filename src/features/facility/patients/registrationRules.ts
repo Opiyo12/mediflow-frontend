@@ -1,5 +1,5 @@
 import type { TranslationKey, TranslationValues } from "@/i18n";
-import type { IdType, PatientInput } from "./types";
+import type { AllergyStatus, IdType, Patient, PatientInput } from "./types";
 import { getAge, getTodayText, yearsAgoText } from "./utils/age";
 
 /*
@@ -203,12 +203,6 @@ export function isMinor(dateOfBirth: string): boolean {
 export function checkPatientInput(input: PatientInput): RuleIssue[] {
   const issues: (RuleIssue | null)[] = [];
   const kin = input.nextOfKin;
-  const payer = input.payer;
-  const required = (field: RuleField, label: TranslationKey): RuleIssue => ({
-    field,
-    message: "patients.rule.required",
-    values: { label },
-  });
 
   // BR-REG-02, 03
   issues.push(
@@ -275,7 +269,21 @@ export function checkPatientInput(input: PatientInput): RuleIssue[] {
     );
   }
 
-  // BR-REG-10
+  issues.push(
+    ...checkPayer(input.payer),
+    checkAllergies(input.allergyStatus, input.allergies),
+  );
+
+  return issues.filter((issue): issue is RuleIssue => issue !== null);
+}
+
+function required(field: RuleField, label: TranslationKey): RuleIssue {
+  return { field, message: "patients.rule.required", values: { label } };
+}
+
+/** BR-REG-10: insurance needs the insurer and member number; corporate the company. */
+export function checkPayer(payer: Patient["payer"]): RuleIssue[] {
+  const issues: RuleIssue[] = [];
   if (payer.category === "insurance") {
     if (payer.name.trim() === "") {
       issues.push(required("payerName", "patients.field.payerName.insurance"));
@@ -287,14 +295,15 @@ export function checkPatientInput(input: PatientInput): RuleIssue[] {
   if (payer.category === "corporate" && payer.name.trim() === "") {
     issues.push(required("payerName", "patients.field.payerName.corporate"));
   }
+  return issues;
+}
 
-  // BR-REG-11
-  if (input.allergyStatus === "known" && input.allergies.trim() === "") {
-    issues.push({
-      field: "allergies",
-      message: "patients.rule.allergiesRequired",
-    });
-  }
-
-  return issues.filter((issue): issue is RuleIssue => issue !== null);
+/** BR-REG-11: "known" allergies must be listed. */
+export function checkAllergies(
+  status: AllergyStatus,
+  allergies: string,
+): RuleIssue | null {
+  return status === "known" && allergies.trim() === ""
+    ? { field: "allergies", message: "patients.rule.allergiesRequired" }
+    : null;
 }

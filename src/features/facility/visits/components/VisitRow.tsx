@@ -1,51 +1,39 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Ambulance, Clock, Siren, TriangleAlert } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui";
 import {
   getFormalName,
   getPatientRecordUrl,
   usePatientText,
 } from "@/features/facility/patients";
+import { useTranslation } from "@/i18n";
+import { cn } from "@/lib/cn";
+import { ACUITY_BARS } from "../constants";
 import {
-  ACUITY_BARS,
   ACUITY_TARGET_MINUTES,
-  AcuityBadge,
   isOverdue,
   minutesSince,
   TRIAGE_TARGET_MINUTES,
-} from "@/features/facility/visits";
-import type { VisitSummary } from "@/features/facility/visits";
-import { useTranslation } from "@/i18n";
-import { cn } from "@/lib/cn";
-import { getTriageUrl } from "../utils/emergencyLinks";
+} from "../triageRules";
+import type { VisitSummary } from "../types";
+import { useWaitText } from "../hooks/useWaitText";
+import { AcuityBadge } from "./AcuityBadge";
 
-/** "8 min", "1 h 05 min" */
-function useWaitText() {
-  const { t } = useTranslation();
-  return (minutes: number) =>
-    minutes < 60
-      ? t("emergency.wait.minutes", { minutes })
-      : t("emergency.wait.hours", {
-          hours: Math.floor(minutes / 60),
-          minutes: String(minutes % 60).padStart(2, "0"),
-        });
-}
-
-/** One patient on the Emergency board, with what can be done next. */
-export function BoardRow({
+/**
+ * One patient on a department board (Emergency or OPD): acuity, waiting time
+ * against the target, who the patient is and why they came. The board adds
+ * its own chips (`children`) and buttons (`actions`).
+ */
+export function VisitRow({
   visit,
   now,
-  canEdit,
-  isBusy,
-  onStartTreatment,
-  onClose,
+  children,
+  actions,
 }: {
   visit: VisitSummary;
   now: number;
-  canEdit: boolean;
-  isBusy: boolean;
-  onStartTreatment: (visit: VisitSummary) => void;
-  onClose: (visit: VisitSummary) => void;
+  children?: ReactNode;
+  actions?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { ageAndSex } = usePatientText();
@@ -116,6 +104,7 @@ export function BoardRow({
               aria-label={t("emergency.arrival.ambulance")}
             />
           )}
+          {children}
         </p>
         <p className="text-xs text-fg-muted">
           <span className="font-mono">{patient.mrn}</span> ·{" "}
@@ -130,37 +119,7 @@ export function BoardRow({
         )}
       </div>
 
-      {canEdit && (
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink
-            to={getTriageUrl(visit.id)}
-            size="sm"
-            variant={
-              visit.status === "awaiting_triage" ? "primary" : "secondary"
-            }
-          >
-            {visit.acuity ? t("emergency.retriage") : t("emergency.triage")}
-          </ButtonLink>
-          {visit.status !== "in_treatment" && (
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => onStartTreatment(visit)}
-              disabled={isBusy}
-            >
-              {t("emergency.startTreatment")}
-            </Button>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => onClose(visit)}
-            disabled={isBusy}
-          >
-            {t("emergency.closeVisit")}
-          </Button>
-        </div>
-      )}
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </li>
   );
 }

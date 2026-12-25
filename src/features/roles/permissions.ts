@@ -47,6 +47,7 @@ const EVERYDAY_ACTIONS: PermissionAction[] = [
  */
 export const APPROVE_MODULES = [
   "registration",
+  "opd",
   "discharge",
   "laboratory",
   "radiology",
