@@ -39,4 +39,34 @@ async function updateLogo(logoUrl: string): Promise<void> {
   writeMockDb(database);
 }
 
-export const facilitySettingsMock = { updateLogo };
+/**
+ * BR-LAB-07: may the person who entered laboratory results verify them too?
+ * Off by default (a second person verifies); a small laboratory with one
+ * technician can switch it on. The change is audited as a warning.
+ */
+async function updateLabSettings(
+  allowSelfVerification: boolean,
+): Promise<void> {
+  await fakeNetworkDelay(400);
+  const database = readMockDb();
+  const { facility: caller } = requirePermission(database, "settings.edit");
+  if (typeof allowSelfVerification !== "boolean") {
+    throw new Error("Choose on or off.");
+  }
+  const facility = database.facilities.find((item) => item.id === caller.id);
+  if (!facility) throw new Error("This facility could not be found.");
+  facility.labAllowsSelfVerification = allowSelfVerification;
+
+  recordEvent(database, {
+    category: "facility",
+    action: "facility.lab_self_verification",
+    severity: allowSelfVerification ? "warning" : "info",
+    message: allowSelfVerification
+      ? `${facility.name}: laboratory self-verification switched on`
+      : `${facility.name}: laboratory self-verification switched off`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+}
+
+export const facilitySettingsMock = { updateLogo, updateLabSettings };

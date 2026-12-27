@@ -16,4 +16,17 @@ async function updateLogo(logoUrl: string): Promise<void> {
   });
 }
 
-export const facilitySettingsApi = { updateLogo };
+/** Laboratory: may the person who entered results verify them too? */
+async function updateLabSettings(
+  allowSelfVerification: boolean,
+): Promise<void> {
+  if (USE_MOCK_API) {
+    return facilitySettingsMock.updateLabSettings(allowSelfVerification);
+  }
+  return apiRequest<void>("/facility/laboratory-settings", {
+    method: "PUT",
+    body: { allowSelfVerification },
+  });
+}
+
+export const facilitySettingsApi = { updateLogo, updateLabSettings };

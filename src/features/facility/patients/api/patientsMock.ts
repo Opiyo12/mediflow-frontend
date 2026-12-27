@@ -372,6 +372,13 @@ async function mergePatient(
     visit.patientId = target.id;
     visit.updatedAt = now;
   }
+  // Their laboratory orders and results follow (BR-LAB-15).
+  for (const order of database.labOrders) {
+    if (order.patientId === source.id) {
+      order.patientId = target.id;
+      order.updatedAt = now;
+    }
+  }
 
   // Allergies found in the emergency department must not be lost.
   if (source.allergyStatus === "known") {

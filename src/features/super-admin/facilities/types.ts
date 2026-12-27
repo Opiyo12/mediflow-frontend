@@ -59,6 +59,11 @@ export interface Facility {
    * (its initials are shown instead). Set by the Facility Admin in Settings.
    */
   logoUrl: string;
+  /**
+   * Laboratory (BR-LAB-07): may the person who entered results also verify
+   * them? false = a second person must verify (the default). Set in Settings.
+   */
+  labAllowsSelfVerification: boolean;
   status: FacilityStatus;
   modules: ModuleKey[];
   departments: DepartmentKey[];

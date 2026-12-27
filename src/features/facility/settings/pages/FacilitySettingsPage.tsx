@@ -3,6 +3,7 @@ import { PatientCard } from "@/features/facility/patients";
 import type { Patient } from "@/features/facility/patients";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useTranslation } from "@/i18n";
+import { LabSettings } from "../components/LabSettings";
 import { LogoUploader } from "../components/LogoUploader";
 
 /** A made-up patient, only to show how the card looks with the logo. */
@@ -43,7 +44,7 @@ const SAMPLE_PATIENT: Patient = {
  */
 export function FacilitySettingsPage() {
   const { t } = useTranslation();
-  const { workspace, can } = useWorkspace();
+  const { workspace, can, hasModule } = useWorkspace();
   const { facility } = workspace;
   const { address } = facility;
 
@@ -69,6 +70,16 @@ export function FacilitySettingsPage() {
         >
           <PatientCard patient={SAMPLE_PATIENT} />
         </Card>
+
+        {hasModule("laboratory") && (
+          <Card
+            title={t("settings.lab.title")}
+            description={t("settings.lab.description")}
+            className="lg:col-span-2"
+          >
+            <LabSettings canEdit={can("settings.edit")} />
+          </Card>
+        )}
 
         <Card
           title={t("settings.details.title")}

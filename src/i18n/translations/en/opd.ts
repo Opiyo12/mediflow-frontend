@@ -142,4 +142,12 @@ export const opdEn = {
   "opd.error.signed":
     "This consultation is signed and can no longer be changed. Add an addendum instead.",
   "opd.error.notSigned": "Addenda can only be added to a signed consultation.",
+
+  // Signing with laboratory results still to come (BR-LAB-13)
+  "opd.signPending.one":
+    "{count} laboratory result is still to come. Sign anyway? It will still reach you on this visit.",
+  "opd.signPending.other":
+    "{count} laboratory results are still to come. Sign anyway? They will still reach you on this visit.",
+  "opd.error.pendingResults":
+    "{count} laboratory result(s) are still to come. Confirm to sign anyway.",
 };

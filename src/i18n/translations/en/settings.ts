@@ -27,4 +27,14 @@ export const settingsEn = {
   "settings.details.phone": "Phone",
   "settings.details.email": "Email",
   "settings.details.address": "Location",
+
+  // Laboratory settings
+  "settings.lab.title": "Laboratory",
+  "settings.lab.description":
+    "How results are verified before they reach clinicians.",
+  "settings.lab.selfVerification": "Allow self-verification",
+  "settings.lab.selfVerificationHint":
+    "Off (recommended): a second person verifies every result. Turn on only when one person works alone in the laboratory.",
+  "settings.lab.selfVerificationOn":
+    "Self-verification is on. Each self-verified report is marked and recorded in the audit log.",
 };

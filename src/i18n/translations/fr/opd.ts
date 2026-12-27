@@ -153,4 +153,12 @@ export const opdFr: Translations<typeof opdEn> = {
     "Cette consultation est signée et ne peut plus être modifiée. Ajoutez un addendum.",
   "opd.error.notSigned":
     "Les addenda ne s'ajoutent qu'à une consultation signée.",
+
+  // Signing with laboratory results still to come (BR-LAB-13)
+  "opd.signPending.one":
+    "{count} résultat de laboratoire est encore attendu. Signer quand même ? Il vous parviendra sur cette visite.",
+  "opd.signPending.other":
+    "{count} résultats de laboratoire sont encore attendus. Signer quand même ? Ils vous parviendront sur cette visite.",
+  "opd.error.pendingResults":
+    "{count} résultat(s) de laboratoire encore attendu(s). Confirmez pour signer quand même.",
 };

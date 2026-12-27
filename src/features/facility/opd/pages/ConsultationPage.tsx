@@ -4,6 +4,7 @@ import { Stethoscope } from "lucide-react";
 import { Alert, Button, Card, LoadingState, PageHeader } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { PatientBanner } from "@/features/facility/patients";
+import { VisitLabOrders } from "@/features/facility/laboratory";
 import { isOpen, visitsApi } from "@/features/facility/visits";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useApiData } from "@/hooks/useApiData";
@@ -30,7 +31,7 @@ async function loadConsultation(visitId: string) {
 export function ConsultationPage() {
   const { visitId = "" } = useParams();
   const { t } = useTranslation();
-  const { can } = useWorkspace();
+  const { can, hasModule } = useWorkspace();
   const { data, error, reload } = useApiData(
     () => loadConsultation(visitId),
     [visitId],
@@ -101,11 +102,22 @@ export function ConsultationPage() {
               onReload={reload}
             />
           ) : (
-            <ConsultationView
-              consultation={consultation}
-              canAddAddendum={canWrite}
-              onChanged={reload}
-            />
+            <>
+              <ConsultationView
+                consultation={consultation}
+                canAddAddendum={canWrite}
+                onChanged={reload}
+              />
+              {/* Results often arrive after signing: still readable, still to acknowledge. */}
+              {hasModule("laboratory") && can("laboratory.view") && (
+                <VisitLabOrders
+                  visitId={visit.id}
+                  patient={visit.patient}
+                  canOrder={false}
+                  canAct={canWrite && can("laboratory.create")}
+                />
+              )}
+            </>
           ))}
       </div>
     </>

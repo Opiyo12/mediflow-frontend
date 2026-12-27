@@ -28,6 +28,7 @@ async function getWorkspace(): Promise<Workspace> {
       plan,
       subscription: facility.subscription,
       staffCount: countActiveStaff(database, facility.id),
+      labAllowsSelfVerification: facility.labAllowsSelfVerification,
     },
     modules: getUsableModules(database, facility.modules, plan),
     role: {

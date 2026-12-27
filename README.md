@@ -21,6 +21,7 @@ Demo logins (mock API only, password `password123`):
 | `admin@riverside.test` | Facility Admin of Riverside (active) **and** Lakeview (pending): one account, two memberships |
 | `admin@sunrise.test` | Facility Admin of a **suspended** facility (sign-in is blocked) |
 | `admin@oldtown.test` | Facility Admin of a **closed / archived** facility (sign-in is blocked) |
+| `lab@riverside.test`, `labhead@riverside.test` | Two Lab Technicians of Riverside: one enters results, the other verifies |
 
 All demo accounts are listed on the login page.
 
@@ -366,6 +367,8 @@ in `src/features/facility/visits/opdRules.ts`; the screens check them and the se
   **allergy status recorded** (the clinician can record it right there, on the patient's record), and a
   disposition: *discharged* (optional follow-up date, tomorrow to one year ahead), *referred* or *admitted*
   (where to). Signing closes the visit.
+- **Laboratory tests** are ordered from the consultation (see Laboratory below). Signing while results are still
+  to come asks the clinician to confirm (BR-LAB-13); the results still reach the signed consultation.
 - **Signed notes never change.** Corrections are **addenda** (at least 5 characters), each with who and when.
 - **Privacy:** the Audit Logs carry visit numbers and MRNs, never names or clinical text. The ICD-10 list is a
   starter list of common codes (`visits/icd10.ts`); the full WHO list should come from the server.
@@ -387,11 +390,73 @@ number) and `follow_up_date`. A new table `consultations` (visit, status draft/s
 signed by/at) with `consultation_diagnoses` (ICD-10 code, primary, certainty) and `consultation_addenda` (text,
 added by/at).
 
+### Laboratory: orders, specimens, results, verification
+
+The **Laboratory** module (role needs `laboratory.view`) opens `/laboratory`. It follows the HL7 FHIR model
+(ServiceRequest → Specimen → Observation → DiagnosticReport) and common laboratory practice (ISO 15189: two
+identifiers on every specimen, a second person verifies, critical results are phoned and read back). Rules
+BR-LAB-01..15 are in `src/features/facility/laboratory/labRules.ts`; the screens check them and the server
+checks them again.
+
+| Who (default roles) | Can |
+|---|---|
+| Doctor (`laboratory.view`, `laboratory.create`) | order tests from the consultation, cancel them, read released results, mark them as seen |
+| Nurse (`laboratory.view`) | see orders and released results |
+| Lab Technician (`view`, `create`, `edit`, `approve`) | collect, reject, enter results; verify and correct results entered by someone else |
+
+- **Order** (from the consultation, BR-LAB-01..02): tests from the catalogue, priority **STAT / urgent /
+  routine** and clinical information. The visit must be open, the person must be its clinician. The same test
+  can't be pending twice on a visit; a test for one sex only (pregnancy test) is refused for the other.
+- **Worklist** (BR-LAB-03): STAT first, then urgent, then routine, oldest first. Turnaround targets STAT 1 h,
+  urgent 4 h, routine 24 h; late tests are flagged. Reloads every 30 s.
+- **Specimen** (BR-LAB-04..05): collecting gives a new **accession number** (`RGH-L-2026-00001`, never reused).
+  The printed label carries the name, MRN and accession number; its QR code holds the accession number only. A
+  specimen that can't be used is **rejected** with a reason (haemolysed, clotted, insufficient, unlabelled, wrong
+  container, leaked); the test waits for a new specimen with a new number.
+- **Results** (BR-LAB-06): every value required (text notes optional); numbers checked for decimals and possible
+  limits ("5,4" is read as 5.4). Flags are worked out from the patient's sex and age: **L / H** outside the
+  reference range, **LL / HH** beyond the critical limit, **A** for an abnormal choice. They show live while typing;
+  the server works them out again.
+- **Verification** (BR-LAB-07..08): a **second person** verifies and releases. A facility where one person works
+  alone can allow **self-verification** (Settings → Laboratory); each such report is marked and audited. A
+  **critical** result is released only with the call documented: who was told, by phone or in person, when, and
+  that they read it back.
+- **Clinicians** see released results only (BR-LAB-09), in the consultation and the patient's **Results** tab,
+  and mark them as seen.
+- **Corrections** (BR-LAB-10): a released result is never overwritten. A correction needs a reason (10+
+  characters); the old values stay in the history, the clinician must look again, a critical value needs a new call.
+- **Cancel** before results, with a reason (BR-LAB-11). Closing a visit without a signed consultation cancels the
+  tests still waiting for a specimen (BR-LAB-12). Merging a temporary record moves its orders (BR-LAB-15).
+- **Privacy:** the Audit Logs carry accession and visit numbers and test codes, never names or result values.
+  The test list is a starter catalogue of 16 common tests (`laboratory/labCatalog.ts`); a catalogue editor comes later.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/laboratory/worklist` | `pending` (priority order) and `releasedToday` |
+| GET | `/laboratory/orders/:id` | one order (unverified results only for `laboratory.edit`) |
+| GET / POST | `/visits/:id/lab-orders` | the visit's orders / order tests: `testCodes`, `priority`, `clinicalNote` |
+| GET | `/patients/:id/lab-results` | released results, newest first |
+| POST | `/laboratory/orders/:id/cancel` | `reason` |
+| POST | `/laboratory/orders/:id/acknowledge` | the clinician has seen the result |
+| POST | `/laboratory/orders/:id/specimen` | collect (new accession number) |
+| POST | `/laboratory/orders/:id/specimen/reject` | `reason`, `note` |
+| PUT | `/laboratory/orders/:id/results` | `values` (parameter code → text) |
+| POST | `/laboratory/orders/:id/verify` | `criticalCall` (required for LL / HH) |
+| POST | `/laboratory/orders/:id/corrections` | `values`, `reason`, `criticalCall` |
+| PUT | `/facility/laboratory-settings` | `allowSelfVerification` (`settings.edit`) |
+
+Every change sends `expectedUpdatedAt` (409 if someone saved first). Database changes for the backend: a table
+`lab_orders` (visit, patient, test code, priority, clinical note, status, ordered/resulted/verified/acknowledged/
+cancelled by and at, self-verified flag), `lab_specimens` (accession number, unique per facility; collected or
+rejected with reason), `lab_results` (parameter, value, flag, reference range used), `lab_critical_calls` and
+`lab_corrections` (previous values, reason, by and at); `facilities` gains `lab_allows_self_verification`.
+
 ### Settings: facility profile (Facility Admin)
 
 **Administration → Settings** (`/settings`, role needs `settings.view`) shows the facility's details and its
 **logo**. With `settings.edit` the admin uploads a PNG, JPEG or WebP (up to 2 MB); the browser shrinks it to
-256 × 256 before saving. Without a logo, cards show the facility's initials. Changes go to the Audit Logs.
+256 × 256 before saving. Without a logo, cards show the facility's initials. When the Laboratory module is on, a
+**Laboratory** card switches self-verification on or off (off by default). Changes go to the Audit Logs.
 
 ## Environment: mock data or real API
 
@@ -413,7 +478,7 @@ features/<module>/api/
 
 - All real requests go through `apiRequest()` in `src/lib/apiClient.ts`.
 - The mock database (`src/mocks/`) is saved in the browser, so data you create survives a refresh.
-  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v15")` in the browser console.
+  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v16")` in the browser console.
 - Settings are read from `src/config/env.ts`, never from `import.meta.env` directly.
 - Values in `.env` files are visible in the browser, so never put secrets there.
 
@@ -493,6 +558,7 @@ src/
 │       ├── visits/          Shared by Emergency and OPD: visits, triage page, queue row, triage + OPD rules, ICD-10
 │       ├── emergency/       Emergency board, quick registration, close visit
 │       ├── opd/             OPD waiting list, check-in, consultation (diagnoses, allergy check, addenda)
+│       ├── laboratory/      Lab worklist, order page (specimen, results, verification), test catalogue + rules
 │       ├── settings/        Facility profile and logo (Settings)
 │       └── module-pages/    The page of each module (/modules/:moduleKey) until it is built
 ├── i18n/                    Languages (English / French): translations/en|fr/<area>.ts, useTranslation()
@@ -526,7 +592,7 @@ Inside a module (example: `features/super-admin/facilities/`):
 | Who | Home | Example |
 |---|---|---|
 | Super admin | `/platform` | `/platform/facilities/fac-riverside?tab=staff` |
-| Facility staff | `/dashboard` | `/patients`, `/emergency`, `/opd`, `/opd/visits/vis-r3/consultation`, `/staff`, `/modules/pharmacy` |
+| Facility staff | `/dashboard` | `/patients`, `/emergency`, `/opd`, `/opd/visits/vis-r3/consultation`, `/laboratory`, `/staff`, `/modules/pharmacy` |
 
 `/` sends every signed-in user to their own home. Opening the other side's pages also sends you home.
 

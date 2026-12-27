@@ -3,6 +3,7 @@ import {
   Building2,
   Contact,
   CreditCard,
+  FlaskConical,
   LifeBuoy,
   ShieldAlert,
   ShieldCheck,
@@ -29,6 +30,7 @@ export const AUDIT_CATEGORIES: AuditCategory[] = [
   "support",
   "patient",
   "visit",
+  "laboratory",
 ];
 
 export const AUDIT_CATEGORY_ICONS: Record<AuditCategory, LucideIcon> = {
@@ -41,6 +43,7 @@ export const AUDIT_CATEGORY_ICONS: Record<AuditCategory, LucideIcon> = {
   support: LifeBuoy,
   patient: Contact,
   visit: Siren,
+  laboratory: FlaskConical,
 };
 
 export const AUDIT_SEVERITY_TONES: Record<AuditSeverity, BadgeTone> = {

@@ -35,4 +35,14 @@ export const settingsFr: Translations<typeof settingsEn> = {
   "settings.details.phone": "Téléphone",
   "settings.details.email": "E-mail",
   "settings.details.address": "Localisation",
+
+  // Laboratory settings
+  "settings.lab.title": "Laboratoire",
+  "settings.lab.description":
+    "Comment les résultats sont validés avant d'être transmis aux cliniciens.",
+  "settings.lab.selfVerification": "Autoriser l'auto-validation",
+  "settings.lab.selfVerificationHint":
+    "Désactivé (recommandé) : une seconde personne valide chaque résultat. À activer seulement si une personne travaille seule au laboratoire.",
+  "settings.lab.selfVerificationOn":
+    "L'auto-validation est activée. Chaque compte rendu auto-validé est marqué et enregistré dans le journal d'audit.",
 };

@@ -9,6 +9,7 @@ import type {
 import { DEFAULT_ROLES } from "@/features/roles/defaultRoles";
 import type { MockDatabase } from "./mockDb";
 import { RIVERSIDE_LOGO } from "./seedLogos";
+import { SEED_LAB_ORDERS } from "./seedLabOrders";
 import { SEED_PATIENTS } from "./seedPatients";
 import { SEED_TRIAGE, SEED_VISITS } from "./seedVisits";
 import { SEED_TICKETS } from "./seedTickets";
@@ -156,6 +157,27 @@ export const SEED_DATA: MockDatabase = {
       createdAt: "2026-12-01T08:00:00.000Z",
       password: DEMO_PASSWORD,
     },
+    // Two laboratory technicians: one enters results, the other verifies them.
+    {
+      id: "acc-11",
+      fullName: "Ruth Achieng",
+      email: "lab@riverside.test",
+      isSuperAdmin: false,
+      isLocked: false,
+      lastSignInAt: "2026-12-24T07:00:00.000Z",
+      createdAt: "2026-12-01T08:00:00.000Z",
+      password: DEMO_PASSWORD,
+    },
+    {
+      id: "acc-12",
+      fullName: "Moses Okello",
+      email: "labhead@riverside.test",
+      isSuperAdmin: false,
+      isLocked: false,
+      lastSignInAt: "2026-12-24T07:00:00.000Z",
+      createdAt: "2026-12-01T08:00:00.000Z",
+      password: DEMO_PASSWORD,
+    },
   ],
 
   /* ---------- Memberships: who works where, with which role ---------- */
@@ -172,6 +194,20 @@ export const SEED_DATA: MockDatabase = {
     membership("mem-3", "acc-4", "fac-riverside", "pharmacist", "2026-09-05"),
     membership("mem-4", "acc-5", "fac-riverside", "receptionist", "2026-09-06"),
     membership("mem-11", "acc-10", "fac-riverside", "nurse", "2026-12-01"),
+    membership(
+      "mem-12",
+      "acc-11",
+      "fac-riverside",
+      "lab_technician",
+      "2026-12-01",
+    ),
+    membership(
+      "mem-13",
+      "acc-12",
+      "fac-riverside",
+      "lab_technician",
+      "2026-12-01",
+    ),
     // Hillcrest Medical Centre
     membership(
       "mem-5",
@@ -211,6 +247,7 @@ export const SEED_DATA: MockDatabase = {
       name: "Riverside General Hospital",
       registrationNumber: "MOH-HSP-2019-0412",
       logoUrl: RIVERSIDE_LOGO,
+      labAllowsSelfVerification: false,
       type: "hospital",
       phone: "0700 100 200",
       email: "info@riverside.test",
@@ -258,6 +295,7 @@ export const SEED_DATA: MockDatabase = {
       name: "Hillcrest Medical Centre",
       registrationNumber: "MOH-MC-2021-1187",
       logoUrl: "",
+      labAllowsSelfVerification: false,
       type: "medical_center",
       phone: "0700 300 400",
       email: "info@hillcrest.test",
@@ -284,6 +322,7 @@ export const SEED_DATA: MockDatabase = {
       name: "Sunrise Family Clinic",
       registrationNumber: "MOH-CLN-2022-0098",
       logoUrl: "",
+      labAllowsSelfVerification: false,
       type: "clinic",
       phone: "0700 500 600",
       email: "info@sunrise.test",
@@ -310,6 +349,7 @@ export const SEED_DATA: MockDatabase = {
       name: "Lakeview Health Centre",
       registrationNumber: "MOH-HC-2026-0311",
       logoUrl: "",
+      labAllowsSelfVerification: false,
       type: "medical_center",
       phone: "0700 700 800",
       email: "info@lakeview.test",
@@ -336,6 +376,7 @@ export const SEED_DATA: MockDatabase = {
       name: "Old Town Clinic",
       registrationNumber: "MOH-CLN-2018-0050",
       logoUrl: "",
+      labAllowsSelfVerification: false,
       type: "clinic",
       phone: "0700 900 100",
       email: "info@oldtown.test",
@@ -420,6 +461,7 @@ export const SEED_DATA: MockDatabase = {
   visits: SEED_VISITS,
   triageAssessments: SEED_TRIAGE,
   consultations: [],
+  labOrders: SEED_LAB_ORDERS,
 
   /* ---------- Audit log: every important change, platform-wide ---------- */
   // Each facility's Activity tab shows the entries with its facilityId.

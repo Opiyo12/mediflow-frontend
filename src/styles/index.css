@@ -174,4 +174,9 @@ body {
     width: 85.6mm;
     max-width: none;
   }
+
+  /* A specimen label is smaller than a card. */
+  .print-area.print-label {
+    width: 60mm;
+  }
 }

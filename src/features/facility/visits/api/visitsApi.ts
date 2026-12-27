@@ -176,17 +176,24 @@ async function saveConsultationDraft(
   });
 }
 
+/** `confirmPendingResults`: sign even though some laboratory results are still to come. */
 async function signConsultation(
   visitId: string,
   input: ConsultationInput,
   expectedUpdatedAt: string,
+  confirmPendingResults = false,
 ): Promise<Consultation> {
   if (USE_MOCK_API) {
-    return visitsMock.signConsultation(visitId, input, expectedUpdatedAt);
+    return visitsMock.signConsultation(
+      visitId,
+      input,
+      expectedUpdatedAt,
+      confirmPendingResults,
+    );
   }
   return apiRequest<Consultation>(`/visits/${visitId}/consultation/sign`, {
     method: "POST",
-    body: { ...input, expectedUpdatedAt },
+    body: { ...input, expectedUpdatedAt, confirmPendingResults },
   });
 }
 

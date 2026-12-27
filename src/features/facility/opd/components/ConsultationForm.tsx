@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { FileSignature, Save } from "lucide-react";
 import { UnsavedChangesGuard } from "@/components/forms/UnsavedChangesGuard";
@@ -7,6 +6,7 @@ import {
   Alert,
   Button,
   Card,
+  ConfirmDialog,
   RadioButtons,
   TextArea,
   TextField,
@@ -28,6 +28,8 @@ import type {
   Disposition,
   VisitDetails,
 } from "@/features/facility/visits";
+import { VisitLabOrders } from "@/features/facility/laboratory";
+import { useWorkspace } from "@/features/facility/workspace";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage, isConflictError } from "@/lib/errors";
 import { AllergyCheck } from "./AllergyCheck";
@@ -53,6 +55,11 @@ function toInput(consultation: Consultation): ConsultationInput {
  * The clinician's consultation (BR-OPD-08, 09): history, examination,
  * coded diagnoses, plan and disposition. "Save draft" keeps the work at any
  * time; "Sign and close" checks every rule, signs, and ends the visit.
+ * Tests ordered here go to the laboratory; signing while results are still
+ * to come needs a confirmation (BR-LAB-13).
+ *
+ * Not a <form>: the test-order dialog inside has its own form, and signing
+ * happens only with the Sign button, never with the Enter key.
  */
 export function ConsultationForm({
   visit,
@@ -63,7 +70,8 @@ export function ConsultationForm({
   consultation: Consultation;
   onReload: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, plural } = useTranslation();
+  const { can, hasModule } = useWorkspace();
   const navigate = useNavigate();
   const [saved, setSaved] = useState(() => toInput(consultation));
   const [values, setValues] = useState<ConsultationInput>(saved);
@@ -76,6 +84,13 @@ export function ConsultationForm({
   const [hasConflict, setHasConflict] = useState(false);
   const [busy, setBusy] = useState<"" | "draft" | "sign">("");
   const [signedNumber, setSignedNumber] = useState("");
+  const [pendingResults, setPendingResults] = useState(0);
+  const [isConfirmingSign, setIsConfirmingSign] = useState(false);
+  const hasLab = hasModule("laboratory") && can("laboratory.view");
+  const onPendingChange = useCallback(
+    (count: number) => setPendingResults(count),
+    [],
+  );
 
   const hasChanges = JSON.stringify(values) !== JSON.stringify(saved);
 
@@ -105,20 +120,31 @@ export function ConsultationForm({
     return firstField !== undefined;
   }
 
-  async function save(kind: "draft" | "sign") {
+  async function save(kind: "draft" | "sign", confirmPending = false) {
     if (busy) return;
     const issues =
       kind === "sign"
         ? checkConsultationForSigning(values, visit.patient.allergyStatus)
         : checkConsultationDraft(values);
     if (showIssues(issues)) return;
+    // BR-LAB-13: results still to come? Ask first.
+    if (kind === "sign" && pendingResults > 0 && !confirmPending) {
+      setIsConfirmingSign(true);
+      return;
+    }
+    setIsConfirmingSign(false);
 
     setBusy(kind);
     setSaveError("");
     setHasConflict(false);
     try {
       if (kind === "sign") {
-        await visitsApi.signConsultation(visit.id, values, version);
+        await visitsApi.signConsultation(
+          visit.id,
+          values,
+          version,
+          confirmPending,
+        );
         setSaved(values);
         setSignedNumber(visit.visitNumber);
         return;
@@ -137,11 +163,6 @@ export function ConsultationForm({
     } finally {
       setBusy("");
     }
-  }
-
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    void save("sign");
   }
 
   /** A long text box for one part of the notes. */
@@ -168,7 +189,7 @@ export function ConsultationForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <div>
       <UnsavedChangesGuard hasChanges={hasChanges && !signedNumber} />
       <div className="space-y-6">
         <Card title={t("opd.consultation.notes")}>
@@ -207,6 +228,15 @@ export function ConsultationForm({
             }}
           />
         </Card>
+
+        {hasLab && (
+          <VisitLabOrders
+            visitId={visit.id}
+            patient={visit.patient}
+            canOrder={can("laboratory.create")}
+            onPendingChange={onPendingChange}
+          />
+        )}
 
         <Card title={t("opd.field.plan")}>{notes("plan", 4, false, true)}</Card>
 
@@ -286,7 +316,7 @@ export function ConsultationForm({
             {t("opd.saveDraft")}
           </Button>
           <Button
-            type="submit"
+            onClick={() => void save("sign")}
             isLoading={busy === "sign"}
             disabled={busy === "draft"}
           >
@@ -296,6 +326,16 @@ export function ConsultationForm({
         </div>
         <p className="text-right text-xs text-fg-muted">{t("opd.signHint")}</p>
       </div>
-    </form>
+      <ConfirmDialog
+        isOpen={isConfirmingSign}
+        title={t("opd.sign")}
+        message={t(`opd.signPending.${plural(pendingResults)}`, {
+          count: pendingResults,
+        })}
+        confirmLabel={t("opd.sign")}
+        onConfirm={() => void save("sign", true)}
+        onClose={() => setIsConfirmingSign(false)}
+      />
+    </div>
   );
 }

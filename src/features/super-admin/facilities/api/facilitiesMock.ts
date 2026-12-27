@@ -198,6 +198,7 @@ async function registerFacility(
     name: details.name.trim(),
     registrationNumber: details.registrationNumber.trim(),
     logoUrl: "",
+    labAllowsSelfVerification: false,
     type: details.type as FacilityType,
     phone: details.phone.trim(),
     email: details.email.trim().toLowerCase(),

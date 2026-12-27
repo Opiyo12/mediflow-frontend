@@ -155,6 +155,7 @@ export const patientsEn = {
   "patients.banner.born": "Born",
   "patients.banner.allergies": "Allergies: {allergies}",
   "patients.tab.visits": "Visits",
+  "patients.tab.results": "Results",
   "patients.edit": "Edit demographics",
   "patients.editTitle": "Edit {name}",
   "patients.saveChanges": "Save changes",

@@ -22,6 +22,8 @@ export interface Workspace {
     subscription: Subscription;
     /** People working at the facility now (active staff accounts). */
     staffCount: number;
+    /** Laboratory: may the person who entered results verify them too? (BR-LAB-07) */
+    labAllowsSelfVerification: boolean;
   };
   /**
    * The modules this facility can use: chosen for it, switched on for

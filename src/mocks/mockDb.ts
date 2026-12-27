@@ -5,6 +5,7 @@ import type { Payment, Plan } from "@/features/plans";
 import type { Role } from "@/features/roles";
 import type { SupportTicket } from "@/features/support";
 import type { Patient } from "@/features/facility/patients/types";
+import type { LabOrder } from "@/features/facility/laboratory/types";
 import type {
   Consultation,
   TriageAssessment,
@@ -19,10 +20,10 @@ import { SEED_DATA } from "./seedData";
   is still there after a page refresh.
 
   To start again from the demo data, run this in the browser console:
-    localStorage.removeItem("mediflow.mockDb.v15")
+    localStorage.removeItem("mediflow.mockDb.v16")
 */
 
-const STORAGE_KEY = "mediflow.mockDb.v15";
+const STORAGE_KEY = "mediflow.mockDb.v16";
 
 /** An account as stored, including the password (mock only!). */
 export interface AccountRecord extends UserAccount {
@@ -58,6 +59,8 @@ export interface MockDatabase {
   triageAssessments: TriageAssessment[];
   /** Outpatient consultations; each belongs to a visit. */
   consultations: Consultation[];
+  /** Laboratory orders (one test each), with their specimen and results. */
+  labOrders: LabOrder[];
 }
 
 export function readMockDb(): MockDatabase {

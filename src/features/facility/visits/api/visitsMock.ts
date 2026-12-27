@@ -31,6 +31,10 @@ import {
 import type { MockDatabase } from "@/mocks/mockDb";
 import { englishText } from "@/mocks/serverText";
 import {
+  cancelUncollectedOrders,
+  countPendingOrders,
+} from "@/features/facility/laboratory/api/laboratoryMock";
+import {
   acuityRank,
   CHIEF_COMPLAINT_MAX_LENGTH,
   checkTriageInput,
@@ -589,7 +593,11 @@ async function closeVisit(
 ): Promise<VisitSummary> {
   await fakeNetworkDelay(400);
   const database = readMockDb();
-  const { facility, visit } = requireVisitPermission(database, visitId, "edit");
+  const { facility, account, visit } = requireVisitPermission(
+    database,
+    visitId,
+    "edit",
+  );
   assertOpen(visit);
   assertSameVersion(visit, expectedUpdatedAt);
 
@@ -632,6 +640,8 @@ async function closeVisit(
     message: `${visit.visitNumber} closed: ${input.outcome.replaceAll("_", " ")}`,
     facilityId: facility.id,
   });
+  // BR-LAB-12: tests still waiting for a specimen won't be done now.
+  cancelUncollectedOrders(database, visit, account.fullName);
   writeMockDb(database);
   return summarise(database, visit);
 }
@@ -945,6 +955,7 @@ async function signConsultation(
   visitId: string,
   input: ConsultationInput,
   expectedUpdatedAt: string,
+  confirmPendingResults = false,
 ): Promise<Consultation> {
   await fakeNetworkDelay(500);
   const database = readMockDb();
@@ -956,6 +967,13 @@ async function signConsultation(
   const patient = findOwnPatient(database, facility.id, visit.patientId);
   const issue = checkConsultationForSigning(input, patient.allergyStatus)[0];
   if (issue) throw new Error(englishText(issue.message, issue.values));
+  // BR-LAB-13: results still to come need the clinician's confirmation.
+  const pending = countPendingOrders(database, visit.id);
+  if (pending > 0 && !confirmPendingResults) {
+    throw new Error(
+      englishText("opd.error.pendingResults", { count: pending }),
+    );
+  }
 
   const clean = cleanConsultation(input);
   const now = new Date().toISOString();

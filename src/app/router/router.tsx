@@ -10,6 +10,7 @@ import {
 } from "@/features/auth";
 import { FacilityDashboardPage } from "@/features/facility/dashboard";
 import { EmergencyBoardPage } from "@/features/facility/emergency";
+import { LabOrderPage, LabWorklistPage } from "@/features/facility/laboratory";
 import { FacilityModulePage } from "@/features/facility/module-pages";
 import { ConsultationPage, OpdBoardPage } from "@/features/facility/opd";
 import {
@@ -227,6 +228,29 @@ export const router = createBrowserRouter([
                 element: (
                   <RequirePermission permission="opd.edit" module="opd">
                     <ConsultationPage />
+                  </RequirePermission>
+                ),
+              },
+              // Laboratory
+              {
+                path: ROUTES.laboratory,
+                element: (
+                  <RequirePermission
+                    permission="laboratory.view"
+                    module="laboratory"
+                  >
+                    <LabWorklistPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.labOrder,
+                element: (
+                  <RequirePermission
+                    permission="laboratory.view"
+                    module="laboratory"
+                  >
+                    <LabOrderPage />
                   </RequirePermission>
                 ),
               },

@@ -46,6 +46,10 @@ export const ROUTES = {
   opdTriage: "/opd/visits/:visitId/triage",
   /** The clinician's consultation of one outpatient visit. */
   consultation: "/opd/visits/:visitId/consultation",
+  /** The laboratory worklist. */
+  laboratory: "/laboratory",
+  /** One test order: specimen, results, verification. */
+  labOrder: "/laboratory/orders/:orderId",
   facilitySettings: "/settings",
   /** One module's pages, e.g. "/modules/pharmacy". */
   facilityModule: "/modules/:moduleKey",

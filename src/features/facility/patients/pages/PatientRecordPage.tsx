@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
   ClipboardList,
+  FlaskConical,
   GitMerge,
   IdCard,
   Pencil,
@@ -20,6 +21,8 @@ import {
   Tabs,
 } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
+// Deep import: the laboratory index exports pages that import this feature's index.
+import { PatientLabResults } from "@/features/facility/laboratory/components/PatientLabResults";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
@@ -35,7 +38,7 @@ import type { Patient } from "../types";
 import { getFullName } from "../utils/patientName";
 import { getEditPatientUrl, getPatientRecordUrl } from "../utils/patientLinks";
 
-type PatientTab = "demographics" | "visits";
+type PatientTab = "demographics" | "visits" | "results";
 
 /** The patient's file: the banner on top, then their details and visits. */
 export function PatientRecordPage() {
@@ -43,7 +46,8 @@ export function PatientRecordPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, language } = useTranslation();
-  const { can } = useWorkspace();
+  const { can, hasModule } = useWorkspace();
+  const canSeeResults = hasModule("laboratory") && can("laboratory.view");
   const [tab, setTab] = useState<PatientTab>("demographics");
   const [isCardOpen, setIsCardOpen] = useState(false);
   const [isMergeOpen, setIsMergeOpen] = useState(false);
@@ -183,13 +187,22 @@ export function PatientRecordPage() {
               label: t("patients.tab.visits"),
               icon: ClipboardList,
             },
+            ...(canSeeResults
+              ? [
+                  {
+                    value: "results" as const,
+                    label: t("patients.tab.results"),
+                    icon: FlaskConical,
+                  },
+                ]
+              : []),
           ]}
         />
 
-        {tab === "demographics" ? (
-          <Demographics patient={patient} />
-        ) : (
-          <PatientVisits patientId={patient.id} />
+        {tab === "demographics" && <Demographics patient={patient} />}
+        {tab === "visits" && <PatientVisits patientId={patient.id} />}
+        {tab === "results" && canSeeResults && (
+          <PatientLabResults patientId={patient.id} />
         )}
       </div>
 

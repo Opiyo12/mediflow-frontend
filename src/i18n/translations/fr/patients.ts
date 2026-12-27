@@ -160,6 +160,7 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.banner.born": "Né(e) le",
   "patients.banner.allergies": "Allergies : {allergies}",
   "patients.tab.visits": "Visites",
+  "patients.tab.results": "Résultats",
   "patients.edit": "Modifier les données démographiques",
   "patients.editTitle": "Modifier {name}",
   "patients.saveChanges": "Enregistrer",
