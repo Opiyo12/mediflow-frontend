@@ -205,4 +205,7 @@ export const emergencyEn = {
     "GREEN or YELLOW needs every item measured. Measure them, or choose ORANGE or RED.",
   "triage.rule.overrideReason":
     "Give a reason for choosing a lower category than suggested.",
+
+  // Laboratory tests from the board
+  "emergency.labTests": "Lab tests",
 };

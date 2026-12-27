@@ -1,9 +1,13 @@
 import { Lock } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { useTranslation } from "@/i18n";
+import { isModuleBuilt } from "../builtModules";
 import type { ModuleInfo } from "../types";
 
-/** "CORE" (always on) and "Generally available" / "Beta" labels for a module. */
+/**
+ * "CORE" (always on) and "Generally available" / "Beta" labels for a module.
+ * A module whose screens aren't built yet says "Planned": staff don't see it.
+ */
 export function ModuleBadges({ module }: { module: ModuleInfo }) {
   const { t } = useTranslation();
 
@@ -16,7 +20,11 @@ export function ModuleBadges({ module }: { module: ModuleInfo }) {
           {t("moduleCard.core")}
         </span>
       )}
-      {module.maturity === "beta" ? (
+      {!isModuleBuilt(module.key) ? (
+        <span title={t("moduleCard.plannedHint")}>
+          <Badge tone="neutral">{t("moduleCard.planned")}</Badge>
+        </span>
+      ) : module.maturity === "beta" ? (
         <Badge tone="accent">{t("moduleCard.beta")}</Badge>
       ) : (
         <Badge tone="success">{t("moduleCard.ga")}</Badge>

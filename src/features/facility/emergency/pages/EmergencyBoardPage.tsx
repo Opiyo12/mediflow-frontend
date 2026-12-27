@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router";
 import {
   Activity,
   CheckCircle2,
+  FlaskConical,
   Hourglass,
   Siren,
   Stethoscope,
@@ -18,6 +19,7 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
+import { VisitLabDialog } from "@/features/facility/laboratory";
 import { getFormalName } from "@/features/facility/patients";
 import {
   BOARD_REFRESH_MS,
@@ -49,7 +51,7 @@ const LANES: { status: VisitStatus; icon: typeof Siren }[] = [
  */
 export function EmergencyBoardPage() {
   const { t } = useTranslation();
-  const { can } = useWorkspace();
+  const { can, hasModule } = useWorkspace();
   const location = useLocation();
   const { data, error, reload } = useApiData(visitsApi.getEmergencyBoard);
   const [now, setNow] = useState(() => Date.now());
@@ -80,6 +82,9 @@ export function EmergencyBoardPage() {
 
   const canCreate = can("emergency.create");
   const canEdit = can("emergency.edit");
+  // Emergency clinicians request laboratory tests from the board (BR-LAB-01).
+  const canOrderTests = hasModule("laboratory") && can("laboratory.create");
+  const [labVisit, setLabVisit] = useState<VisitSummary | null>(null);
 
   function added(visit: VisitSummary) {
     setIsQuickOpen(false);
@@ -239,6 +244,19 @@ export function EmergencyBoardPage() {
                                   {t("emergency.startTreatment")}
                                 </Button>
                               )}
+                              {canOrderTests && (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => setLabVisit(visit)}
+                                >
+                                  <FlaskConical
+                                    className="size-4"
+                                    aria-hidden="true"
+                                  />
+                                  {t("emergency.labTests")}
+                                </Button>
+                              )}
                               <Button
                                 size="sm"
                                 variant="ghost"
@@ -301,6 +319,7 @@ export function EmergencyBoardPage() {
           reload();
         }}
       />
+      <VisitLabDialog visit={labVisit} onClose={() => setLabVisit(null)} />
     </>
   );
 }

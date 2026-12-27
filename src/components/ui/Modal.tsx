@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -20,13 +20,17 @@ export function Modal({
   children,
 }: ModalProps) {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Close when the Escape key is pressed.
+  // Close when the Escape key is pressed. With a dialog opened from another
+  // dialog, only the one on top closes.
   useEffect(() => {
     if (!isOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      const dialogs = document.querySelectorAll("[role=dialog]");
+      if (dialogs[dialogs.length - 1] === dialogRef.current) onClose();
     }
 
     document.addEventListener("keydown", handleKeyDown);
@@ -47,6 +51,7 @@ export function Modal({
       />
 
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

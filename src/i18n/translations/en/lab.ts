@@ -234,4 +234,20 @@ export const labEn = {
 
   // Changing unverified results
   "lab.verify.changeResults": "Change results",
+
+  // Requesting tests from the Laboratory page and the Emergency board
+  "lab.request.button": "Request tests",
+  "lab.request.title": "Request tests: choose the visit",
+  "lab.request.hint":
+    "Tests belong to a patient's open visit. Choose the visit, then the tests.",
+  "lab.request.search": "Search by name, MRN or phone",
+  "lab.request.loading": "Loading open visits…",
+  "lab.request.none":
+    "No open visits you can request tests for. Check the patient in at OPD or Emergency first.",
+  "lab.request.noMatch": "No open visit matches this search.",
+  "lab.request.emergency": "Emergency",
+  "lab.request.outpatient": "Outpatient",
+  "lab.request.whereHint":
+    "Request tests with the button above, from the patient's OPD consultation, or from the Emergency board. Released results appear in the consultation and the patient's Results tab.",
+  "lab.dialog.title": "Laboratory tests: {name} ({visitNumber})",
 };

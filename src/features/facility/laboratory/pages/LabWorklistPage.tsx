@@ -4,11 +4,13 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FlaskConical,
+  Plus,
   Siren,
   TestTube,
 } from "lucide-react";
 import {
   Alert,
+  Button,
   Card,
   FilterTabs,
   LoadingState,
@@ -17,11 +19,15 @@ import {
 } from "@/components/ui";
 import { getFormalName, usePatientText } from "@/features/facility/patients";
 import { BOARD_REFRESH_MS, useWaitText } from "@/features/facility/visits";
+import type { VisitSummary } from "@/features/facility/visits";
+import { useWorkspace } from "@/features/facility/workspace";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { laboratoryApi } from "../api/laboratoryApi";
 import { LabStatusBadge, PriorityBadge } from "../components/LabBadges";
+import { RequestTestsDialog } from "../components/RequestTestsDialog";
+import { VisitLabDialog } from "../components/VisitLabDialog";
 import { useLabText } from "../hooks/useLabText";
 import { isLate, TURNAROUND_MINUTES } from "../labRules";
 import type { LabOrderStatus, LabOrderSummary } from "../types";
@@ -33,12 +39,21 @@ type WorklistTab = "pending" | LabOrderStatus;
  * The laboratory's worklist (BR-LAB-03): every test not yet released, STAT
  * first, then urgent, then routine, oldest first. A test past its turnaround
  * target is flagged as late. Reloads itself every 30 seconds.
+ * Clinicians (laboratory.create) request tests from here too: they choose
+ * the patient's open visit, then the tests.
  */
 export function LabWorklistPage() {
   const { t } = useTranslation();
   const { data, error, reload } = useApiData(laboratoryApi.getWorklist);
   const [tab, setTab] = useState<WorklistTab>("pending");
   const [now, setNow] = useState(() => Date.now());
+  const { can } = useWorkspace();
+  // Only a visit's clinician may order (BR-LAB-01): not laboratory staff.
+  const canRequest =
+    can("laboratory.create") && (can("opd.approve") || can("emergency.edit"));
+  const isLabStaff = can("laboratory.edit");
+  const [isPicking, setIsPicking] = useState(false);
+  const [visit, setVisit] = useState<VisitSummary | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -63,10 +78,24 @@ export function LabWorklistPage() {
   return (
     <>
       <title>{`${t("lab.title")} | MediFlow`}</title>
-      <PageHeader title={t("lab.title")} description={t("lab.description")} />
+      <PageHeader
+        title={t("lab.title")}
+        description={t("lab.description")}
+        actions={
+          canRequest && (
+            <Button onClick={() => setIsPicking(true)}>
+              <Plus className="size-4" aria-hidden="true" />
+              {t("lab.request.button")}
+            </Button>
+          )
+        }
+      />
 
       <div className="space-y-6">
         {error && <Alert variant="error">{error}</Alert>}
+        {canRequest && !isLabStaff && (
+          <Alert variant="info">{t("lab.request.whereHint")}</Alert>
+        )}
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StatCard
@@ -152,6 +181,22 @@ export function LabWorklistPage() {
           </Card>
         )}
       </div>
+
+      <RequestTestsDialog
+        isOpen={isPicking}
+        onClose={() => setIsPicking(false)}
+        onPick={(picked) => {
+          setIsPicking(false);
+          setVisit(picked);
+        }}
+      />
+      <VisitLabDialog
+        visit={visit}
+        onClose={() => {
+          setVisit(null);
+          reload();
+        }}
+      />
     </>
   );
 }

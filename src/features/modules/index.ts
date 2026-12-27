@@ -15,6 +15,7 @@ export {
   MODULE_CATEGORIES,
   withRequiredModules,
 } from "./catalog";
+export { BUILT_MODULES, isModuleBuilt } from "./builtModules";
 export { ModuleBadges } from "./components/ModuleBadges";
 export { ModuleCard } from "./components/ModuleCard";
 export { getEnglishModuleName, getEnglishModuleNames } from "./englishNames";

@@ -243,4 +243,20 @@ export const labFr: Translations<typeof labEn> = {
 
   // Changing unverified results
   "lab.verify.changeResults": "Modifier les résultats",
+
+  // Requesting tests from the Laboratory page and the Emergency board
+  "lab.request.button": "Demander des examens",
+  "lab.request.title": "Demander des examens : choisir la visite",
+  "lab.request.hint":
+    "Les examens sont liés à une visite en cours du patient. Choisissez la visite, puis les examens.",
+  "lab.request.search": "Rechercher par nom, NIP ou téléphone",
+  "lab.request.loading": "Chargement des visites en cours…",
+  "lab.request.none":
+    "Aucune visite en cours pour laquelle vous pouvez demander des examens. Enregistrez d'abord le patient en consultation externe ou aux urgences.",
+  "lab.request.noMatch": "Aucune visite en cours ne correspond.",
+  "lab.request.emergency": "Urgences",
+  "lab.request.outpatient": "Consultation externe",
+  "lab.request.whereHint":
+    "Demandez des examens avec le bouton ci-dessus, depuis la consultation externe du patient ou depuis le tableau des urgences. Les résultats validés apparaissent dans la consultation et l'onglet Résultats du patient.",
+  "lab.dialog.title": "Examens de laboratoire : {name} ({visitNumber})",
 };

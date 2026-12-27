@@ -404,7 +404,10 @@ checks them again.
 | Nurse (`laboratory.view`) | see orders and released results |
 | Lab Technician (`view`, `create`, `edit`, `approve`) | collect, reject, enter results; verify and correct results entered by someone else |
 
-- **Order** (from the consultation, BR-LAB-01..02): tests from the catalogue, priority **STAT / urgent /
+- **Where clinicians request tests:** the **Laboratory** card in the OPD consultation; **Lab tests** on each
+  Emergency board row; or **Request tests** on the Laboratory page (choose the patient's open visit, then the
+  tests). Only a visit's clinician sees these (`laboratory.create` plus `opd.approve` or `emergency.edit`).
+- **Order** (BR-LAB-01..02): tests from the catalogue, priority **STAT / urgent /
   routine** and clinical information. The visit must be open, the person must be its clinician. The same test
   can't be pending twice on a visit; a test for one sex only (pregnancy test) is refused for the other.
 - **Worklist** (BR-LAB-03): STAT first, then urgent, then routine, oldest first. Turnaround targets STAT 1 h,

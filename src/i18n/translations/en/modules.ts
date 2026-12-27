@@ -113,4 +113,9 @@ export const modulesEn = {
   "modules.summary.unusedValue.one": "{count} module",
   "modules.summary.unusedValue.other": "{count} modules",
   "modules.summary.unusedHint": "On, but no facility has picked them",
+
+  // Modules whose screens are not built yet
+  "moduleCard.planned": "Planned",
+  "moduleCard.plannedHint":
+    "Not available to facility staff yet: its screens are still to be built. You can already switch it on for a facility.",
 };

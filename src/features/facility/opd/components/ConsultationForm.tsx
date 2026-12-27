@@ -211,6 +211,15 @@ export function ConsultationForm({
           />
         </Card>
 
+        {hasLab && (
+          <VisitLabOrders
+            visitId={visit.id}
+            patient={visit.patient}
+            canOrder={can("laboratory.create")}
+            onPendingChange={onPendingChange}
+          />
+        )}
+
         <Card title={t("opd.allergy.title")}>
           <AllergyCheck
             // A new patient version (allergies recorded) starts the panel again.
@@ -228,15 +237,6 @@ export function ConsultationForm({
             }}
           />
         </Card>
-
-        {hasLab && (
-          <VisitLabOrders
-            visitId={visit.id}
-            patient={visit.patient}
-            canOrder={can("laboratory.create")}
-            onPendingChange={onPendingChange}
-          />
-        )}
 
         <Card title={t("opd.field.plan")}>{notes("plan", 4, false, true)}</Card>
 

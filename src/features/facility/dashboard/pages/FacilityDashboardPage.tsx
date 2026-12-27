@@ -12,7 +12,11 @@ import { ROUTES } from "@/config/routes";
 import { useAuth } from "@/features/auth";
 import { getModulePageUrl } from "@/features/facility/module-pages";
 import { useWorkspace } from "@/features/facility/workspace";
-import { MODULE_CATALOG, useModuleNames } from "@/features/modules";
+import {
+  isModuleBuilt,
+  MODULE_CATALOG,
+  useModuleNames,
+} from "@/features/modules";
 import { BillingDetail, getBillingStatus } from "@/features/plans";
 import { useTranslation } from "@/i18n";
 import { getFirstName, getGreetingKey } from "@/lib/format";
@@ -31,7 +35,9 @@ export function FacilityDashboardPage() {
 
   const myModules = MODULE_CATALOG.filter(
     (module) =>
-      workspace.modules.includes(module.key) && can(`${module.key}.view`),
+      workspace.modules.includes(module.key) &&
+      isModuleBuilt(module.key) &&
+      can(`${module.key}.view`),
   );
   const isAdmin = can("staff.view");
   const { staffCount } = facility;

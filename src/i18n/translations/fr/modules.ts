@@ -124,4 +124,9 @@ export const modulesFr: Translations<typeof modulesEn> = {
   "modules.summary.unusedValue.one": "{count} module",
   "modules.summary.unusedValue.other": "{count} modules",
   "modules.summary.unusedHint": "Activés, mais choisis par aucun établissement",
+
+  // Modules whose screens are not built yet
+  "moduleCard.planned": "Prévu",
+  "moduleCard.plannedHint":
+    "Pas encore disponible pour le personnel : ses écrans restent à construire. Vous pouvez déjà l'activer pour un établissement.",
 };

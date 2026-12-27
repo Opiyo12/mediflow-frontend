@@ -211,4 +211,7 @@ export const emergencyFr: Translations<typeof emergencyEn> = {
     "VERT ou JAUNE demande toutes les mesures. Mesurez-les, ou choisissez ORANGE ou ROUGE.",
   "triage.rule.overrideReason":
     "Donnez une raison pour une catégorie plus basse que suggérée.",
+
+  // Laboratory tests from the board
+  "emergency.labTests": "Examens labo",
 };

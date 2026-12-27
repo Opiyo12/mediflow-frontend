@@ -6,6 +6,7 @@ export {
   ResultFlagBadge,
 } from "./components/LabBadges";
 export { ResultTable } from "./components/ResultTable";
+export { VisitLabDialog } from "./components/VisitLabDialog";
 export { VisitLabOrders } from "./components/VisitLabOrders";
 export { useLabText } from "./hooks/useLabText";
 export { LAB_CATALOG, findLabTest } from "./labCatalog";
