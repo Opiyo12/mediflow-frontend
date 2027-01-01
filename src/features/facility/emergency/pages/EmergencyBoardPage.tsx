@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   Activity,
   CheckCircle2,
@@ -53,9 +53,15 @@ export function EmergencyBoardPage() {
   const { t } = useTranslation();
   const { can, hasModule } = useWorkspace();
   const location = useLocation();
+  const navigate = useNavigate();
   const { data, error, reload } = useApiData(visitsApi.getEmergencyBoard);
   const [now, setNow] = useState(() => Date.now());
-  const [isQuickOpen, setIsQuickOpen] = useState(false);
+  // "Emergency quick registration" on the dashboard opens the dialog straight away.
+  const [isQuickOpen, setIsQuickOpen] = useState(
+    () =>
+      (location.state as { openQuickRegister?: boolean } | null)
+        ?.openQuickRegister === true && can("emergency.create"),
+  );
   const [isStartOpen, setIsStartOpen] = useState(false);
   const [toTreat, setToTreat] = useState<VisitSummary | null>(null);
   const [toClose, setToClose] = useState<VisitSummary | null>(null);
@@ -70,6 +76,14 @@ export function EmergencyBoardPage() {
   });
   const [actionError, setActionError] = useState("");
   const [isBusy, setIsBusy] = useState(false);
+
+  // Used once: a page refresh must not open the dialog again.
+  useEffect(() => {
+    const state = location.state as { openQuickRegister?: boolean } | null;
+    if (state?.openQuickRegister) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   // Keep the list and the waiting times fresh.
   useEffect(() => {

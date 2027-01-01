@@ -62,7 +62,12 @@ export function OpdBoardPage() {
   const navigate = useNavigate();
   const { data, error, reload } = useApiData(visitsApi.getOpdBoard);
   const [now, setNow] = useState(() => Date.now());
-  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  // "Check in to OPD" on the dashboard opens the dialog straight away.
+  const [isCheckInOpen, setIsCheckInOpen] = useState(
+    () =>
+      (location.state as { openCheckIn?: boolean } | null)?.openCheckIn ===
+        true && can("opd.create"),
+  );
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [notice, setNotice] = useState<{
     text: string;
@@ -81,6 +86,13 @@ export function OpdBoardPage() {
   });
   const [actionError, setActionError] = useState("");
   const [isBusy, setIsBusy] = useState(false);
+
+  // Used once: a page refresh must not open the dialog again.
+  useEffect(() => {
+    if ((location.state as { openCheckIn?: boolean } | null)?.openCheckIn) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   useEffect(() => {
     const timer = setInterval(() => {

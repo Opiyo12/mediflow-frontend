@@ -35,6 +35,27 @@ export const dashboardEn = {
   "dashboard.facility.modules": "Modules in use",
   "dashboard.facility.modulesHint": "Switched on for your facility",
   "dashboard.facility.plan": "Plan",
+  // Front desk today (reception)
+  "frontDesk.title": "Front desk today",
+  "frontDesk.description": "Live numbers for reception, updated every minute.",
+  "frontDesk.registered": "Registered patients",
+  "frontDesk.registeredHint": "Temporary records to complete: {count}",
+  "frontDesk.registeredHintNone": "All records complete",
+  "frontDesk.newToday": "New registrations today",
+  "frontDesk.newTodayHint": "Since midnight",
+  "frontDesk.opdToday": "OPD visits today",
+  "frontDesk.opdTodayHint": "Emergency visits today: {count}",
+  "frontDesk.emergencyToday": "Emergency visits today",
+  "frontDesk.awaitingTriage": "Waiting for triage",
+  "frontDesk.awaitingTriageHint": "All departments, right now",
+  "frontDesk.infectionAlerts":
+    "Infection alerts waiting: {count}. Check that these patients are masked and in the separate area.",
+  "frontDesk.actions": "Quick actions",
+  "frontDesk.action.register": "Register new patient",
+  "frontDesk.action.find": "Find a patient",
+  "frontDesk.action.checkIn": "Check in to OPD",
+  "frontDesk.action.quickEmergency": "Emergency quick registration",
+
   "dashboard.facility.yourModules": "Your modules",
   "dashboard.facility.yourModulesHint":
     "The parts of MediFlow your role can open here.",

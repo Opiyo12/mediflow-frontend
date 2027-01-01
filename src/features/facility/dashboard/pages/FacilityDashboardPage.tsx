@@ -20,10 +20,12 @@ import {
 import { BillingDetail, getBillingStatus } from "@/features/plans";
 import { useTranslation } from "@/i18n";
 import { getFirstName, getGreetingKey } from "@/lib/format";
+import { FrontDeskPanel } from "../components/FrontDeskPanel";
 
 /**
  * The home page of facility staff.
  *   - Everyone: the modules they can open.
+ *   - Reception (can view registration): "Front desk today", numbers and quick actions.
  *   - Facility Admin (can view staff): the facility's plan, staff and modules at a glance.
  */
 export function FacilityDashboardPage() {
@@ -133,6 +135,8 @@ export function FacilityDashboardPage() {
             </p>
           </>
         )}
+
+        {can("registration.view") && <FrontDeskPanel />}
 
         <Card
           title={t("dashboard.facility.yourModules")}
