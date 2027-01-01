@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Printer, TestTube } from "lucide-react";
-import { Button, Card, Modal, Select, TextArea } from "@/components/ui";
+import { Alert, Button, Card, Modal, Select, TextArea } from "@/components/ui";
 import { useTranslation } from "@/i18n";
 import { laboratoryApi } from "../api/laboratoryApi";
 import { useLabAction } from "../hooks/useLabAction";
@@ -69,7 +69,10 @@ export function SpecimenCard({
                 ? t("lab.specimen.recollect")
                 : t("lab.specimen.awaiting")}
             </p>
-            {canWork && order.status === "ordered" && (
+            {order.isPaymentHeld && (
+              <Alert variant="warning">{t("billing.heldHintLab")}</Alert>
+            )}
+            {canWork && order.status === "ordered" && !order.isPaymentHeld && (
               <Button
                 onClick={() =>
                   run(

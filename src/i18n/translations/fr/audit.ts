@@ -66,4 +66,7 @@ export const auditFr: Translations<typeof auditEn> = {
   // Visits category
   "auditCategory.laboratory": "Laboratoire",
   "auditCategory.visit": "Visites",
+
+  // Billing category
+  "auditCategory.billing": "Facturation",
 };

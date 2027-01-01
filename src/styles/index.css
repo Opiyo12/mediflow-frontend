@@ -179,4 +179,9 @@ body {
   .print-area.print-label {
     width: 60mm;
   }
+
+  /* A receipt is the width of a till roll. */
+  .print-area.print-receipt {
+    width: 80mm;
+  }
 }

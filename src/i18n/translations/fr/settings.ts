@@ -45,4 +45,24 @@ export const settingsFr: Translations<typeof settingsEn> = {
     "Désactivé (recommandé) : une seconde personne valide chaque résultat. À activer seulement si une personne travaille seule au laboratoire.",
   "settings.lab.selfVerificationOn":
     "L'auto-validation est activée. Chaque compte rendu auto-validé est marqué et enregistré dans le journal d'audit.",
+
+  // Billing settings
+  "settings.billing.title": "Facturation",
+  "settings.billing.description":
+    "Quand les patients payant comptant règlent, la devise et ce que couvrent les assureurs ou entreprises par visite.",
+  "settings.billing.rule": "Quand les patients payant comptant règlent-ils ?",
+  "settings.billing.rule.before_service": "Avant chaque service (recommandé)",
+  "settings.billing.rule.before_serviceHint":
+    "Le patient règle à la caisse avant la consultation, avant le prélèvement et avant la délivrance des médicaments. Meilleur contrôle de l'argent.",
+  "settings.billing.rule.at_end": "À la fin de la visite",
+  "settings.billing.rule.at_endHint":
+    "Les soins ne sont jamais bloqués. Tout va sur une facture, réglée avant le départ. Les factures impayées restent à la caisse.",
+  "settings.billing.ruleNote":
+    "Dans les deux cas, les patients assurés ou d'entreprise sont sur compte, et les urgences ne sont jamais bloquées.",
+  "settings.billing.currency": "Devise",
+  "settings.billing.limit": "Plafond sur compte par visite",
+  "settings.billing.limitHint":
+    "Le maximum couvert par visite par un assureur ou une entreprise ; au-delà le patient paie. 0 = sans plafond.",
+  "settings.billing.save": "Enregistrer les paramètres de facturation",
+  "settings.billing.saved": "Paramètres de facturation enregistrés.",
 };

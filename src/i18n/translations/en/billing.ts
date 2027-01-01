@@ -1,0 +1,166 @@
+/* Billing: English texts. The French is in ../fr/billing.ts, under the same keys. */
+export const billingEn = {
+  // Billing: cashier, bills, receipts, refunds, shifts, price list
+  "billing.title": "Billing",
+  "billing.description":
+    "Your cash shift, patients waiting to pay, refunds to give back and today's receipts.",
+  "billing.loading": "Loading billing…",
+  "billing.awaitingPayment": "Awaiting payment",
+  "billing.heldHint":
+    "Waiting for payment at the cashier: your facility asks cash patients to pay before the service.",
+  "billing.heldHintLab":
+    "Waiting for payment at the cashier before the specimen is collected.",
+  "billing.item.CONSULT_NEW": "Consultation (new visit)",
+  "billing.item.CONSULT_FOLLOWUP": "Consultation (follow-up)",
+  "billing.item.EMERGENCY": "Emergency attendance",
+  "billing.status.unpaid": "Unpaid",
+  "billing.status.paid": "Paid",
+  "billing.status.on_account": "On account",
+  "billing.status.waived": "Waived",
+  "billing.status.void": "Cancelled",
+  "billing.status.refund_due": "Refund due",
+  "billing.status.refund_approved": "Refund approved",
+  "billing.status.refunded": "Refunded",
+  "billing.payer.self": "Patient (cash)",
+  "billing.method.cash": "Cash",
+  "billing.method.mobile_money": "Mobile money",
+  "billing.method.card": "Card",
+  "billing.queue.label": "Show",
+  "billing.queue.due": "Waiting to pay",
+  "billing.queue.refunds": "Refunds due",
+  "billing.queue.receipts": "Today's receipts",
+  "billing.queue.empty": "Nothing here right now.",
+  "billing.queue.leftUnpaid": "Visit closed, unpaid",
+  "billing.shift.closedTitle": "Open your cash shift",
+  "billing.shift.closedHint":
+    "Count the cash already in the drawer (the float), then open your shift. Payments are taken only during an open shift.",
+  "billing.shift.float": "Opening float",
+  "billing.shift.open": "Open shift",
+  "billing.shift.openTitle": "Your cash shift",
+  "billing.shift.openedAt": "Open since {time}",
+  "billing.shift.inDrawer": "Cash expected in drawer",
+  "billing.shift.close": "Close shift",
+  "billing.shift.closeTitle": "Close your cash shift",
+  "billing.shift.closeHint":
+    "Count the cash in the drawer and enter the total. Mobile money and card are checked against their own statements.",
+  "billing.shift.counted": "Cash counted",
+  "billing.shift.balanced": "Balanced: {amount} expected and counted.",
+  "billing.shift.difference":
+    "Expected {expected}. Difference {difference}: explain it below. Management will see it.",
+  "billing.shift.note": "Why is there a difference?",
+  "billing.shift.noteHint": "At least 10 characters.",
+  "billing.shifts.title": "Cash shifts",
+  "billing.shifts.description":
+    "Every cashier's shift: what came in, the cash expected and counted, and any difference.",
+  "billing.shifts.none": "No shifts yet.",
+  "billing.shifts.cashier": "Cashier",
+  "billing.shifts.period": "Opened → closed",
+  "billing.shifts.open": "Open",
+  "billing.shifts.expected": "Cash expected",
+  "billing.shifts.counted": "Cash counted",
+  "billing.shifts.difference": "Difference",
+  "billing.bill.title": "Bill",
+  "billing.bill.description": "Visit {visitNumber}",
+  "billing.bill.deferred":
+    "Emergency visit: care comes first. The bill is settled once the patient is stable.",
+  "billing.bill.heldUntilPaid":
+    "Unpaid services wait: the consultation and specimen collection start once they are paid.",
+  "billing.bill.charges": "Charges",
+  "billing.bill.item": "Item",
+  "billing.bill.payer": "Paid by",
+  "billing.bill.status": "Status",
+  "billing.bill.amount": "Amount",
+  "billing.bill.priceMissing":
+    "No price was set: charged at 0. Set the price in the price list.",
+  "billing.bill.payments": "Payments",
+  "billing.bill.refunds": "Refunds",
+  "billing.bill.refundBy": "Approved by {approver}, paid out by {cashier}",
+  "billing.totals.charged": "Charged",
+  "billing.totals.paid": "Paid",
+  "billing.totals.onAccount": "On account",
+  "billing.totals.due": "To pay now",
+  "billing.pay.button": "Take payment ({amount})",
+  "billing.pay.title": "Take payment",
+  "billing.pay.charges": "What is being paid",
+  "billing.pay.total": "Total",
+  "billing.pay.method": "Payment method",
+  "billing.pay.tendered": "Cash received",
+  "billing.pay.change": "Change to give: {amount}",
+  "billing.pay.mobileReference": "Mobile money transaction code",
+  "billing.pay.cardReference": "Card slip number",
+  "billing.pay.submit": "Receive {amount}",
+  "billing.notice.paid": "Payment received. Receipt {receipt}.",
+  "billing.receipt.title": "Receipt",
+  "billing.receipt.total": "Total paid",
+  "billing.receipt.change": "Change",
+  "billing.receipt.servedBy": "Served by {name}. Thank you.",
+  "billing.receipt.view": "Receipt",
+  "billing.receipt.print": "Print receipt",
+  "billing.action.reason": "Reason",
+  "billing.action.reasonHint":
+    "At least 10 characters. Recorded in the audit log.",
+  "billing.action.waive.title": "Waive this charge?",
+  "billing.action.waive.message":
+    "{item} ({amount}) for {visitNumber} will be written off. The patient won't pay it.",
+  "billing.action.waive.button": "Waive",
+  "billing.action.waive.done": "Charge waived.",
+  "billing.action.approveRefund.title": "Approve this refund?",
+  "billing.action.approveRefund.message":
+    "{item} ({amount}) for {visitNumber} was paid, then cancelled. A cashier will pay the money back.",
+  "billing.action.approveRefund.button": "Approve refund",
+  "billing.action.approveRefund.done":
+    "Refund approved. A cashier can now pay it out.",
+  "billing.action.payRefund.title": "Pay out the refund",
+  "billing.action.payRefund.message":
+    "Give {amount} back to the patient for {item} ({visitNumber}).",
+  "billing.action.payRefund.button": "Pay refund",
+  "billing.action.payRefund.reference": "Transaction reference",
+  "billing.action.payRefund.done": "Refund paid out.",
+  "billing.prices.title": "Price list",
+  "billing.prices.description":
+    "New prices are used for new charges only; charges already made keep their price.",
+  "billing.prices.readOnly":
+    "The prices your facility charges. Management changes them.",
+  "billing.prices.search": "Search items",
+  "billing.prices.kind.service": "Services",
+  "billing.prices.kind.lab": "Laboratory tests",
+  "billing.prices.price": "Price",
+  "billing.prices.save": "Save",
+  "billing.prices.noPrice": "No price",
+  "billing.prices.free": "Free",
+  "billing.prices.missing":
+    "{count} item(s) have no price and are charged at 0. Set their price.",
+  "billing.prices.changedBy": "Set by {name}, {date}",
+  "billing.rule.price": "Enter a whole number from 0 (free) to {max}.",
+  "billing.rule.amount": "Enter a whole amount, 0 or more.",
+  "billing.rule.noCharges": "Choose at least one charge.",
+  "billing.rule.method": "Choose how the patient pays.",
+  "billing.rule.tendered": "The cash received must cover the total.",
+  "billing.rule.reference":
+    "Enter the transaction reference (4 to 30 letters or digits).",
+  "billing.rule.reason": "Give a reason of at least {min} characters.",
+  "billing.error.paymentFirst":
+    "This service waits for payment: the patient pays at the cashier first.",
+  "billing.error.changedMeanwhile":
+    "Someone changed this bill meanwhile. Reload it and try again.",
+  "billing.error.chargeNotFound":
+    "This charge doesn't exist, or belongs to another facility.",
+  "billing.error.visitNotFound":
+    "This visit doesn't exist, or belongs to another facility.",
+  "billing.error.noShift": "Open your cash shift first.",
+  "billing.error.shiftOpen": "You already have an open shift.",
+  "billing.error.differenceNote":
+    "Explain the difference (at least 10 characters).",
+  "billing.error.notUnpaid": "Only an unpaid charge can be waived.",
+  "billing.error.notRefundDue":
+    "This charge has no refund waiting for approval.",
+  "billing.error.refundNotApproved":
+    "A supervisor must approve this refund first.",
+  "billing.error.sameApprover":
+    "You approved this refund: another person must pay it out.",
+  "billing.error.notEnoughCash":
+    "There isn't enough cash in your drawer for this refund.",
+  "billing.error.unknownItem": "This item isn't on the price list.",
+  "billing.error.currency": "Choose a currency from the list.",
+  "billing.error.paymentRule": "Choose when cash patients pay.",
+};

@@ -37,4 +37,24 @@ export const settingsEn = {
     "Off (recommended): a second person verifies every result. Turn on only when one person works alone in the laboratory.",
   "settings.lab.selfVerificationOn":
     "Self-verification is on. Each self-verified report is marked and recorded in the audit log.",
+
+  // Billing settings
+  "settings.billing.title": "Billing",
+  "settings.billing.description":
+    "When cash patients pay, the currency, and what insurers or companies cover per visit.",
+  "settings.billing.rule": "When do cash patients pay?",
+  "settings.billing.rule.before_service": "Before each service (recommended)",
+  "settings.billing.rule.before_serviceHint":
+    "The patient pays at the cashier before the consultation, before the specimen is collected and before drugs are handed out. Strongest control of money.",
+  "settings.billing.rule.at_end": "At the end of the visit",
+  "settings.billing.rule.at_endHint":
+    "Care is never held up. Everything goes on one bill, paid before the patient leaves. Unpaid bills stay at the cashier.",
+  "settings.billing.ruleNote":
+    "Either way, insurance and company patients run on account, and emergency care is never held up.",
+  "settings.billing.currency": "Currency",
+  "settings.billing.limit": "Account limit per visit",
+  "settings.billing.limitHint":
+    "The most an insurer or company covers per visit; above it the patient pays. 0 = no limit.",
+  "settings.billing.save": "Save billing settings",
+  "settings.billing.saved": "Billing settings saved.",
 };

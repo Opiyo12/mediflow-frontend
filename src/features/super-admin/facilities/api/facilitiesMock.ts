@@ -1,3 +1,4 @@
+import { currencyForCountry } from "@/features/facility/billing/billingRules";
 import {
   CORE_MODULE_KEYS,
   getEnglishModuleNames,
@@ -199,6 +200,11 @@ async function registerFacility(
     registrationNumber: details.registrationNumber.trim(),
     logoUrl: "",
     labAllowsSelfVerification: false,
+    billing: {
+      currency: currencyForCountry(details.country.trim()),
+      paymentRule: "before_service",
+      accountLimitPerVisit: 0,
+    },
     type: details.type as FacilityType,
     phone: details.phone.trim(),
     email: details.email.trim().toLowerCase(),

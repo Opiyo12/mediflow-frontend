@@ -9,7 +9,8 @@ export type AuditCategory =
   | "support"
   | "patient"
   | "visit"
-  | "laboratory";
+  | "laboratory"
+  | "billing";
 
 /**
  * How important an event is:

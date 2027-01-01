@@ -170,6 +170,8 @@ export interface Visit {
 export interface VisitSummary extends Visit {
   patient: Patient;
   latestTriage: TriageAssessment | null;
+  /** The consultation waits for payment at the cashier (BR-BIL-03). */
+  isPaymentHeld: boolean;
 }
 
 /** Emergency quick registration (BR-EMG-01, 02): everything is optional. */

@@ -1,3 +1,4 @@
+import type { BillingSettings } from "@/features/facility/billing/types";
 import type { AccountSummary } from "@/features/accounts";
 import type { FacilityRole } from "@/features/auth";
 import type { ModuleKey } from "@/features/modules";
@@ -64,6 +65,8 @@ export interface Facility {
    * them? false = a second person must verify (the default). Set in Settings.
    */
   labAllowsSelfVerification: boolean;
+  /** Billing: currency, when cash patients pay, account limit (BR-BIL-10). Set in Settings. */
+  billing: BillingSettings;
   status: FacilityStatus;
   modules: ModuleKey[];
   departments: DepartmentKey[];

@@ -127,7 +127,8 @@ export const DEFAULT_ROLES: DefaultRole[] = [
     hasFullAccess: false,
     permissions: [
       ...allow("registration", "view"),
-      ...allow("billing", "view", "create", "edit"),
+      // Takes payments; prices (billing.edit) are set by management.
+      ...allow("billing", "view", "create"),
       ...allow("insurance", "view", "create", "edit"),
       ...allow("dashboards", "view"),
     ],

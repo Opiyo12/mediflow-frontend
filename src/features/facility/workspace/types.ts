@@ -1,3 +1,4 @@
+import type { BillingSettings } from "@/features/facility/billing/types";
 import type { FacilityRole } from "@/features/auth";
 import type { ModuleKey } from "@/features/modules";
 import type { Plan, Subscription } from "@/features/plans";
@@ -24,6 +25,8 @@ export interface Workspace {
     staffCount: number;
     /** Laboratory: may the person who entered results verify them too? (BR-LAB-07) */
     labAllowsSelfVerification: boolean;
+    /** Billing: currency, payment rule, account limit (BR-BIL-10). */
+    billing: BillingSettings;
   };
   /**
    * The modules this facility can use: chosen for it, switched on for

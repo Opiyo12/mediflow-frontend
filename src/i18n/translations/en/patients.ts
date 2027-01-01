@@ -96,7 +96,7 @@ export const patientsEn = {
   "patients.field.idType": "ID document",
   "patients.field.idNumber": "ID number",
   "patients.field.nationality": "Nationality",
-  "patients.field.nationalityPlaceholder": "e.g. Kenyan",
+  "patients.field.nationalityPlaceholder": "e.g. Ugandan",
   "patients.field.occupation": "Occupation",
   "patients.field.phone": "Phone",
   "patients.field.alternativePhone": "Other phone",

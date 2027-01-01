@@ -17,6 +17,7 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
+import { PaymentHoldChip } from "@/features/facility/billing";
 import { getFormalName, usePatientText } from "@/features/facility/patients";
 import { BOARD_REFRESH_MS, useWaitText } from "@/features/facility/visits";
 import type { VisitSummary } from "@/features/facility/visits";
@@ -245,6 +246,7 @@ function WorklistRow({ order, now }: { order: LabOrderSummary; now: number }) {
             </p>
           )}
         </div>
+        {order.isPaymentHeld && <PaymentHoldChip />}
         <LabStatusBadge order={order} />
       </Link>
     </li>

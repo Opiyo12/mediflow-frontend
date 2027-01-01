@@ -27,6 +27,7 @@ export function useApiData<TData>(
 
   // A text "fingerprint" of the current request. It changes when a dependency changes
   // or reload() is called, and that starts a new request.
+
   const requestKey = JSON.stringify([reloadCount, ...dependencies]);
   // The same function on every render, so it can be used in effects and timers.
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);

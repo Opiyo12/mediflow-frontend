@@ -13,7 +13,7 @@ type PatientDetails = Pick<
     born: string;
     date: string;
     by: string;
-    /** [village or street, town, district]. The country is Kenya. */
+    /** [village or street, town, district]. The country is Uganda. */
     lives?: [string, string, string];
   };
 
@@ -30,7 +30,7 @@ function patient(details: PatientDetails): Patient {
     isDateOfBirthEstimated: false,
     maritalStatus: "",
     occupation: "",
-    nationality: "Kenyan",
+    nationality: "Ugandan",
     identifier: { type: "", number: "" },
     phone: "",
     alternativePhone: "",
@@ -124,7 +124,7 @@ export const SEED_PATIENTS: Patient[] = [
     lastName: "Kamau",
     sex: "female",
     born: "2026-10-02",
-    nationality: "Kenyan",
+    nationality: "Ugandan",
     lives: ["Hill Road", "Riverside", CENTRAL],
     nextOfKin: {
       name: "Lucy Kamau",

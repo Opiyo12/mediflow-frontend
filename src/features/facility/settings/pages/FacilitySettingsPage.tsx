@@ -3,6 +3,7 @@ import { PatientCard } from "@/features/facility/patients";
 import type { Patient } from "@/features/facility/patients";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useTranslation } from "@/i18n";
+import { BillingSettings } from "../components/BillingSettings";
 import { LabSettings } from "../components/LabSettings";
 import { LogoUploader } from "../components/LogoUploader";
 
@@ -70,6 +71,16 @@ export function FacilitySettingsPage() {
         >
           <PatientCard patient={SAMPLE_PATIENT} />
         </Card>
+
+        {hasModule("billing") && (
+          <Card
+            title={t("settings.billing.title")}
+            description={t("settings.billing.description")}
+            className="lg:col-span-2"
+          >
+            <BillingSettings canEdit={can("settings.edit")} />
+          </Card>
+        )}
 
         {hasModule("laboratory") && (
           <Card

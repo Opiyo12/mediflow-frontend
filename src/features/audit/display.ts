@@ -5,6 +5,7 @@ import {
   CreditCard,
   FlaskConical,
   LifeBuoy,
+  ReceiptText,
   ShieldAlert,
   ShieldCheck,
   Siren,
@@ -44,6 +45,7 @@ export const AUDIT_CATEGORY_ICONS: Record<AuditCategory, LucideIcon> = {
   patient: Contact,
   visit: Siren,
   laboratory: FlaskConical,
+  billing: ReceiptText,
 };
 
 export const AUDIT_SEVERITY_TONES: Record<AuditSeverity, BadgeTone> = {

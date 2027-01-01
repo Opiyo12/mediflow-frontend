@@ -18,6 +18,7 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
+import { PaymentHoldChip } from "@/features/facility/billing";
 import { getFormalName } from "@/features/facility/patients";
 import {
   BOARD_REFRESH_MS,
@@ -167,7 +168,9 @@ export function OpdBoardPage() {
             size="sm"
             variant={visit.status === "waiting" ? "primary" : "secondary"}
             onClick={() => ask({ kind: "consult", visit })}
-            disabled={isBusy}
+            // BR-BIL-03: the consultation waits for the cashier.
+            disabled={isBusy || visit.isPaymentHeld}
+            title={visit.isPaymentHeld ? t("billing.heldHint") : undefined}
           >
             {t("opd.startConsultation")}
           </Button>
@@ -375,6 +378,7 @@ function VisitChips({ visit }: { visit: VisitSummary }) {
           {t(`opd.clinic.${visit.clinic}`)}
         </span>
       )}
+      {visit.isPaymentHeld && <PaymentHoldChip />}
       {visit.isFollowUp && (
         <span className={`${chip} bg-info-soft text-info`}>
           {t("opd.visitKind.followUp")}

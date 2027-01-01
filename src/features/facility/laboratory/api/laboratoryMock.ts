@@ -1,3 +1,10 @@
+import {
+  assertPaidIfRequired,
+  cancelChargesFor,
+  createCharge,
+  isPaymentHeld,
+} from "@/features/facility/billing/api/billingMock";
+import { labItemCode } from "@/features/facility/billing/billingRules";
 import { getMrnPrefix } from "@/features/facility/patients/api/patientsMock";
 import type { Patient } from "@/features/facility/patients/types";
 import { isOpen } from "@/features/facility/visits/triageRules";
@@ -102,10 +109,16 @@ function present(
   canSeeUnreleased: boolean,
 ): LabOrderSummary {
   const hideResults = order.status === "resulted" && !canSeeUnreleased;
+  const visit = database.visits.find((item) => item.id === order.visitId);
   return {
     ...order,
     results: hideResults ? [] : order.results,
     patient: patientOf(database, order),
+    // BR-BIL-03: the specimen waits for payment at the cashier.
+    isPaymentHeld:
+      order.status === "ordered" &&
+      !!visit &&
+      isPaymentHeld(database, visit, { kind: "lab_order", id: order.id }),
   };
 }
 
@@ -304,6 +317,15 @@ async function orderTests(
     updatedAt: now,
   }));
   database.labOrders.push(...orders);
+  // BR-BIL-01: each test is charged when it is ordered.
+  for (const order of orders) {
+    createCharge(database, {
+      visit,
+      patient,
+      itemCode: labItemCode(order.testCode),
+      source: { kind: "lab_order", id: order.id },
+    });
+  }
   recordEvent(database, {
     category: "laboratory",
     action: "lab.order",
@@ -345,6 +367,13 @@ async function cancelOrder(
     cancelReason: reason.trim(),
     updatedAt: now,
   });
+  // BR-BIL-05: unpaid -> void; already paid -> refund due.
+  cancelChargesFor(
+    database,
+    { kind: "lab_order", id: order.id },
+    reason.trim(),
+    account.fullName,
+  );
   recordEvent(database, {
     category: "laboratory",
     action: "lab.cancel",
@@ -389,6 +418,9 @@ async function collectSpecimen(
   const order = findOwnOrder(database, facility.id, orderId);
   assertStatus(order, "ordered");
   assertSameVersion(order, expectedUpdatedAt);
+  // BR-BIL-03: when the facility asks for payment first.
+  const visit = database.visits.find((item) => item.id === order.visitId)!;
+  assertPaidIfRequired(database, visit, { kind: "lab_order", id: order.id });
   const now = new Date().toISOString();
   Object.assign(order, {
     status: "collected",
@@ -637,6 +669,12 @@ export function cancelUncollectedOrders(
       cancelReason: "Visit closed before the specimen was taken",
       updatedAt: now,
     });
+    cancelChargesFor(
+      database,
+      { kind: "lab_order", id: order.id },
+      "Visit closed before the specimen was taken",
+      by,
+    );
   }
   if (waiting.length > 0) {
     recordEvent(database, {

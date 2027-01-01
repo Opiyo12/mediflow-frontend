@@ -9,6 +9,12 @@ import {
   ProtectedRoute,
 } from "@/features/auth";
 import { FacilityDashboardPage } from "@/features/facility/dashboard";
+import {
+  BillPage,
+  CashierPage,
+  PriceListPage,
+  ShiftsPage,
+} from "@/features/facility/billing";
 import { EmergencyBoardPage } from "@/features/facility/emergency";
 import { LabOrderPage, LabWorklistPage } from "@/features/facility/laboratory";
 import { FacilityModulePage } from "@/features/facility/module-pages";
@@ -251,6 +257,42 @@ export const router = createBrowserRouter([
                     module="laboratory"
                   >
                     <LabOrderPage />
+                  </RequirePermission>
+                ),
+              },
+              // Billing (a core module)
+              {
+                path: ROUTES.billing,
+                element: (
+                  <RequirePermission permission="billing.view" module="billing">
+                    <CashierPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.billingBill,
+                element: (
+                  <RequirePermission permission="billing.view" module="billing">
+                    <BillPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.billingPrices,
+                element: (
+                  <RequirePermission permission="billing.view" module="billing">
+                    <PriceListPage />
+                  </RequirePermission>
+                ),
+              },
+              {
+                path: ROUTES.billingShifts,
+                element: (
+                  <RequirePermission
+                    permission="billing.approve"
+                    module="billing"
+                  >
+                    <ShiftsPage />
                   </RequirePermission>
                 ),
               },

@@ -50,6 +50,13 @@ export const ROUTES = {
   laboratory: "/laboratory",
   /** One test order: specimen, results, verification. */
   labOrder: "/laboratory/orders/:orderId",
+  /** The cashier's desk: shift, patients waiting to pay, refunds, receipts. */
+  billing: "/billing",
+  /** One visit's bill. */
+  billingBill: "/billing/visits/:visitId",
+  billingPrices: "/billing/prices",
+  /** Every cashier shift (supervisors). */
+  billingShifts: "/billing/shifts",
   facilitySettings: "/settings",
   /** One module's pages, e.g. "/modules/pharmacy". */
   facilityModule: "/modules/:moduleKey",

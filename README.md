@@ -22,6 +22,7 @@ Demo logins (mock API only, password `password123`):
 | `admin@sunrise.test` | Facility Admin of a **suspended** facility (sign-in is blocked) |
 | `admin@oldtown.test` | Facility Admin of a **closed / archived** facility (sign-in is blocked) |
 | `lab@riverside.test`, `labhead@riverside.test` | Two Lab Technicians of Riverside: one enters results, the other verifies |
+| `cashier@riverside.test` | Riverside's Cashier: opens the cash shift, takes payments, pays out approved refunds |
 
 All demo accounts are listed on the login page.
 
@@ -454,6 +455,62 @@ cancelled by and at, self-verified flag), `lab_specimens` (accession number, uni
 rejected with reason), `lab_results` (parameter, value, flag, reference range used), `lab_critical_calls` and
 `lab_corrections` (previous values, reason, by and at); `facilities` gains `lab_allows_self_verification`.
 
+### Billing: charges, cashier, receipts, refunds, cash shifts
+
+The **Billing** module (core; role needs `billing.view`) opens `/billing`. It is built for money control: nothing a
+patient receives goes unbilled, nothing is held back or handed out unpaid by mistake, every shilling in or out has a
+numbered receipt, and every cashier shift is counted. Rules BR-BIL-01..12 are in
+`src/features/facility/billing/billingRules.ts`; the screens check them and the server checks them again.
+
+| Who (default roles) | Can |
+|---|---|
+| Cashier (`billing.view`, `billing.create`) | open / close own cash shift, take payments, print receipts, pay out approved refunds |
+| Facility Admin (all, incl. `billing.edit`, `billing.approve`) | set prices, waive charges, approve refunds, see every shift |
+| Receptionist (`billing.view`) | see bills and the price list |
+
+- **Charges are automatic** (BR-BIL-01): the OPD consultation (new or follow-up) at check-in, the emergency attendance
+  when the visit starts, each laboratory test when ordered. Priced from the facility's **price list** at that moment;
+  a later price change doesn't touch existing charges. An item with no price is still charged (0), flagged and audited.
+- **Who pays** (BR-BIL-02): a cash visit -> the patient. Insurance or company -> **on account**, up to the facility's
+  limit per visit; above it the patient pays.
+- **Payment rule** (BR-BIL-03, Settings -> Billing, chosen by each facility):
+  - *Before each service* (default): a cash patient's consultation can't start, and a specimen can't be collected,
+    until the charge is paid. The OPD board and the lab show **Awaiting payment**.
+  - *At the end of the visit*: care is never held up; unpaid bills wait at the cashier.
+  - Either way, emergency care is never held up (billing deferred) and insured patients run on account.
+- **Cashier** (BR-BIL-04, 08): open the **shift** with the float, take **payments** for whole charges of one visit:
+  cash (change shown), mobile money or card (transaction code required). Every payment has a **receipt number**
+  (`RGH-R-2026-00001`) and a till-roll receipt to print. **Closing the shift**: count the cash; expected = float +
+  cash in - cash refunded; a difference needs a note, is kept, and is shown to management (`/billing/shifts`).
+- **Cancelled services** (BR-BIL-05): unpaid -> void; already paid -> **refund due**. A patient who left without
+  being seen isn't charged for the consultation.
+- **Waivers and refunds** (BR-BIL-06, 07): a supervisor (`billing.approve`) waives an unpaid charge or approves a
+  refund, with a reason (10+ characters). The refund is then paid out by **a different person** (a cashier, in an
+  open shift) and gets its own number (`RGH-RF-2026-00001`).
+- **Prices** (BR-BIL-09, `/billing/prices`): management only (`billing.edit`); cashiers can read them. Every change is
+  audited with the old and new price.
+- **Privacy:** the Audit Logs carry receipt, refund and visit numbers and amounts, never patient names.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/billing/queue` | visits waiting to pay, refunds due, today's receipts |
+| GET | `/billing/visits/:id` | the visit's bill: charges, payments, refunds, totals |
+| POST | `/billing/visits/:id/payments` | `chargeIds`, `method`, `reference`, `tendered` |
+| GET / POST | `/billing/shifts` | every shift (`billing.approve`) / open a shift: `openingFloat` |
+| GET | `/billing/shifts/mine` | the caller's open shift |
+| POST | `/billing/shifts/:id/close` | `countedCash`, `note`, `expectedUpdatedAt` |
+| POST | `/billing/charges/:id/waive` | `reason` |
+| POST | `/billing/charges/:id/refund-approval` | `reason` |
+| POST | `/billing/charges/:id/refund` | `method`, `reference` |
+| GET / PUT | `/billing/prices`, `/billing/prices/:code` | the price list / `price` |
+| PUT | `/facility/billing-settings` | `currency`, `paymentRule`, `accountLimitPerVisit` (`settings.edit`) |
+
+Database changes for the backend: tables `price_items` (facility, code, price, changed by/at), `charges` (visit,
+patient, item, source service, amount, payer self/account, status, reasons), `payments` (receipt number unique per
+facility, method, reference, tendered, shift, cashier), `refunds` (number, charge, approver, paid out by, shift) and
+`cash_shifts` (cashier, float, expected, counted, difference, note); `facilities` gains `currency`, `payment_rule`,
+`account_limit_per_visit`. Amounts are whole units of the facility's currency.
+
 ### Settings: facility profile (Facility Admin)
 
 **Administration → Settings** (`/settings`, role needs `settings.view`) shows the facility's details and its
@@ -481,7 +538,7 @@ features/<module>/api/
 
 - All real requests go through `apiRequest()` in `src/lib/apiClient.ts`.
 - The mock database (`src/mocks/`) is saved in the browser, so data you create survives a refresh.
-  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v16")` in the browser console.
+  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v18")` in the browser console.
 - Settings are read from `src/config/env.ts`, never from `import.meta.env` directly.
 - Values in `.env` files are visible in the browser, so never put secrets there.
 
@@ -562,6 +619,7 @@ src/
 │       ├── emergency/       Emergency board, quick registration, close visit
 │       ├── opd/             OPD waiting list, check-in, consultation (diagnoses, allergy check, addenda)
 │       ├── laboratory/      Lab worklist, order page (specimen, results, verification), test catalogue + rules
+│       ├── billing/         Cashier desk, bills, receipts, refunds, cash shifts, price list + rules
 │       ├── settings/        Facility profile and logo (Settings)
 │       └── module-pages/    The page of each module (/modules/:moduleKey) until it is built
 ├── i18n/                    Languages (English / French): translations/en|fr/<area>.ts, useTranslation()
@@ -595,7 +653,7 @@ Inside a module (example: `features/super-admin/facilities/`):
 | Who | Home | Example |
 |---|---|---|
 | Super admin | `/platform` | `/platform/facilities/fac-riverside?tab=staff` |
-| Facility staff | `/dashboard` | `/patients`, `/emergency`, `/opd`, `/opd/visits/vis-r3/consultation`, `/laboratory`, `/staff`, `/modules/pharmacy` |
+| Facility staff | `/dashboard` | `/patients`, `/emergency`, `/opd`, `/opd/visits/vis-r3/consultation`, `/laboratory`, `/billing`, `/staff`, `/modules/pharmacy` |
 
 `/` sends every signed-in user to their own home. Opening the other side's pages also sends you home.
 

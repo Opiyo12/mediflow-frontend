@@ -179,6 +179,8 @@ export interface LabOrder {
 
 /** An order with the patient, for the worklist and the order page. */
 export interface LabOrderSummary extends LabOrder {
+  /** The specimen waits for payment at the cashier (BR-BIL-03). */
+  isPaymentHeld: boolean;
   patient: Patient;
 }
 

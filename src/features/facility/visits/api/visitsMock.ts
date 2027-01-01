@@ -12,6 +12,12 @@ import type {
   AllergyStatus,
   Patient,
 } from "@/features/facility/patients/types";
+import {
+  assertPaidIfRequired,
+  cancelChargesFor,
+  createCharge,
+  isPaymentHeld,
+} from "@/features/facility/billing/api/billingMock";
 import { dateOfBirthFromAge } from "@/features/facility/patients/utils/age";
 import { ApiError } from "@/lib/errors";
 import { recordEvent } from "@/mocks/auditLog";
@@ -274,6 +280,10 @@ function summarise(database: MockDatabase, visit: Visit): VisitSummary {
     ...visit,
     patient: database.patients.find((item) => item.id === visit.patientId)!,
     latestTriage: latestTriageOf(database, visit.id),
+    // BR-BIL-03: the consultation waits for the cashier.
+    isPaymentHeld:
+      visit.type === "outpatient" &&
+      isPaymentHeld(database, visit, { kind: "visit", id: visit.id }),
   };
 }
 
@@ -312,6 +322,13 @@ function createEmergencyVisit(
     updatedAt: now,
   };
   database.visits.push(visit);
+  // BR-BIL-01: the emergency attendance is charged (paid later: deferred).
+  createCharge(database, {
+    visit,
+    patient,
+    itemCode: "EMERGENCY",
+    source: { kind: "visit", id: visit.id },
+  });
 
   recordEvent(database, {
     category: "visit",
@@ -642,6 +659,15 @@ async function closeVisit(
   });
   // BR-LAB-12: tests still waiting for a specimen won't be done now.
   cancelUncollectedOrders(database, visit, account.fullName);
+  // BR-BIL-05: a patient who left without being seen isn't charged for it.
+  if (input.outcome === "left_without_being_seen") {
+    cancelChargesFor(
+      database,
+      { kind: "visit", id: visit.id },
+      "Left without being seen",
+      account.fullName,
+    );
+  }
   writeMockDb(database);
   return summarise(database, visit);
 }
@@ -767,6 +793,13 @@ async function checkIn(
     updatedAt: now,
   };
   database.visits.push(visit);
+  // BR-BIL-01: the consultation is charged at check-in.
+  createCharge(database, {
+    visit,
+    patient,
+    itemCode: visit.isFollowUp ? "CONSULT_FOLLOWUP" : "CONSULT_NEW",
+    source: { kind: "visit", id: visit.id },
+  });
   recordEvent(database, {
     category: "visit",
     action: "visit.check_in",
@@ -864,6 +897,8 @@ async function startConsultation(
     );
   }
   assertSameVersion(visit, expectedUpdatedAt);
+  // BR-BIL-03: when the facility asks for payment first.
+  assertPaidIfRequired(database, visit, { kind: "visit", id: visit.id });
 
   const now = new Date().toISOString();
   const wasTriaged = visit.acuity !== null;

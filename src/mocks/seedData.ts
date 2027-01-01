@@ -9,6 +9,11 @@ import type {
 import { DEFAULT_ROLES } from "@/features/roles/defaultRoles";
 import type { MockDatabase } from "./mockDb";
 import { RIVERSIDE_LOGO } from "./seedLogos";
+import {
+  SEED_CASH_SHIFTS,
+  SEED_CHARGES,
+  SEED_PRICE_ITEMS,
+} from "./seedBilling";
 import { SEED_LAB_ORDERS } from "./seedLabOrders";
 import { SEED_PATIENTS } from "./seedPatients";
 import { SEED_TRIAGE, SEED_VISITS } from "./seedVisits";
@@ -178,6 +183,17 @@ export const SEED_DATA: MockDatabase = {
       createdAt: "2026-12-01T08:00:00.000Z",
       password: DEMO_PASSWORD,
     },
+    // Riverside's cashier: takes payments, closes the cash shift.
+    {
+      id: "acc-13",
+      fullName: "Peter Otieno",
+      email: "cashier@riverside.test",
+      isSuperAdmin: false,
+      isLocked: false,
+      lastSignInAt: "2026-12-24T07:00:00.000Z",
+      createdAt: "2026-12-01T08:00:00.000Z",
+      password: DEMO_PASSWORD,
+    },
   ],
 
   /* ---------- Memberships: who works where, with which role ---------- */
@@ -208,6 +224,7 @@ export const SEED_DATA: MockDatabase = {
       "lab_technician",
       "2026-12-01",
     ),
+    membership("mem-14", "acc-13", "fac-riverside", "cashier", "2026-12-01"),
     // Hillcrest Medical Centre
     membership(
       "mem-5",
@@ -248,6 +265,11 @@ export const SEED_DATA: MockDatabase = {
       registrationNumber: "MOH-HSP-2019-0412",
       logoUrl: RIVERSIDE_LOGO,
       labAllowsSelfVerification: false,
+      billing: {
+        currency: "UGX",
+        paymentRule: "before_service",
+        accountLimitPerVisit: 0,
+      },
       type: "hospital",
       phone: "0700 100 200",
       email: "info@riverside.test",
@@ -255,7 +277,7 @@ export const SEED_DATA: MockDatabase = {
         street: "12 River Road",
         city: "Riverside",
         region: "Central District",
-        country: "Kenya",
+        country: "Uganda",
       },
       status: "active",
       modules: [
@@ -296,6 +318,11 @@ export const SEED_DATA: MockDatabase = {
       registrationNumber: "MOH-MC-2021-1187",
       logoUrl: "",
       labAllowsSelfVerification: false,
+      billing: {
+        currency: "UGX",
+        paymentRule: "before_service",
+        accountLimitPerVisit: 0,
+      },
       type: "medical_center",
       phone: "0700 300 400",
       email: "info@hillcrest.test",
@@ -303,7 +330,7 @@ export const SEED_DATA: MockDatabase = {
         street: "4 Hill Street",
         city: "Hillcrest",
         region: "North District",
-        country: "Kenya",
+        country: "Uganda",
       },
       status: "active",
       modules: ["registration", "queue", "opd", "pharmacy", "billing"],
@@ -323,6 +350,11 @@ export const SEED_DATA: MockDatabase = {
       registrationNumber: "MOH-CLN-2022-0098",
       logoUrl: "",
       labAllowsSelfVerification: false,
+      billing: {
+        currency: "UGX",
+        paymentRule: "before_service",
+        accountLimitPerVisit: 0,
+      },
       type: "clinic",
       phone: "0700 500 600",
       email: "info@sunrise.test",
@@ -330,7 +362,7 @@ export const SEED_DATA: MockDatabase = {
         street: "88 Lake Avenue",
         city: "Lakeside",
         region: "West District",
-        country: "Kenya",
+        country: "Uganda",
       },
       status: "suspended",
       modules: ["registration", "opd", "pharmacy"],
@@ -350,6 +382,11 @@ export const SEED_DATA: MockDatabase = {
       registrationNumber: "MOH-HC-2026-0311",
       logoUrl: "",
       labAllowsSelfVerification: false,
+      billing: {
+        currency: "UGX",
+        paymentRule: "before_service",
+        accountLimitPerVisit: 0,
+      },
       type: "medical_center",
       phone: "0700 700 800",
       email: "info@lakeview.test",
@@ -357,7 +394,7 @@ export const SEED_DATA: MockDatabase = {
         street: "3 Shore Lane",
         city: "Lakeview",
         region: "West District",
-        country: "Kenya",
+        country: "Uganda",
       },
       status: "pending",
       modules: ["registration", "queue", "opd", "maternity"],
@@ -377,6 +414,11 @@ export const SEED_DATA: MockDatabase = {
       registrationNumber: "MOH-CLN-2018-0050",
       logoUrl: "",
       labAllowsSelfVerification: false,
+      billing: {
+        currency: "UGX",
+        paymentRule: "before_service",
+        accountLimitPerVisit: 0,
+      },
       type: "clinic",
       phone: "0700 900 100",
       email: "info@oldtown.test",
@@ -384,7 +426,7 @@ export const SEED_DATA: MockDatabase = {
         street: "1 Market Square",
         city: "Old Town",
         region: "South District",
-        country: "Kenya",
+        country: "Uganda",
       },
       status: "closed",
       modules: ["registration", "opd"],
@@ -462,6 +504,13 @@ export const SEED_DATA: MockDatabase = {
   triageAssessments: SEED_TRIAGE,
   consultations: [],
   labOrders: SEED_LAB_ORDERS,
+
+  /* ---------- Billing (see seedBilling.ts) ---------- */
+  priceItems: SEED_PRICE_ITEMS,
+  charges: SEED_CHARGES,
+  billPayments: [],
+  refunds: [],
+  cashShifts: SEED_CASH_SHIFTS,
 
   /* ---------- Audit log: every important change, platform-wide ---------- */
   // Each facility's Activity tab shows the entries with its facilityId.

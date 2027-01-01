@@ -100,7 +100,7 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.field.idType": "Pièce d'identité",
   "patients.field.idNumber": "Numéro de pièce",
   "patients.field.nationality": "Nationalité",
-  "patients.field.nationalityPlaceholder": "ex. Kényane",
+  "patients.field.nationalityPlaceholder": "ex. Ougandaise",
   "patients.field.occupation": "Profession",
   "patients.field.phone": "Téléphone",
   "patients.field.alternativePhone": "Autre téléphone",

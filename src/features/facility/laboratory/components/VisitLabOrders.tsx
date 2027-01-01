@@ -10,6 +10,7 @@ import { laboratoryApi } from "../api/laboratoryApi";
 import { useLabText } from "../hooks/useLabText";
 import { isPending } from "../labRules";
 import type { LabOrderSummary } from "../types";
+import { PaymentHoldChip } from "@/features/facility/billing/components/ChargeStatusBadge";
 import { CancelOrderDialog } from "./CancelOrderDialog";
 import { LabStatusBadge, PriorityBadge } from "./LabBadges";
 import { OrderTestsDialog } from "./OrderTestsDialog";
@@ -116,6 +117,7 @@ export function VisitLabOrders({
                 </span>
                 <PriorityBadge priority={order.priority} />
                 <LabStatusBadge order={order} />
+                {order.isPaymentHeld && <PaymentHoldChip />}
                 <span className="text-xs text-fg-muted">
                   {formatDateTimeIn(order.orderedAt, language)} ·{" "}
                   {order.orderedBy}

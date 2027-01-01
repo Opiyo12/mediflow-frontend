@@ -379,6 +379,14 @@ async function mergePatient(
       order.updatedAt = now;
     }
   }
+  // Billing follows the patient too: charges, receipts and refunds.
+  for (const record of [
+    ...database.charges,
+    ...database.billPayments,
+    ...database.refunds,
+  ]) {
+    if (record.patientId === source.id) record.patientId = target.id;
+  }
 
   // Allergies found in the emergency department must not be lost.
   if (source.allergyStatus === "known") {

@@ -12,6 +12,7 @@ export const BUILT_MODULES: ModuleKey[] = [
   "emergency",
   "opd",
   "laboratory",
+  "billing",
 ];
 
 export function isModuleBuilt(key: ModuleKey): boolean {

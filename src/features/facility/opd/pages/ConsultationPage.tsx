@@ -88,6 +88,7 @@ export function ConsultationPage() {
             canStart={canWrite && isOutpatient && isOpen(visit)}
             isClosed={!isOpen(visit)}
             isTriaged={visit.acuity !== null}
+            isPaymentHeld={visit.isPaymentHeld}
             onStarted={reload}
           />
         )}
@@ -131,6 +132,7 @@ function NotStarted({
   canStart,
   isClosed,
   isTriaged,
+  isPaymentHeld,
   onStarted,
 }: {
   visitId: string;
@@ -138,6 +140,8 @@ function NotStarted({
   canStart: boolean;
   isClosed: boolean;
   isTriaged: boolean;
+  /** BR-BIL-03: waiting for the cashier. */
+  isPaymentHeld: boolean;
   onStarted: () => void;
 }) {
   const { t } = useTranslation();
@@ -172,9 +176,16 @@ function NotStarted({
         {canStart && !isTriaged && (
           <Alert variant="warning">{t("opd.consultation.notTriaged")}</Alert>
         )}
+        {canStart && isPaymentHeld && (
+          <Alert variant="warning">{t("billing.heldHint")}</Alert>
+        )}
         {error && <Alert variant="error">{error}</Alert>}
         {canStart && (
-          <Button onClick={start} isLoading={isStarting}>
+          <Button
+            onClick={start}
+            isLoading={isStarting}
+            disabled={isPaymentHeld}
+          >
             <Stethoscope className="size-4" aria-hidden="true" />
             {t("opd.startConsultation")}
           </Button>
