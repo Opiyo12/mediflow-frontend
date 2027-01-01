@@ -1,6 +1,6 @@
 /* Patient registration on the facility side: find, register and update patients. */
 export { patientsApi } from "./api/patientsApi";
-export { PatientBanner } from "./components/PatientBanner";
+export { BannerChip, PatientBanner } from "./components/PatientBanner";
 export { PatientCard } from "./components/PatientCard";
 export { PatientPicker } from "./components/PatientPicker";
 export { usePatientText } from "./hooks/usePatientText";

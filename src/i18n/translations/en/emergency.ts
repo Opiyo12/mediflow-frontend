@@ -146,6 +146,35 @@ export const emergencyEn = {
   "triage.urgent.majorBurn": "Burn over 20%, face, or electrical",
   "triage.urgent.poisoning": "Poisoning or overdose",
   "triage.urgent.pregnancyProblem": "Pregnant with pain, bleeding or injury",
+
+  // Pregnancy status (BR-PRG), asked in private at triage or consultation
+  "pregnancy.title": "Pregnancy status",
+  "pregnancy.hint":
+    "Ask in private. Needed for safe drugs and X-rays. Required for GREEN or YELLOW.",
+  "pregnancy.hintConsultation":
+    "Ask in private. Needed before signing, for safe prescribing.",
+  "pregnancy.status.pregnant": "Pregnant",
+  "pregnancy.status.not_pregnant": "Not pregnant",
+  "pregnancy.status.unsure": "Unsure / not tested",
+  "pregnancy.status.breastfeeding": "Breastfeeding",
+  "pregnancy.weeks": "Weeks of pregnancy",
+  "pregnancy.weeksHint": "Optional, from the last period or a scan",
+  "pregnancy.chip.pregnant": "Pregnant",
+  "pregnancy.chip.pregnantWeeks": "Pregnant, ~{weeks} weeks",
+  "pregnancy.chip.not_pregnant": "Not pregnant",
+  "pregnancy.chip.unsure": "Pregnancy: unsure",
+  "pregnancy.chip.breastfeeding": "Breastfeeding",
+  "pregnancy.chip.missing": "Pregnancy status not recorded",
+  "pregnancy.record": "Record pregnancy status",
+  "pregnancy.update": "Update",
+  "pregnancy.save": "Save for this visit",
+  "pregnancy.rule.required":
+    "Record the pregnancy status (choose \"Unsure\" if she doesn't know).",
+  "pregnancy.rule.weeks": "Weeks of pregnancy: a whole number from 1 to 44.",
+  "pregnancy.rule.weeksOnlyPregnant":
+    "Weeks of pregnancy go only with \"Pregnant\".",
+  "pregnancy.error.notApplicable":
+    "Pregnancy status is only recorded for female patients aged 10 to 55.",
   "triage.urgent.threatenedLimb": "Threatened limb (cold, pale, no pulse)",
   "triage.vital.systolic": "Systolic BP",
   "triage.vital.diastolic": "Diastolic BP",

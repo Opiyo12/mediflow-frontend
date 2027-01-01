@@ -49,6 +49,7 @@ import {
   isOpen,
   suggestAcuity,
 } from "../triageRules";
+import { checkPregnancy, needsPregnancyStatus } from "../pregnancyRules";
 import {
   ADDENDUM_MIN_LENGTH,
   checkConsultationDraft,
@@ -61,6 +62,8 @@ import type {
   CloseVisitInput,
   Consultation,
   ConsultationInput,
+  PregnancyInput,
+  PregnancyStatus,
   QuickRegistrationInput,
   StartVisitInput,
   TriageAssessment,
@@ -319,6 +322,7 @@ function createEmergencyVisit(
     isFollowUp: false,
     visitPayer: null,
     followUpDate: null,
+    pregnancy: null,
     updatedAt: now,
   };
   database.visits.push(visit);
@@ -515,17 +519,24 @@ async function recordTriage(
   assertOpen(visit);
   assertSameVersion(visit, expectedUpdatedAt);
 
-  const issues = checkTriageInput(input);
+  const patient = findOwnPatient(database, facility.id, visit.patientId);
+  const needsPregnancy = needsPregnancyStatus(patient);
+  const issues = checkTriageInput(input, needsPregnancy);
   if (issues.length > 0) {
     throw new Error(getTriageIssueText(issues[0], englishText));
   }
   // Never trust a score sent by the browser: work it out again.
   const suggestion = suggestAcuity(input);
   const now = new Date().toISOString();
+  // BR-PRG-01: only asked for women aged 10-55; anything else is dropped.
+  const pregnancy = needsPregnancy
+    ? input.pregnancy
+    : { status: "" as const, weeks: null };
   const assessment: TriageAssessment = {
     ...input,
     chiefComplaint: input.chiefComplaint.trim(),
     overrideReason: input.overrideReason.trim(),
+    pregnancy,
     id: createId("tri"),
     visitId: visit.id,
     facilityId: facility.id,
@@ -543,6 +554,15 @@ async function recordTriage(
     status: visit.status === "awaiting_triage" ? "waiting" : visit.status,
     updatedAt: now,
   });
+  // BR-PRG-02: the latest answer is the visit's pregnancy status.
+  if (pregnancy.status !== "") {
+    visit.pregnancy = {
+      status: pregnancy.status,
+      weeks: pregnancy.weeks,
+      recordedAt: now,
+      recordedBy: account.fullName,
+    };
+  }
 
   const isBelow =
     acuityRank(input.acuity) > acuityRank(suggestion.suggestedAcuity);
@@ -790,6 +810,7 @@ async function checkIn(
         payer.category === "insurance" ? payer.memberNumber.trim() : "",
     },
     followUpDate: null,
+    pregnancy: null,
     updatedAt: now,
   };
   database.visits.push(visit);
@@ -1000,7 +1021,11 @@ async function signConsultation(
     expectedUpdatedAt,
   );
   const patient = findOwnPatient(database, facility.id, visit.patientId);
-  const issue = checkConsultationForSigning(input, patient.allergyStatus)[0];
+  const issue = checkConsultationForSigning(
+    input,
+    patient.allergyStatus,
+    needsPregnancyStatus(patient) && visit.pregnancy === null,
+  )[0];
   if (issue) throw new Error(englishText(issue.message, issue.values));
   // BR-LAB-13: results still to come need the clinician's confirmation.
   const pending = countPendingOrders(database, visit.id);
@@ -1123,7 +1148,55 @@ async function recordAllergies(
   return patient;
 }
 
+/**
+ * BR-PRG-02, 04: the clinician records the visit's pregnancy status during
+ * the consultation (needs opd.approve). Returns the updated visit.
+ */
+async function recordPregnancy(
+  visitId: string,
+  input: PregnancyInput,
+  expectedUpdatedAt: string,
+): Promise<Visit> {
+  await fakeNetworkDelay(300);
+  const database = readMockDb();
+  const { facility, account, role, visit } = requireVisitPermission(
+    database,
+    visitId,
+    "view",
+  );
+  if (!roleCan(role, "opd.approve")) {
+    throw new Error("Your role doesn't allow this.");
+  }
+  assertOpen(visit);
+  assertSameVersion(visit, expectedUpdatedAt);
+  const patient = findOwnPatient(database, facility.id, visit.patientId);
+  if (!needsPregnancyStatus(patient)) {
+    throw new Error(englishText("pregnancy.error.notApplicable"));
+  }
+  const problem = checkPregnancy(input, true);
+  if (problem) throw new Error(englishText(problem));
+
+  const now = new Date().toISOString();
+  visit.pregnancy = {
+    status: input.status as PregnancyStatus,
+    weeks: input.weeks,
+    recordedAt: now,
+    recordedBy: account.fullName,
+  };
+  visit.updatedAt = now;
+  // BR-PRG-06: never the answer itself.
+  recordEvent(database, {
+    category: "visit",
+    action: "visit.pregnancy",
+    message: `Pregnancy status recorded for ${visit.visitNumber}`,
+    facilityId: facility.id,
+  });
+  writeMockDb(database);
+  return visit;
+}
+
 export const visitsMock = {
+  recordPregnancy,
   getEmergencyBoard,
   quickRegister,
   startEmergencyVisit,

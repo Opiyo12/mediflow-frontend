@@ -17,6 +17,9 @@ import {
 import { getAge, PatientBanner } from "@/features/facility/patients";
 import { visitsApi } from "../api/visitsApi";
 import { AcuityBadge } from "../components/AcuityBadge";
+import { PregnancyChip } from "../components/PregnancyChip";
+import { PregnancyFields } from "../components/PregnancyFields";
+import { needsPregnancyStatus } from "../pregnancyRules";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/cn";
@@ -91,7 +94,12 @@ export function TriagePage() {
         backLink={backLink}
       />
       <div className="space-y-6">
-        <PatientBanner patient={visit.patient} />
+        <PatientBanner
+          patient={visit.patient}
+          visitChips={
+            <PregnancyChip patient={visit.patient} pregnancy={visit.pregnancy} />
+          }
+        />
         {/* Opened from the wrong department (e.g. transferred meanwhile). */}
         {(visit.type === "outpatient") !== isOpd ? (
           <Alert variant="info">{t("opd.triage.otherDepartment")}</Alert>
@@ -119,12 +127,16 @@ function TriageForm({
   const { patient } = visit;
   const isChild =
     patient.dateOfBirth !== "" && getAge(patient.dateOfBirth) < ADULT_TEWS_AGE;
-  const [initial] = useState(() =>
-    emptyTriageForm(
+  const needsPregnancy = needsPregnancyStatus(patient);
+  const [initial] = useState((): TriageFormValues => ({
+    ...emptyTriageForm(
       visit.latestTriage?.chiefComplaint || visit.reasonForVisit,
       isChild ? "child" : "adult",
     ),
-  );
+    // Re-triage: start from the answer already given at this visit.
+    pregnancyStatus: visit.pregnancy?.status ?? "",
+    pregnancyWeeks: visit.pregnancy?.weeks?.toString() ?? "",
+  }));
   const [values, setValues] = useState<TriageFormValues>(initial);
   const [errors, setErrors] = useState<Partial<Record<TriageField, string>>>(
     {},
@@ -165,7 +177,7 @@ function TriageForm({
     event.preventDefault();
     if (isSaving) return;
     const found: Partial<Record<TriageField, string>> = {};
-    for (const issue of checkTriageInput(input)) {
+    for (const issue of checkTriageInput(input, needsPregnancy)) {
       found[issue.field] ??= getTriageIssueText(issue, t);
     }
     setErrors(found);
@@ -249,6 +261,28 @@ function TriageForm({
               </div>
             </div>
           </Card>
+
+          {needsPregnancy && (
+            <Card>
+              <PregnancyFields
+                id="triage-pregnancy"
+                status={values.pregnancyStatus}
+                weeks={values.pregnancyWeeks}
+                onChange={(patch) =>
+                  change({
+                    ...(patch.status !== undefined && {
+                      pregnancyStatus: patch.status,
+                    }),
+                    ...(patch.weeks !== undefined && {
+                      pregnancyWeeks: patch.weeks,
+                    }),
+                  })
+                }
+                hint={t("pregnancy.hint")}
+                error={errors.pregnancy}
+              />
+            </Card>
+          )}
 
           <Card
             title={t("triage.section.emergencySigns")}

@@ -1,4 +1,5 @@
 import type { TranslationKey, TranslationValues } from "@/i18n";
+import { checkPregnancy } from "./pregnancyRules";
 import type { Acuity, TriageInput, Visit, VisitStatus, Vitals } from "./types";
 
 /*
@@ -269,7 +270,7 @@ export function suggestAcuity(
 /* ---------------- Checking an assessment ---------------- */
 
 export type TriageField =
-  keyof Vitals | "chiefComplaint" | "acuity" | "overrideReason";
+  keyof Vitals | "chiefComplaint" | "acuity" | "overrideReason" | "pregnancy";
 
 export interface TriageIssue {
   field: TriageField;
@@ -293,10 +294,25 @@ export const VITAL_RANGES: Record<
   painScore: { min: 0, max: 10 },
 };
 
-/** Every rule an assessment must meet (BR-TRI-02 to 06). */
-export function checkTriageInput(input: TriageInput): TriageIssue[] {
+/**
+ * Every rule an assessment must meet (BR-TRI-02 to 06, BR-PRG-03).
+ * `needsPregnancy`: the patient is a woman aged 10-55 (BR-PRG-01).
+ */
+export function checkTriageInput(
+  input: TriageInput,
+  needsPregnancy = false,
+): TriageIssue[] {
   const issues: TriageIssue[] = [];
   const { vitals } = input;
+
+  // BR-PRG-03: GREEN or YELLOW needs it; ORANGE and RED may skip it.
+  const pregnancyIssue = checkPregnancy(
+    input.pregnancy,
+    needsPregnancy && (input.acuity === "green" || input.acuity === "yellow"),
+  );
+  if (pregnancyIssue) {
+    issues.push({ field: "pregnancy", message: pregnancyIssue });
+  }
 
   // BR-TRI-02
   const complaint = input.chiefComplaint.trim();

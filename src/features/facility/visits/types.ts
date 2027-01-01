@@ -94,6 +94,28 @@ export interface Vitals {
   mobility: Mobility | null;
 }
 
+/**
+ * Pregnancy status for one visit (BR-PRG-02, see ../pregnancyRules.ts).
+ * "unsure" is a real answer ("not tested / doesn't know"), shown as a caution.
+ */
+export type PregnancyStatus =
+  "pregnant" | "not_pregnant" | "unsure" | "breastfeeding";
+
+/** What is sent: "" = not asked (allowed only when not required). */
+export interface PregnancyInput {
+  status: PregnancyStatus | "";
+  /** Weeks of pregnancy, only for "pregnant"; null = not known. */
+  weeks: number | null;
+}
+
+/** The pregnancy status kept on the visit, with who recorded it and when. */
+export interface PregnancyRecord {
+  status: PregnancyStatus;
+  weeks: number | null;
+  recordedAt: string;
+  recordedBy: string;
+}
+
 /** What the triage nurse records. Sent to the server; it works out the rest. */
 export interface TriageInput {
   chiefComplaint: string;
@@ -106,6 +128,8 @@ export interface TriageInput {
   acuity: Acuity;
   /** Needed when the chosen acuity is lower than the suggested one (BR-TRI-06). */
   overrideReason: string;
+  /** BR-PRG-01, 03: asked for women aged 10-55; status "" when not asked. */
+  pregnancy: PregnancyInput;
 }
 
 /** One triage assessment (an encounter). A visit can be re-triaged; all are kept. */
@@ -162,6 +186,8 @@ export interface Visit {
   visitPayer: Patient["payer"] | null;
   /** Set when the patient is asked to come back, "YYYY-MM-DD". */
   followUpDate: string | null;
+  /** This visit's pregnancy status (BR-PRG-02). null = not recorded. */
+  pregnancy: PregnancyRecord | null;
   /** Changes on every save; stops two people overwriting each other. */
   updatedAt: string;
 }

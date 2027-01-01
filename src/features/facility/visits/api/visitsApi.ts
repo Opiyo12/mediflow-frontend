@@ -9,9 +9,11 @@ import type {
   CloseVisitInput,
   Consultation,
   ConsultationInput,
+  PregnancyInput,
   QuickRegistrationInput,
   StartVisitInput,
   TriageInput,
+  Visit,
   VisitDetails,
   VisitSummary,
 } from "../types";
@@ -232,7 +234,23 @@ async function recordAllergies(
   });
 }
 
+/** Records this visit's pregnancy status during a consultation (BR-PRG-04). */
+async function recordPregnancy(
+  visitId: string,
+  input: PregnancyInput,
+  expectedUpdatedAt: string,
+): Promise<Visit> {
+  if (USE_MOCK_API) {
+    return visitsMock.recordPregnancy(visitId, input, expectedUpdatedAt);
+  }
+  return apiRequest<Visit>(`/visits/${visitId}/pregnancy`, {
+    method: "PUT",
+    body: { ...input, expectedUpdatedAt },
+  });
+}
+
 export const visitsApi = {
+  recordPregnancy,
   getEmergencyBoard,
   quickRegister,
   startEmergencyVisit,

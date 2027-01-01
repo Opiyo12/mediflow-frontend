@@ -1,6 +1,9 @@
 /* Visits, triage and consultations: shared by Emergency and Outpatient (OPD). */
 export { visitsApi } from "./api/visitsApi";
 export { AcuityBadge } from "./components/AcuityBadge";
+export { PregnancyChip } from "./components/PregnancyChip";
+export { PregnancyFields } from "./components/PregnancyFields";
+export * from "./pregnancyRules";
 export { VisitRow } from "./components/VisitRow";
 export { useWaitText } from "./hooks/useWaitText";
 export * from "./constants";

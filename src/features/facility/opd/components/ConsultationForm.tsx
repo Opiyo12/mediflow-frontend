@@ -18,6 +18,7 @@ import {
   CONSULTATION_TEXT_MAX_LENGTH,
   daysFromToday,
   FOLLOW_UP_MAX_DAYS,
+  needsPregnancyStatus,
   visitsApi,
 } from "@/features/facility/visits";
 import type {
@@ -33,6 +34,7 @@ import { useWorkspace } from "@/features/facility/workspace";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage, isConflictError } from "@/lib/errors";
 import { AllergyCheck } from "./AllergyCheck";
+import { PregnancyCheck } from "./PregnancyCheck";
 import { DiagnosisPicker } from "./DiagnosisPicker";
 
 const DISPOSITIONS: Disposition[] = ["discharged", "referred", "admitted"];
@@ -87,6 +89,7 @@ export function ConsultationForm({
   const [pendingResults, setPendingResults] = useState(0);
   const [isConfirmingSign, setIsConfirmingSign] = useState(false);
   const hasLab = hasModule("laboratory") && can("laboratory.view");
+  const needsPregnancy = needsPregnancyStatus(visit.patient);
   const onPendingChange = useCallback(
     (count: number) => setPendingResults(count),
     [],
@@ -124,7 +127,11 @@ export function ConsultationForm({
     if (busy) return;
     const issues =
       kind === "sign"
-        ? checkConsultationForSigning(values, visit.patient.allergyStatus)
+        ? checkConsultationForSigning(
+            values,
+            visit.patient.allergyStatus,
+            needsPregnancy && visit.pregnancy === null,
+          )
         : checkConsultationDraft(values);
     if (showIssues(issues)) return;
     // BR-LAB-13: results still to come? Ask first.
@@ -237,6 +244,21 @@ export function ConsultationForm({
             }}
           />
         </Card>
+
+        {needsPregnancy && (
+          <Card title={t("pregnancy.title")}>
+            <PregnancyCheck
+              // A new visit version (status recorded) starts the panel again.
+              key={visit.updatedAt}
+              visit={visit}
+              error={errors.pregnancy}
+              onRecorded={() => {
+                setErrors((current) => ({ ...current, pregnancy: undefined }));
+                onReload();
+              }}
+            />
+          </Card>
+        )}
 
         <Card title={t("opd.field.plan")}>{notes("plan", 4, false, true)}</Card>
 

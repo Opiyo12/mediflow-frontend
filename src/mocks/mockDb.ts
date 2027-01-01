@@ -27,10 +27,10 @@ import { SEED_DATA } from "./seedData";
   is still there after a page refresh.
 
   To start again from the demo data, run this in the browser console:
-    localStorage.removeItem("mediflow.mockDb.v18")
+    localStorage.removeItem("mediflow.mockDb.v19")
 */
 
-const STORAGE_KEY = "mediflow.mockDb.v18";
+const STORAGE_KEY = "mediflow.mockDb.v19";
 
 /** An account as stored, including the password (mock only!). */
 export interface AccountRecord extends UserAccount {

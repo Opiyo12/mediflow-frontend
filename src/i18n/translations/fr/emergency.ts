@@ -152,6 +152,36 @@ export const emergencyFr: Translations<typeof emergencyEn> = {
   "triage.urgent.poisoning": "Intoxication ou surdose",
   "triage.urgent.pregnancyProblem":
     "Enceinte avec douleur, saignement ou traumatisme",
+
+  // Statut de grossesse (BR-PRG), demandé en privé au tri ou en consultation
+  "pregnancy.title": "Statut de grossesse",
+  "pregnancy.hint":
+    "À demander en privé. Nécessaire pour des médicaments et radios sûrs. Obligatoire pour VERT ou JAUNE.",
+  "pregnancy.hintConsultation":
+    "À demander en privé. Nécessaire avant de signer, pour une prescription sûre.",
+  "pregnancy.status.pregnant": "Enceinte",
+  "pregnancy.status.not_pregnant": "Pas enceinte",
+  "pregnancy.status.unsure": "Incertain / non testé",
+  "pregnancy.status.breastfeeding": "Allaitante",
+  "pregnancy.weeks": "Semaines de grossesse",
+  "pregnancy.weeksHint": "Facultatif, d'après les dernières règles ou une échographie",
+  "pregnancy.chip.pregnant": "Enceinte",
+  "pregnancy.chip.pregnantWeeks": "Enceinte, ~{weeks} semaines",
+  "pregnancy.chip.not_pregnant": "Pas enceinte",
+  "pregnancy.chip.unsure": "Grossesse : incertain",
+  "pregnancy.chip.breastfeeding": "Allaitante",
+  "pregnancy.chip.missing": "Statut de grossesse non renseigné",
+  "pregnancy.record": "Renseigner la grossesse",
+  "pregnancy.update": "Mettre à jour",
+  "pregnancy.save": "Enregistrer pour cette visite",
+  "pregnancy.rule.required":
+    "Renseignez le statut de grossesse (choisissez « Incertain » si elle ne sait pas).",
+  "pregnancy.rule.weeks":
+    "Semaines de grossesse : un nombre entier de 1 à 44.",
+  "pregnancy.rule.weeksOnlyPregnant":
+    "Les semaines de grossesse vont seulement avec « Enceinte ».",
+  "pregnancy.error.notApplicable":
+    "Le statut de grossesse ne concerne que les patientes de 10 à 55 ans.",
   "triage.urgent.threatenedLimb": "Membre menacé (froid, pâle, sans pouls)",
   "triage.vital.systolic": "PA systolique",
   "triage.vital.diastolic": "PA diastolique",

@@ -5,7 +5,7 @@ import { Alert, Button, Card, LoadingState, PageHeader } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { PatientBanner } from "@/features/facility/patients";
 import { VisitLabOrders } from "@/features/facility/laboratory";
-import { isOpen, visitsApi } from "@/features/facility/visits";
+import { isOpen, PregnancyChip, visitsApi } from "@/features/facility/visits";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
@@ -69,7 +69,12 @@ export function ConsultationPage() {
         backLink={backLink}
       />
       <div className="space-y-6">
-        <PatientBanner patient={visit.patient} />
+        <PatientBanner
+          patient={visit.patient}
+          visitChips={
+            <PregnancyChip patient={visit.patient} pregnancy={visit.pregnancy} />
+          }
+        />
 
         {!isOutpatient && (
           <Alert variant="warning">

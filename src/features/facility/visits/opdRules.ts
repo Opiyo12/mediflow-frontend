@@ -29,7 +29,8 @@ import type { ConsultationInput, OpdClinic } from "./types";
              writes the consultation. Drafts can be saved at any time.
   BR-OPD-09  Signing needs: the presenting complaint; at least one ICD-10
              diagnosis, exactly one primary, no code twice; the patient's allergy
-             status recorded (never "not recorded"); and a disposition:
+             status recorded (never "not recorded"); for a woman aged 10-55,
+             the visit's pregnancy status (BR-PRG-04); and a disposition:
                discharged (optional follow-up date, tomorrow to 1 year ahead),
                referred or admitted (a note: where to).
              Signing closes the visit.
@@ -65,6 +66,7 @@ export type ConsultationField =
   | "plan"
   | "diagnoses"
   | "allergyStatus"
+  | "pregnancy"
   | "disposition"
   | "followUpDate"
   | "dispositionNote";
@@ -127,6 +129,8 @@ export function checkConsultationDraft(
 export function checkConsultationForSigning(
   input: ConsultationInput,
   allergyStatus: AllergyStatus,
+  /** BR-PRG-04: a woman aged 10-55 whose visit has no pregnancy status yet. */
+  isPregnancyMissing = false,
   today = new Date(),
 ): ConsultationIssue[] {
   const issues = checkConsultationDraft(input);
@@ -152,6 +156,9 @@ export function checkConsultationForSigning(
   }
   if (allergyStatus === "unknown") {
     issues.push({ field: "allergyStatus", message: "opd.rule.allergyStatus" });
+  }
+  if (isPregnancyMissing) {
+    issues.push({ field: "pregnancy", message: "pregnancy.rule.required" });
   }
   if (
     input.disposition !== "discharged" &&

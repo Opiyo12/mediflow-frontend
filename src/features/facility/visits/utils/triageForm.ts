@@ -4,6 +4,7 @@ import type {
   Avpu,
   EmergencySign,
   Mobility,
+  PregnancyStatus,
   TriageInput,
   VeryUrgentSign,
   Vitals,
@@ -36,6 +37,9 @@ export interface TriageFormValues extends Record<NumberVital, string> {
   mobility: Mobility | "";
   acuity: Acuity | "";
   overrideReason: string;
+  pregnancyStatus: PregnancyStatus | "";
+  /** Weeks of pregnancy, typed; "" = not known. */
+  pregnancyWeeks: string;
 }
 
 export function emptyTriageForm(
@@ -61,6 +65,8 @@ export function emptyTriageForm(
     mobility: "",
     acuity: "",
     overrideReason: "",
+    pregnancyStatus: "",
+    pregnancyWeeks: "",
   };
 }
 
@@ -91,5 +97,13 @@ export function toTriageInput(values: TriageFormValues): TriageInput {
     // An empty choice is caught by the rules (triage.rule.acuityRequired).
     acuity: values.acuity as Acuity,
     overrideReason: values.overrideReason,
+    pregnancy: {
+      status: values.pregnancyStatus,
+      // Weeks only go with "pregnant"; a word that isn't a number stays NaN.
+      weeks:
+        values.pregnancyStatus === "pregnant"
+          ? toNumber(values.pregnancyWeeks)
+          : null,
+    },
   };
 }

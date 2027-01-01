@@ -35,6 +35,7 @@ export const SEED_VISITS: Visit[] = [
     isFollowUp: false,
     visitPayer: null,
     followUpDate: null,
+    pregnancy: null,
     updatedAt: minutesAgo(28),
   },
   {
@@ -60,6 +61,7 @@ export const SEED_VISITS: Visit[] = [
     isFollowUp: false,
     visitPayer: null,
     followUpDate: null,
+    pregnancy: null,
     updatedAt: minutesAgo(6),
   },
   // Outpatient: triaged GREEN, waiting for the clinician (insured).
@@ -90,6 +92,13 @@ export const SEED_VISITS: Visit[] = [
       memberNumber: "NHF-1047722",
     },
     followUpDate: null,
+    // Asked at triage (BR-PRG-01: a woman aged 10-55).
+    pregnancy: {
+      status: "not_pregnant",
+      weeks: null,
+      recordedAt: minutesAgo(40),
+      recordedBy: "Joy Wambui",
+    },
     updatedAt: minutesAgo(40),
   },
   // Outpatient: just checked in; allergies not recorded yet (BR-OPD-09).
@@ -116,6 +125,7 @@ export const SEED_VISITS: Visit[] = [
     isFollowUp: false,
     visitPayer: { category: "cash", name: "", memberNumber: "" },
     followUpDate: null,
+    pregnancy: null,
     updatedAt: minutesAgo(10),
   },
 ];
@@ -148,6 +158,7 @@ export const SEED_TRIAGE: TriageAssessment[] = [
     suggestedAcuity: "yellow",
     acuity: "yellow",
     overrideReason: "",
+    pregnancy: { status: "", weeks: null },
     recordedAt: minutesAgo(28),
     recordedBy: "Joy Wambui",
   },
@@ -178,6 +189,7 @@ export const SEED_TRIAGE: TriageAssessment[] = [
     suggestedAcuity: "green",
     acuity: "green",
     overrideReason: "",
+    pregnancy: { status: "not_pregnant", weeks: null },
     recordedAt: minutesAgo(40),
     recordedBy: "Joy Wambui",
   },

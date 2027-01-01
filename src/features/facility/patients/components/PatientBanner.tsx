@@ -27,10 +27,13 @@ import { getFormalName } from "../utils/patientName";
 export function PatientBanner({
   patient,
   actions,
+  visitChips,
 }: {
   patient: Patient;
   /** Buttons on the right, e.g. "Patient card" and "Edit demographics". */
   actions?: ReactNode;
+  /** Alerts that belong to the current visit, e.g. the pregnancy status (BR-PRG-05). */
+  visitChips?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { ageText, birthText, payerText } = usePatientText();
@@ -89,20 +92,21 @@ export function PatientBanner({
 
           <div className="mt-3 flex flex-wrap gap-2">
             {patient.identityStatus === "temporary" && (
-              <Chip tone="warning" icon={Siren}>
+              <BannerChip tone="warning" icon={Siren}>
                 {t("patients.temporary.chip", {
                   alias: patient.temporaryAlias,
                 })}
-              </Chip>
+              </BannerChip>
             )}
             <AllergyChip patient={patient} />
+            {visitChips}
             {patient.identityStatus === "confirmed" && (
-              <Chip
+              <BannerChip
                 tone={patient.payer.category === "cash" ? "neutral" : "info"}
                 icon={ShieldPlus}
               >
                 {payerText(patient)}
-              </Chip>
+              </BannerChip>
             )}
           </div>
         </div>
@@ -119,22 +123,22 @@ function AllergyChip({ patient }: { patient: Patient }) {
 
   if (patient.allergyStatus === "known") {
     return (
-      <Chip tone="danger" icon={TriangleAlert}>
+      <BannerChip tone="danger" icon={TriangleAlert}>
         {t("patients.banner.allergies", { allergies: patient.allergies })}
-      </Chip>
+      </BannerChip>
     );
   }
   if (patient.allergyStatus === "none") {
     return (
-      <Chip tone="success" icon={ShieldCheck}>
+      <BannerChip tone="success" icon={ShieldCheck}>
         {t("patients.allergyStatus.none")}
-      </Chip>
+      </BannerChip>
     );
   }
   return (
-    <Chip tone="warning" icon={CircleHelp}>
+    <BannerChip tone="warning" icon={CircleHelp}>
       {t("patients.banner.allergiesUnknown")}
-    </Chip>
+    </BannerChip>
   );
 }
 
@@ -147,7 +151,7 @@ const CHIP_TONES = {
 };
 
 /** A small rounded label in the banner, e.g. "Allergies: Penicillin". */
-function Chip({
+export function BannerChip({
   tone,
   icon: Icon,
   children,
