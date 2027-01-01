@@ -17,6 +17,7 @@ import {
 import { getAge, PatientBanner } from "@/features/facility/patients";
 import { visitsApi } from "../api/visitsApi";
 import { AcuityBadge } from "../components/AcuityBadge";
+import { InfectionChip } from "../components/InfectionChip";
 import { PregnancyChip } from "../components/PregnancyChip";
 import { PregnancyFields } from "../components/PregnancyFields";
 import { needsPregnancyStatus } from "../pregnancyRules";
@@ -97,7 +98,13 @@ export function TriagePage() {
         <PatientBanner
           patient={visit.patient}
           visitChips={
-            <PregnancyChip patient={visit.patient} pregnancy={visit.pregnancy} />
+            <>
+              <InfectionChip infectionRisk={visit.infectionRisk} />
+              <PregnancyChip
+                patient={visit.patient}
+                pregnancy={visit.pregnancy}
+              />
+            </>
           }
         />
         {/* Opened from the wrong department (e.g. transferred meanwhile). */}

@@ -3,8 +3,12 @@ import type { FormEvent } from "react";
 import { Alert, Button, Modal, RadioButtons, TextField } from "@/components/ui";
 import { PatientPicker } from "@/features/facility/patients";
 import type { Patient } from "@/features/facility/patients";
-import { visitsApi } from "@/features/facility/visits";
-import type { ArrivalMode, VisitSummary } from "@/features/facility/visits";
+import { InfectionScreening, visitsApi } from "@/features/facility/visits";
+import type {
+  ArrivalMode,
+  InfectionSign,
+  VisitSummary,
+} from "@/features/facility/visits";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { ARRIVAL_MODES } from "../constants";
@@ -27,6 +31,7 @@ export function StartVisitDialog({
   const [patient, setPatient] = useState<Patient | null>(null);
   const [arrivalMode, setArrivalMode] = useState<ArrivalMode>("walk_in");
   const [reasonForVisit, setReasonForVisit] = useState("");
+  const [infectionSigns, setInfectionSigns] = useState<InfectionSign[]>([]);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -34,6 +39,7 @@ export function StartVisitDialog({
     setPatient(null);
     setArrivalMode("walk_in");
     setReasonForVisit("");
+    setInfectionSigns([]);
     setError("");
   }
 
@@ -52,6 +58,7 @@ export function StartVisitDialog({
       const visit = await visitsApi.startEmergencyVisit(patient.id, {
         arrivalMode,
         reasonForVisit,
+        infectionSigns,
       });
       reset();
       onStarted(visit);
@@ -101,6 +108,11 @@ export function StartVisitDialog({
               onChange={(event) => setReasonForVisit(event.target.value)}
               maxLength={200}
               autoComplete="off"
+            />
+            <InfectionScreening
+              id="start-infection"
+              signs={infectionSigns}
+              onChange={setInfectionSigns}
             />
           </>
         )}

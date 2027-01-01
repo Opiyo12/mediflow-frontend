@@ -5,7 +5,12 @@ import { Alert, Button, Card, LoadingState, PageHeader } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import { PatientBanner } from "@/features/facility/patients";
 import { VisitLabOrders } from "@/features/facility/laboratory";
-import { isOpen, PregnancyChip, visitsApi } from "@/features/facility/visits";
+import {
+  InfectionChip,
+  isOpen,
+  PregnancyChip,
+  visitsApi,
+} from "@/features/facility/visits";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
@@ -72,7 +77,13 @@ export function ConsultationPage() {
         <PatientBanner
           patient={visit.patient}
           visitChips={
-            <PregnancyChip patient={visit.patient} pregnancy={visit.pregnancy} />
+            <>
+              <InfectionChip infectionRisk={visit.infectionRisk} />
+              <PregnancyChip
+                patient={visit.patient}
+                pregnancy={visit.pregnancy}
+              />
+            </>
           }
         />
 

@@ -49,6 +49,7 @@ import {
   isOpen,
   suggestAcuity,
 } from "../triageRules";
+import { toInfectionRisk } from "../infectionRules";
 import { checkPregnancy, needsPregnancyStatus } from "../pregnancyRules";
 import {
   ADDENDUM_MIN_LENGTH,
@@ -290,6 +291,18 @@ function summarise(database: MockDatabase, visit: Visit): VisitSummary {
   };
 }
 
+/** BR-INF-04: a door-screening alert is audited with the visit number only. */
+function auditInfectionAlert(database: MockDatabase, visit: Visit) {
+  if (!visit.infectionRisk) return;
+  recordEvent(database, {
+    category: "visit",
+    action: "visit.infection_alert",
+    severity: "warning",
+    message: `Infection alert on ${visit.visitNumber}: patient to wait apart`,
+    facilityId: visit.facilityId,
+  });
+}
+
 /** Creates the visit, with billing deferred (BR-EMG-05), and audits both. */
 function createEmergencyVisit(
   database: MockDatabase,
@@ -323,6 +336,7 @@ function createEmergencyVisit(
     visitPayer: null,
     followUpDate: null,
     pregnancy: null,
+    infectionRisk: toInfectionRisk(input.infectionSigns, registeredBy, now),
     updatedAt: now,
   };
   database.visits.push(visit);
@@ -340,6 +354,7 @@ function createEmergencyVisit(
     message: `Emergency visit ${visit.visitNumber} started for ${patient.mrn}`,
     facilityId: facility.id,
   });
+  auditInfectionAlert(database, visit);
   recordEvent(database, {
     category: "visit",
     action: "visit.billing_deferred",
@@ -811,6 +826,7 @@ async function checkIn(
     },
     followUpDate: null,
     pregnancy: null,
+    infectionRisk: toInfectionRisk(input.infectionSigns, account.fullName, now),
     updatedAt: now,
   };
   database.visits.push(visit);
@@ -827,6 +843,7 @@ async function checkIn(
     message: `Outpatient visit ${visit.visitNumber} checked in for ${patient.mrn} (${visit.clinic} clinic${visit.isFollowUp ? ", follow-up" : ""})`,
     facilityId: facility.id,
   });
+  auditInfectionAlert(database, visit);
   writeMockDb(database);
   return summarise(database, visit);
 }

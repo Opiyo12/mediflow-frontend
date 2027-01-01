@@ -11,8 +11,16 @@ import {
 } from "@/components/ui";
 import { PatientPicker, usePatientText } from "@/features/facility/patients";
 import type { Patient } from "@/features/facility/patients";
-import { OPD_CLINICS, visitsApi } from "@/features/facility/visits";
-import type { OpdClinic, VisitSummary } from "@/features/facility/visits";
+import {
+  InfectionScreening,
+  OPD_CLINICS,
+  visitsApi,
+} from "@/features/facility/visits";
+import type {
+  InfectionSign,
+  OpdClinic,
+  VisitSummary,
+} from "@/features/facility/visits";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -46,6 +54,7 @@ export function CheckInDialog({
   const [clinic, setClinic] = useState<OpdClinic | "">("");
   const [visitKind, setVisitKind] = useState<"new" | "followUp">("new");
   const [reasonForVisit, setReasonForVisit] = useState("");
+  const [infectionSigns, setInfectionSigns] = useState<InfectionSign[]>([]);
   const [isOtherPayer, setIsOtherPayer] = useState(false);
   const [payer, setPayer] = useState<Payer>({
     category: "cash",
@@ -63,6 +72,7 @@ export function CheckInDialog({
     setClinic("");
     setVisitKind("new");
     setReasonForVisit("");
+    setInfectionSigns([]);
     setIsOtherPayer(false);
     setPayer({ category: "cash", name: "", memberNumber: "" });
     setErrors({});
@@ -111,6 +121,7 @@ export function CheckInDialog({
         isFollowUp: visitKind === "followUp",
         reasonForVisit,
         visitPayer: isOtherPayer ? payer : null,
+        infectionSigns,
       });
       reset();
       onCheckedIn(visit);
@@ -176,6 +187,12 @@ export function CheckInDialog({
               onChange={(event) => setReasonForVisit(event.target.value)}
               maxLength={200}
               autoComplete="off"
+            />
+
+            <InfectionScreening
+              id="checkin-infection"
+              signs={infectionSigns}
+              onChange={setInfectionSigns}
             />
 
             <div className="space-y-3 rounded-lg border border-line p-4">

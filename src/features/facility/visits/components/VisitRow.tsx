@@ -18,6 +18,7 @@ import {
 import type { VisitSummary } from "../types";
 import { useWaitText } from "../hooks/useWaitText";
 import { AcuityBadge } from "./AcuityBadge";
+import { InfectionChip } from "./InfectionChip";
 
 /**
  * One patient on a department board (Emergency or OPD): acuity, waiting time
@@ -104,6 +105,7 @@ export function VisitRow({
               aria-label={t("emergency.arrival.ambulance")}
             />
           )}
+          <InfectionChip infectionRisk={visit.infectionRisk} />
           {children}
         </p>
         <p className="text-xs text-fg-muted">

@@ -108,6 +108,17 @@ export interface PregnancyInput {
   weeks: number | null;
 }
 
+/** Infection warning signs asked at the door (BR-INF-01, see ../infectionRules.ts). */
+export type InfectionSign =
+  "longCough" | "feverRash" | "diarrhoeaVomiting" | "otherContagious";
+
+/** The infection alert on a visit (BR-INF-02): wait apart, masked, seen quickly. */
+export interface InfectionRisk {
+  signs: InfectionSign[];
+  recordedAt: string;
+  recordedBy: string;
+}
+
 /** The pregnancy status kept on the visit, with who recorded it and when. */
 export interface PregnancyRecord {
   status: PregnancyStatus;
@@ -188,6 +199,8 @@ export interface Visit {
   followUpDate: string | null;
   /** This visit's pregnancy status (BR-PRG-02). null = not recorded. */
   pregnancy: PregnancyRecord | null;
+  /** Infection alert from the door screening (BR-INF-02). null = no warning sign. */
+  infectionRisk: InfectionRisk | null;
   /** Changes on every save; stops two people overwriting each other. */
   updatedAt: string;
 }
@@ -210,12 +223,16 @@ export interface QuickRegistrationInput {
   ageYears: number | null;
   arrivalMode: ArrivalMode;
   reasonForVisit: string;
+  /** BR-INF-01: optional in Emergency. */
+  infectionSigns: InfectionSign[];
 }
 
 /** Starting an emergency visit for a patient who already has a record (BR-EMG-03). */
 export interface StartVisitInput {
   arrivalMode: ArrivalMode;
   reasonForVisit: string;
+  /** BR-INF-01: optional in Emergency. */
+  infectionSigns: InfectionSign[];
 }
 
 export interface CloseVisitInput {
@@ -235,6 +252,8 @@ export interface CheckInInput {
   reasonForVisit: string;
   /** null = the patient's usual payer. */
   visitPayer: Patient["payer"] | null;
+  /** BR-INF-01: the "yes" answers of the door screening. */
+  infectionSigns: InfectionSign[];
 }
 
 /* ---------------- Consultation (outpatient) ---------------- */

@@ -147,6 +147,18 @@ export const emergencyEn = {
   "triage.urgent.poisoning": "Poisoning or overdose",
   "triage.urgent.pregnancyProblem": "Pregnant with pain, bleeding or injury",
 
+  // Infection screening at the door (BR-INF)
+  "infection.screening.title": "Infection screening",
+  "infection.screening.hint":
+    "Ask every patient. Tick each \"yes\" (what the patient says or you can see).",
+  "infection.screening.action":
+    "Give a mask and send the patient to the separate waiting area. The board will show an infection alert.",
+  "infection.sign.longCough": "Cough for 2 weeks or more",
+  "infection.sign.feverRash": "Fever with a rash",
+  "infection.sign.diarrhoeaVomiting": "Watery diarrhoea or vomiting",
+  "infection.sign.otherContagious": "Other risk (known TB, outbreak contact)",
+  "infection.chip": "Infection alert: wait apart",
+
   // Pregnancy status (BR-PRG), asked in private at triage or consultation
   "pregnancy.title": "Pregnancy status",
   "pregnancy.hint":

@@ -153,6 +153,19 @@ export const emergencyFr: Translations<typeof emergencyEn> = {
   "triage.urgent.pregnancyProblem":
     "Enceinte avec douleur, saignement ou traumatisme",
 
+  // Dépistage des infections à l'accueil (BR-INF)
+  "infection.screening.title": "Dépistage des infections",
+  "infection.screening.hint":
+    "À demander à chaque patient. Cochez chaque « oui » (ce que dit le patient ou ce que vous voyez).",
+  "infection.screening.action":
+    "Donnez un masque et envoyez le patient dans la salle d'attente séparée. Le tableau affichera une alerte infection.",
+  "infection.sign.longCough": "Toux depuis 2 semaines ou plus",
+  "infection.sign.feverRash": "Fièvre avec éruption cutanée",
+  "infection.sign.diarrhoeaVomiting": "Diarrhée aqueuse ou vomissements",
+  "infection.sign.otherContagious":
+    "Autre risque (tuberculose connue, contact d'épidémie)",
+  "infection.chip": "Alerte infection : attente à part",
+
   // Statut de grossesse (BR-PRG), demandé en privé au tri ou en consultation
   "pregnancy.title": "Statut de grossesse",
   "pregnancy.hint":

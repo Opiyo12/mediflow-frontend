@@ -36,6 +36,7 @@ export const SEED_VISITS: Visit[] = [
     visitPayer: null,
     followUpDate: null,
     pregnancy: null,
+    infectionRisk: null,
     updatedAt: minutesAgo(28),
   },
   {
@@ -62,6 +63,7 @@ export const SEED_VISITS: Visit[] = [
     visitPayer: null,
     followUpDate: null,
     pregnancy: null,
+    infectionRisk: null,
     updatedAt: minutesAgo(6),
   },
   // Outpatient: triaged GREEN, waiting for the clinician (insured).
@@ -99,6 +101,7 @@ export const SEED_VISITS: Visit[] = [
       recordedAt: minutesAgo(40),
       recordedBy: "Joy Wambui",
     },
+    infectionRisk: null,
     updatedAt: minutesAgo(40),
   },
   // Outpatient: just checked in; allergies not recorded yet (BR-OPD-09).
@@ -126,6 +129,12 @@ export const SEED_VISITS: Visit[] = [
     visitPayer: { category: "cash", name: "", memberNumber: "" },
     followUpDate: null,
     pregnancy: null,
+    // BR-INF-01: reception asked at check-in; he waits apart, masked.
+    infectionRisk: {
+      signs: ["longCough"],
+      recordedAt: minutesAgo(10),
+      recordedBy: "Peter Collins",
+    },
     updatedAt: minutesAgo(10),
   },
 ];

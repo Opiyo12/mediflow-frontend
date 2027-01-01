@@ -3,8 +3,12 @@ import type { FormEvent } from "react";
 import { Siren } from "lucide-react";
 import { Alert, Button, Modal, RadioButtons, TextField } from "@/components/ui";
 import type { Sex } from "@/features/facility/patients";
-import { visitsApi } from "@/features/facility/visits";
-import type { ArrivalMode, VisitSummary } from "@/features/facility/visits";
+import { InfectionScreening, visitsApi } from "@/features/facility/visits";
+import type {
+  ArrivalMode,
+  InfectionSign,
+  VisitSummary,
+} from "@/features/facility/visits";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { ARRIVAL_MODES } from "../constants";
@@ -14,6 +18,7 @@ const SEXES: Sex[] = ["unknown", "female", "male"];
 const EMPTY = {
   arrivalMode: "walk_in" as ArrivalMode,
   reasonForVisit: "",
+  infectionSigns: [] as InfectionSign[],
   sex: "unknown" as Sex,
   ageYears: "",
   firstName: "",
@@ -65,6 +70,7 @@ export function QuickRegisterDialog({
         ageYears: age === "" ? null : Number(age),
         arrivalMode: values.arrivalMode,
         reasonForVisit: values.reasonForVisit,
+        infectionSigns: values.infectionSigns,
       });
       setValues(EMPTY);
       onRegistered(visit);
@@ -105,6 +111,11 @@ export function QuickRegisterDialog({
           onChange={(event) => change({ reasonForVisit: event.target.value })}
           maxLength={200}
           autoComplete="off"
+        />
+        <InfectionScreening
+          id="quick-infection"
+          signs={values.infectionSigns}
+          onChange={(infectionSigns) => change({ infectionSigns })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <RadioButtons
