@@ -7,7 +7,6 @@ import {
   normaliseName,
 } from "../registrationRules";
 import type {
-  AllergyStatus,
   IdType,
   MaritalStatus,
   Patient,
@@ -57,8 +56,6 @@ export interface PatientFormValues {
   payerCategory: PayerCategory;
   payerName: string;
   memberNumber: string;
-  allergyStatus: AllergyStatus;
-  allergies: string;
 }
 
 export type PatientFormField = keyof PatientFormValues;
@@ -71,8 +68,7 @@ export type PatientFormSectionKey =
   | "identification"
   | "contact"
   | "nextOfKin"
-  | "payer"
-  | "allergies";
+  | "payer";
 
 /** The id of a section on the page, so the side panel can jump to it. */
 export function getSectionElementId(key: PatientFormSectionKey) {
@@ -128,11 +124,6 @@ export const PATIENT_FORM_SECTIONS: {
     isRequired: true,
     fields: ["payerCategory", "payerName", "memberNumber"],
   },
-  {
-    key: "allergies",
-    isRequired: false,
-    fields: ["allergyStatus", "allergies"],
-  },
 ];
 
 export const EMPTY_PATIENT_FORM: PatientFormValues = {
@@ -163,8 +154,6 @@ export const EMPTY_PATIENT_FORM: PatientFormValues = {
   payerCategory: "cash",
   payerName: "",
   memberNumber: "",
-  allergyStatus: "unknown",
-  allergies: "",
 };
 
 /**
@@ -249,7 +238,6 @@ export function validatePatientForm(
 /** The form, cleaned up and ready to send. */
 export function toPatientInput(values: PatientFormValues): PatientInput {
   const hasPayer = values.payerCategory !== "cash";
-  const hasAllergies = values.allergyStatus === "known";
   return {
     title: values.title,
     firstName: normaliseName(values.firstName),
@@ -290,8 +278,6 @@ export function toPatientInput(values: PatientFormValues): PatientInput {
       name: hasPayer ? values.payerName.trim() : "",
       memberNumber: hasPayer ? values.memberNumber.trim() : "",
     },
-    allergyStatus: values.allergyStatus,
-    allergies: hasAllergies ? values.allergies.trim() : "",
   };
 }
 
@@ -333,8 +319,6 @@ export function toFormValues(patient: Patient): PatientFormValues {
     payerCategory: patient.payer.category,
     payerName: patient.payer.name,
     memberNumber: patient.payer.memberNumber,
-    allergyStatus: patient.allergyStatus,
-    allergies: patient.allergies,
   };
 }
 
@@ -373,8 +357,6 @@ export function getSectionState(
       return values.payerCategory === "cash" || values.payerName
         ? "done"
         : "empty";
-    case "allergies":
-      return values.allergyStatus === "unknown" ? "empty" : "done";
     default:
       return section.fields.some((field) => String(values[field]).trim() !== "")
         ? "done"

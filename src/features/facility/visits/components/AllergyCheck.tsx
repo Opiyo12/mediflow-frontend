@@ -2,15 +2,16 @@ import { useState } from "react";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { Alert, Button, RadioButtons, TextArea } from "@/components/ui";
 import type { Patient } from "@/features/facility/patients";
-import { visitsApi } from "@/features/facility/visits";
 import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { getErrorMessage } from "@/lib/errors";
+import { visitsApi } from "../api/visitsApi";
 
 /**
- * The allergy check before signing (BR-OPD-09): a consultation can't be
- * signed while the patient's allergy status is "not recorded". The
- * clinician asks the patient and records it here, on the patient's record.
+ * The allergy check (BR-REG-11, BR-OPD-09): clinical staff ask the patient
+ * and record it here, on the patient's record: the nurse at triage, the
+ * clinician in the consultation. A consultation can't be signed while the
+ * status is "not recorded". Reception never records allergies.
  */
 export function AllergyCheck({
   visitId,

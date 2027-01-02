@@ -94,7 +94,7 @@ export const opdEn = {
   "opd.diagnosis.remove": "Remove {code}",
   "opd.allergy.title": "Allergy check",
   "opd.allergy.unknown":
-    "Allergies not recorded. Ask the patient before signing.",
+    "Allergies not recorded yet. Ask the patient and record the answer.",
   "opd.allergy.none": "No known allergies.",
   "opd.allergy.known": "Allergies: {allergies}",
   "opd.allergy.record": "Record allergies",

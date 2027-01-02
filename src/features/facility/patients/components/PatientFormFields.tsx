@@ -6,12 +6,10 @@ import {
   FilterTabs,
   RadioButtons,
   Select,
-  TextArea,
   TextField,
 } from "@/components/ui";
 import { useTranslation } from "@/i18n";
 import {
-  ALLERGY_STATUSES,
   ID_TYPES,
   MARITAL_STATUSES,
   PAYER_CATEGORIES,
@@ -418,31 +416,7 @@ export function PatientFormFields({
           </>
         )}
       </FormSection>
-
-      {/* 6. Allergies: BR-REG-11 */}
-      <FormSection sectionKey="allergies">
-        <RadioButtons
-          id="allergyStatus"
-          label={t("patients.field.allergyStatus")}
-          options={ALLERGY_STATUSES.map((status) => ({
-            value: status,
-            label: t(`patients.allergyStatus.${status}`),
-          }))}
-          value={values.allergyStatus}
-          onChange={(allergyStatus) => onChange({ allergyStatus })}
-          className="sm:col-span-12"
-        />
-        {values.allergyStatus === "known" && (
-          <TextArea
-            {...fieldProps("allergies")}
-            label={t("patients.field.allergies")}
-            isRequired
-            placeholder={t("patients.field.allergiesPlaceholder")}
-            rows={2}
-            className="motion-safe:animate-fade-in sm:col-span-12"
-          />
-        )}
-      </FormSection>
+      {/* No allergies here: they are clinical, recorded at triage or consultation (BR-REG-11). */}
     </div>
   );
 }

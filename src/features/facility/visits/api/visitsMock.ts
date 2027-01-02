@@ -1123,8 +1123,10 @@ async function addAddendum(
 }
 
 /**
- * BR-OPD-09: the clinician records the patient's allergy status during the
- * consultation (needs opd.approve). Returns the updated patient.
+ * BR-REG-11, BR-OPD-09: clinical staff record the patient's allergy status,
+ * the nurse at triage or the clinician in the consultation: anyone who can
+ * edit the visit in its department (emergency.edit / opd.edit). Reception
+ * can't. Returns the updated patient.
  */
 async function recordAllergies(
   visitId: string,
@@ -1134,14 +1136,11 @@ async function recordAllergies(
 ): Promise<Patient> {
   await fakeNetworkDelay(300);
   const database = readMockDb();
-  const { facility, account, role, visit } = requireVisitPermission(
+  const { facility, account, visit } = requireVisitPermission(
     database,
     visitId,
-    "view",
+    "edit",
   );
-  if (!roleCan(role, "opd.approve")) {
-    throw new Error("Your role doesn't allow this.");
-  }
   assertOpen(visit);
   const patient = findOwnPatient(database, facility.id, visit.patientId);
   if (patient.updatedAt !== expectedPatientUpdatedAt) {
@@ -1150,8 +1149,8 @@ async function recordAllergies(
   if (!["none", "known"].includes(allergyStatus)) {
     throw new Error(englishText("opd.rule.allergyStatus"));
   }
-  const issue = checkAllergies(allergyStatus, allergies);
-  if (issue) throw new Error(getIssueText(issue, englishText));
+  const problem = checkAllergies(allergyStatus, allergies);
+  if (problem) throw new Error(englishText(problem));
 
   const before = { ...patient };
   Object.assign(patient, {

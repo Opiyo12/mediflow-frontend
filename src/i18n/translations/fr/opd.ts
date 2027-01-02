@@ -99,7 +99,7 @@ export const opdFr: Translations<typeof opdEn> = {
   "opd.diagnosis.remove": "Retirer {code}",
   "opd.allergy.title": "Vérification des allergies",
   "opd.allergy.unknown":
-    "Allergies non renseignées. Demandez au patient avant de signer.",
+    "Allergies pas encore renseignées. Demandez au patient et notez la réponse.",
   "opd.allergy.none": "Aucune allergie connue.",
   "opd.allergy.known": "Allergies : {allergies}",
   "opd.allergy.record": "Renseigner les allergies",

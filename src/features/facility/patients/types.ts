@@ -156,9 +156,15 @@ export interface PatientCorrection {
   changedBy: string;
 }
 
-/** What is sent to the server to register or update a patient. */
+/**
+ * What reception sends to register or update a patient.
+ * Allergies are not in it: they are recorded by the nurse or clinician,
+ * never at the reception desk (BR-REG-11).
+ */
 export type PatientInput = Omit<
   Patient,
+  | "allergyStatus"
+  | "allergies"
   | "id"
   | "facilityId"
   | "mrn"

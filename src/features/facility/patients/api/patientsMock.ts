@@ -290,6 +290,9 @@ async function registerPatient(input: PatientInput): Promise<Patient> {
   const now = new Date().toISOString();
   const patient: Patient = {
     ...input,
+    // BR-REG-11: allergies are recorded by clinical staff, not at registration.
+    allergyStatus: "unknown",
+    allergies: "",
     id: createId("pat"),
     facilityId: facility.id,
     mrn: getNextMrn(database, facility.id, facility.name),
@@ -353,7 +356,12 @@ async function updatePatient(
       }),
     );
   }
-  Object.assign(patient, input, { identityStatus: "confirmed" });
+  // BR-REG-11: a demographic edit never changes allergies, whatever is sent.
+  const clinical = {
+    allergyStatus: patient.allergyStatus,
+    allergies: patient.allergies,
+  };
+  Object.assign(patient, input, clinical, { identityStatus: "confirmed" });
   recordCorrection(database, patient, {
     kind: wasTemporary ? "completion" : "update",
     changes,

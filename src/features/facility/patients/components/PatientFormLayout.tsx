@@ -143,21 +143,6 @@ function PatientPreview({
               : values.payerName}
           </dd>
         </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-fg-muted">{t("patients.field.allergies")}</dt>
-          <dd
-            className={cn(
-              "truncate text-right font-medium",
-              values.allergyStatus === "known" && "text-danger",
-              values.allergyStatus === "unknown" && "text-warning",
-              values.allergyStatus === "none" && "text-fg",
-            )}
-          >
-            {values.allergyStatus === "known" && values.allergies.trim()
-              ? values.allergies
-              : t(`patients.allergyStatus.${values.allergyStatus}`)}
-          </dd>
-        </div>
       </dl>
     </div>
   );

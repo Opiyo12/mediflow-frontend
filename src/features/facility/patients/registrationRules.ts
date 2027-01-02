@@ -29,9 +29,11 @@ import { getAge, getTodayText, yearsAgoText } from "./utils/age";
              and phone are all needed.
   BR-REG-10  Payer: insurance needs the insurer and the member number;
              corporate needs the company (the employee number is optional).
-  BR-REG-11  Allergy status is recorded on purpose: "not recorded",
-             "no known allergies" (NKA), or "has allergies" with the list.
-             An empty list never means "no allergies".
+  BR-REG-11  Allergies are CLINICAL information: reception never asks or
+             records them. A new record starts "not recorded"; the nurse (at
+             triage) or the clinician (in the consultation) records "no known
+             allergies" (NKA) or "has allergies" with the list. An empty list
+             never means "no allergies". Editing demographics never changes them.
   BR-REG-12  Potential duplicates (same phone, or same name and birth year)
              are shown with the reason; the clerk opens the existing record
              or confirms it is a different person.
@@ -136,8 +138,7 @@ export type RuleField =
   | "kinRelationship"
   | "kinPhone"
   | "payerName"
-  | "memberNumber"
-  | "allergies";
+  | "memberNumber";
 
 /** One broken rule: which field, and the message (a translation key). */
 export interface RuleIssue {
@@ -335,10 +336,7 @@ export function checkPatientInput(input: PatientInput): RuleIssue[] {
     );
   }
 
-  issues.push(
-    ...checkPayer(input.payer),
-    checkAllergies(input.allergyStatus, input.allergies),
-  );
+  issues.push(...checkPayer(input.payer));
 
   return issues.filter((issue): issue is RuleIssue => issue !== null);
 }
@@ -364,12 +362,15 @@ export function checkPayer(payer: Patient["payer"]): RuleIssue[] {
   return issues;
 }
 
-/** BR-REG-11: "known" allergies must be listed. */
+/**
+ * BR-REG-11: "known" allergies must be listed. Used where clinical staff
+ * record them (triage, consultation). Returns the problem, or null.
+ */
 export function checkAllergies(
   status: AllergyStatus,
   allergies: string,
-): RuleIssue | null {
+): TranslationKey | null {
   return status === "known" && allergies.trim() === ""
-    ? { field: "allergies", message: "patients.rule.allergiesRequired" }
+    ? "patients.rule.allergiesRequired"
     : null;
 }

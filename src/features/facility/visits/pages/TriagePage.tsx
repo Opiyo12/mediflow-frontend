@@ -16,7 +16,9 @@ import {
 } from "@/components/ui";
 import { getAge, PatientBanner } from "@/features/facility/patients";
 import { visitsApi } from "../api/visitsApi";
+import { useWorkspace } from "@/features/facility/workspace";
 import { AcuityBadge } from "../components/AcuityBadge";
+import { AllergyCheck } from "../components/AllergyCheck";
 import { InfectionChip } from "../components/InfectionChip";
 import { PregnancyChip } from "../components/PregnancyChip";
 import { PregnancyFields } from "../components/PregnancyFields";
@@ -58,6 +60,7 @@ const ADULT_TEWS_AGE = 12;
 export function TriagePage() {
   const { visitId = "" } = useParams();
   const { t } = useTranslation();
+  const { can } = useWorkspace();
   const {
     data: visit,
     error,
@@ -107,6 +110,21 @@ export function TriagePage() {
             </>
           }
         />
+        {/* BR-REG-11: the nurse asks about allergies here, not reception. */}
+        {isOpen(visit) && (visit.type === "outpatient") === isOpd && (
+          <Card title={t("opd.allergy.title")}>
+            <AllergyCheck
+              // A new patient version (allergies recorded) starts the panel again.
+              key={visit.patient.updatedAt}
+              visitId={visit.id}
+              patient={visit.patient}
+              canRecord={can(
+                visit.type === "outpatient" ? "opd.edit" : "emergency.edit",
+              )}
+              onRecorded={reload}
+            />
+          </Card>
+        )}
         {/* Opened from the wrong department (e.g. transferred meanwhile). */}
         {(visit.type === "outpatient") !== isOpd ? (
           <Alert variant="info">{t("opd.triage.otherDepartment")}</Alert>

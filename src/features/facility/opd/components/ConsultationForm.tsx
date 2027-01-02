@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { ROUTES } from "@/config/routes";
 import {
+  AllergyCheck,
   checkConsultationDraft,
   checkConsultationForSigning,
   CONSULTATION_TEXT_MAX_LENGTH,
@@ -33,7 +34,6 @@ import { VisitLabOrders } from "@/features/facility/laboratory";
 import { useWorkspace } from "@/features/facility/workspace";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage, isConflictError } from "@/lib/errors";
-import { AllergyCheck } from "./AllergyCheck";
 import { PregnancyCheck } from "./PregnancyCheck";
 import { DiagnosisPicker } from "./DiagnosisPicker";
 

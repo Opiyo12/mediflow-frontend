@@ -1,6 +1,7 @@
 /* Visits, triage and consultations: shared by Emergency and Outpatient (OPD). */
 export { visitsApi } from "./api/visitsApi";
 export { AcuityBadge } from "./components/AcuityBadge";
+export { AllergyCheck } from "./components/AllergyCheck";
 export { InfectionChip } from "./components/InfectionChip";
 export { InfectionScreening } from "./components/InfectionScreening";
 export * from "./infectionRules";
