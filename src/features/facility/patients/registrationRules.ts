@@ -45,8 +45,74 @@ import { getAge, getTodayText, yearsAgoText } from "./utils/age";
   BR-REG-17  Privacy: the audit log records the MRN, never the name; the
              card's QR code holds only the MRN link.
   BR-REG-18  The server checks every rule again.
+  BR-REG-19  Every save records who saved it and when (updatedBy, updatedAt).
+  BR-REG-20  Every change is kept in the record's CORRECTION HISTORY: each
+             field with its old and new value, who and when. Changes made
+             elsewhere (allergies in a consultation, a merge) are kept too.
+             The history is never edited or deleted. A save that changes
+             nothing adds nothing.
+  BR-REG-21  Changing an IDENTITY field of a confirmed record (names, sex,
+             date of birth, ID document) needs a reason of at least 10
+             characters. Completing a temporary record doesn't (BR-EMG-11).
+  BR-REG-22  The history is shown to staff who can view the record
+             (registration.view). The audit log names the fields changed,
+             never their values.
   ================================================================
 */
+
+/** BR-REG-21 */
+export const CORRECTION_REASON_MIN_LENGTH = 10;
+
+/** BR-REG-21: changing one of these needs a reason. */
+export const IDENTITY_FIELDS = [
+  "firstName",
+  "middleName",
+  "lastName",
+  "sex",
+  "dateOfBirth",
+  "isDateOfBirthEstimated",
+  "identifier.type",
+  "identifier.number",
+];
+
+/**
+ * BR-REG-20: the fields that differ between two versions, as text.
+ * Nested fields are named with a dot: "address.district", "payer.name".
+ */
+export function diffPatient(
+  before: PatientInput,
+  after: PatientInput,
+): { field: string; from: string; to: string }[] {
+  const flat = (input: PatientInput): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(input)) {
+      if (value !== null && typeof value === "object") {
+        for (const [inner, innerValue] of Object.entries(value)) {
+          out[`${key}.${inner}`] = String(innerValue ?? "");
+        }
+      } else {
+        out[key] = String(value ?? "");
+      }
+    }
+    return out;
+  };
+  const a = flat(before);
+  const b = flat(after);
+  return Object.keys(b)
+    .filter((field) => (a[field] ?? "") !== b[field])
+    .map((field) => ({ field, from: a[field] ?? "", to: b[field] }));
+}
+
+/** BR-REG-21: does this change need a reason? */
+export function needsCorrectionReason(
+  changes: { field: string }[],
+  isTemporary: boolean,
+): boolean {
+  return (
+    !isTemporary &&
+    changes.some((change) => IDENTITY_FIELDS.includes(change.field))
+  );
+}
 
 export const NAME_MAX_LENGTH = 50;
 export const MAX_AGE_YEARS = 120;

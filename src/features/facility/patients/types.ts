@@ -123,6 +123,37 @@ export interface Patient {
   registeredBy: string;
   /** Changes on every save. Also used to stop two people overwriting each other (BR-REG-14). */
   updatedAt: string;
+  /** Who saved the record last (BR-REG-19). */
+  updatedBy: string;
+}
+
+/**
+ * Why a record changed (BR-REG-20):
+ *   update     -> demographics corrected on the Edit page
+ *   completion -> a temporary emergency record completed (BR-EMG-11)
+ *   allergies  -> allergy status recorded during a consultation
+ *   merge      -> a temporary record merged into this one (BR-EMG-10)
+ */
+export type CorrectionKind = "update" | "completion" | "allergies" | "merge";
+
+/** One field that changed, as text, e.g. "address.district": "Gulu" -> "Lira". */
+export interface FieldChange {
+  field: string;
+  from: string;
+  to: string;
+}
+
+/** One entry of a record's correction history. Never edited or deleted. */
+export interface PatientCorrection {
+  id: string;
+  facilityId: string;
+  patientId: string;
+  kind: CorrectionKind;
+  changes: FieldChange[];
+  /** Required when identity fields change (BR-REG-21); "" otherwise. */
+  reason: string;
+  changedAt: string;
+  changedBy: string;
 }
 
 /** What is sent to the server to register or update a patient. */
@@ -137,6 +168,7 @@ export type PatientInput = Omit<
   | "registeredAt"
   | "registeredBy"
   | "updatedAt"
+  | "updatedBy"
 >;
 
 /** Why an existing record may be the same person (shown to the clerk). */

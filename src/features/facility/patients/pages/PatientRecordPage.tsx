@@ -4,6 +4,7 @@ import {
   ClipboardList,
   FlaskConical,
   GitMerge,
+  History,
   IdCard,
   Pencil,
   Siren,
@@ -31,6 +32,7 @@ import { patientsApi } from "../api/patientsApi";
 import { PatientBanner } from "../components/PatientBanner";
 import { PatientCard } from "../components/PatientCard";
 import { PatientCardActions } from "../components/PatientCardActions";
+import { PatientHistory } from "../components/PatientHistory";
 import { MergePatientDialog } from "../components/MergePatientDialog";
 import { PatientVisits } from "../components/PatientVisits";
 import { usePatientText } from "../hooks/usePatientText";
@@ -38,7 +40,7 @@ import type { Patient } from "../types";
 import { getFullName } from "../utils/patientName";
 import { getEditPatientUrl, getPatientRecordUrl } from "../utils/patientLinks";
 
-type PatientTab = "demographics" | "visits" | "results";
+type PatientTab = "demographics" | "visits" | "results" | "history";
 
 /** The patient's file: the banner on top, then their details and visits. */
 export function PatientRecordPage() {
@@ -196,10 +198,16 @@ export function PatientRecordPage() {
                   },
                 ]
               : []),
+            {
+              value: "history",
+              label: t("patients.tab.history"),
+              icon: History,
+            },
           ]}
         />
 
         {tab === "demographics" && <Demographics patient={patient} />}
+        {tab === "history" && <PatientHistory patient={patient} />}
         {tab === "visits" && <PatientVisits patientId={patient.id} />}
         {tab === "results" && canSeeResults && (
           <PatientLabResults patientId={patient.id} />
@@ -381,6 +389,10 @@ function Demographics({ patient }: { patient: Patient }) {
             {
               label: t("patients.field.updatedAt"),
               value: formatDateTimeIn(patient.updatedAt, language),
+            },
+            {
+              label: t("patients.field.updatedBy"),
+              value: patient.updatedBy || patient.registeredBy,
             },
           ]}
         />

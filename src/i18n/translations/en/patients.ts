@@ -156,6 +156,27 @@ export const patientsEn = {
   "patients.banner.allergies": "Allergies: {allergies}",
   "patients.tab.visits": "Visits",
   "patients.tab.results": "Results",
+  "patients.tab.history": "Change history",
+
+  // Correction history (BR-REG-19 to 22)
+  "patients.field.updatedBy": "Last changed by",
+  "patients.correction.reason": "Reason for the correction",
+  "patients.correction.reasonHint":
+    "Names, sex, date of birth and ID documents are corrected only with a reason, e.g. \"Spelling corrected from the national ID\".",
+  "patients.correction.reasonRequired":
+    "Give the reason for this correction (at least {min} characters).",
+  "patients.correction.kind.update": "Record corrected",
+  "patients.correction.kind.completion": "Registration completed",
+  "patients.correction.kind.allergies": "Allergies recorded in a consultation",
+  "patients.correction.kind.merge": "Records merged",
+  "patients.correction.reasonLabel": "Reason: {reason}",
+  "patients.correction.registered": "Registered by {name}",
+  "patients.correction.empty": "No changes since the patient was registered.",
+  "patients.correction.note":
+    "Every change is kept here with who made it and when. Entries can't be edited or deleted.",
+  "patients.correction.field.payerName": "Payer name",
+  "patients.correction.field.mergedFrom": "Merged from",
+  "patients.correction.field.mergedInto": "Merged into",
   "patients.edit": "Edit demographics",
   "patients.editTitle": "Edit {name}",
   "patients.saveChanges": "Save changes",

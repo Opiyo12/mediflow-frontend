@@ -2,11 +2,13 @@ import {
   checkAllergies,
   checkName,
   checkPayer,
+  diffPatient,
   getIssueText,
 } from "@/features/facility/patients/registrationRules";
 import {
   getMrnPrefix,
   getNextMrn,
+  recordCorrection,
 } from "@/features/facility/patients/api/patientsMock";
 import type {
   AllergyStatus,
@@ -457,6 +459,7 @@ async function quickRegister(
     registeredAt: now,
     registeredBy: account.fullName,
     updatedAt: now,
+    updatedBy: account.fullName,
   };
   database.patients.push(patient);
   recordEvent(database, {
@@ -1131,7 +1134,7 @@ async function recordAllergies(
 ): Promise<Patient> {
   await fakeNetworkDelay(300);
   const database = readMockDb();
-  const { facility, role, visit } = requireVisitPermission(
+  const { facility, account, role, visit } = requireVisitPermission(
     database,
     visitId,
     "view",
@@ -1150,10 +1153,17 @@ async function recordAllergies(
   const issue = checkAllergies(allergyStatus, allergies);
   if (issue) throw new Error(getIssueText(issue, englishText));
 
+  const before = { ...patient };
   Object.assign(patient, {
     allergyStatus,
     allergies: allergyStatus === "known" ? allergies.trim() : "",
-    updatedAt: new Date().toISOString(),
+  });
+  // BR-REG-20: kept in the record's history, with who and when.
+  recordCorrection(database, patient, {
+    kind: "allergies",
+    changes: diffPatient(before, patient),
+    by: account.fullName,
+    at: new Date().toISOString(),
   });
   recordEvent(database, {
     category: "patient",

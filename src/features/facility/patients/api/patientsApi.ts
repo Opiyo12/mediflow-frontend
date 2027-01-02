@@ -1,6 +1,11 @@
 import { USE_MOCK_API } from "@/config/env";
 import { apiRequest } from "@/lib/apiClient";
-import type { Patient, PatientInput, PotentialDuplicate } from "../types";
+import type {
+  Patient,
+  PatientCorrection,
+  PatientInput,
+  PotentialDuplicate,
+} from "../types";
 import { patientsMock } from "./patientsMock";
 
 /*
@@ -50,19 +55,36 @@ async function registerPatient(input: PatientInput): Promise<Patient> {
   return apiRequest<Patient>("/patients", { method: "POST", body: input });
 }
 
-/** `expectedUpdatedAt`: the version opened, so two clerks can't overwrite each other. */
+/**
+ * `expectedUpdatedAt`: the version opened, so two clerks can't overwrite each other.
+ * `reason`: why identity fields changed (BR-REG-21); "" when none did.
+ */
 async function updatePatient(
   patientId: string,
   input: PatientInput,
   expectedUpdatedAt: string,
+  reason = "",
 ): Promise<Patient> {
   if (USE_MOCK_API) {
-    return patientsMock.updatePatient(patientId, input, expectedUpdatedAt);
+    return patientsMock.updatePatient(
+      patientId,
+      input,
+      expectedUpdatedAt,
+      reason,
+    );
   }
   return apiRequest<Patient>(`/patients/${patientId}`, {
     method: "PUT",
-    body: { ...input, expectedUpdatedAt },
+    body: { ...input, expectedUpdatedAt, reason },
   });
+}
+
+/** The record's correction history, newest first (BR-REG-20). */
+async function listCorrections(
+  patientId: string,
+): Promise<PatientCorrection[]> {
+  if (USE_MOCK_API) return patientsMock.listCorrections(patientId);
+  return apiRequest<PatientCorrection[]>(`/patients/${patientId}/corrections`);
 }
 
 /**
@@ -90,6 +112,7 @@ async function mergePatient(
 }
 
 export const patientsApi = {
+  listCorrections,
   listPatients,
   getPatient,
   getPatientByMrn,

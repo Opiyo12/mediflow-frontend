@@ -48,6 +48,7 @@ function patient(details: PatientDetails): Patient {
     registeredAt: `${date}T09:00:00.000Z`,
     registeredBy: by,
     updatedAt: `${date}T09:00:00.000Z`,
+    updatedBy: by,
     ...rest,
   };
 }

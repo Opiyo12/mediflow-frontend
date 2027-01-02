@@ -3,7 +3,13 @@ import type { FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { RefreshCw } from "lucide-react";
 import { UnsavedChangesGuard } from "@/components/forms/UnsavedChangesGuard";
-import { Alert, Button, LoadingState, PageHeader } from "@/components/ui";
+import {
+  Alert,
+  Button,
+  LoadingState,
+  PageHeader,
+  TextArea,
+} from "@/components/ui";
 import { useApiData } from "@/hooks/useApiData";
 import { useTranslation } from "@/i18n";
 import { getErrorMessage, isConflictError } from "@/lib/errors";
@@ -12,6 +18,11 @@ import { patientsApi } from "../api/patientsApi";
 import { ExistingRecordsDialog } from "../components/ExistingRecordsDialog";
 import type { ExistingRecords } from "../components/ExistingRecordsDialog";
 import { PatientFormLayout } from "../components/PatientFormLayout";
+import {
+  CORRECTION_REASON_MIN_LENGTH,
+  diffPatient,
+  needsCorrectionReason,
+} from "../registrationRules";
 import type { Patient } from "../types";
 import {
   hasFormChanged,
@@ -76,8 +87,15 @@ function EditPatientForm({
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [existing, setExisting] = useState<ExistingRecords | null>(null);
+  const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState("");
   const recordUrl = getPatientRecordUrl(patient.id);
   const isCompleting = patient.identityStatus === "temporary";
+  // BR-REG-21: a name, sex, date of birth or ID correction must say why.
+  const needsReason = needsCorrectionReason(
+    diffPatient(patient, toPatientInput(values)),
+    isCompleting,
+  );
 
   // Leave only once saved, so the unsaved-changes guard is already off.
   useEffect(() => {
@@ -103,6 +121,16 @@ function EditPatientForm({
       document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
       return;
     }
+    if (needsReason && reason.trim().length < CORRECTION_REASON_MIN_LENGTH) {
+      setReasonError(
+        t("patients.correction.reasonRequired", {
+          min: CORRECTION_REASON_MIN_LENGTH,
+        }),
+      );
+      document.getElementById("correction-reason")?.focus();
+      return;
+    }
+    setReasonError("");
 
     setIsSaving(true);
     setSaveError("");
@@ -122,7 +150,12 @@ function EditPatientForm({
         }
       }
       // The version opened goes along (BR-REG-14).
-      await patientsApi.updatePatient(patient.id, input, patient.updatedAt);
+      await patientsApi.updatePatient(
+        patient.id,
+        input,
+        patient.updatedAt,
+        needsReason ? reason : "",
+      );
       setExisting(null);
       setIsSaved(true);
     } catch (error) {
@@ -159,7 +192,7 @@ function EditPatientForm({
         isSaving={isSaving}
         mrn={patient.mrn}
         notice={
-          (isCompleting || saveError) && (
+          (isCompleting || saveError || needsReason) && (
             <div className="space-y-3">
               {isCompleting && (
                 <Alert variant="info">
@@ -167,6 +200,20 @@ function EditPatientForm({
                     alias: patient.temporaryAlias,
                   })}
                 </Alert>
+              )}
+              {needsReason && (
+                <div className="rounded-lg border border-warning/40 bg-warning-soft p-4">
+                  <TextArea
+                    id="correction-reason"
+                    label={t("patients.correction.reason")}
+                    hint={t("patients.correction.reasonHint")}
+                    isRequired
+                    rows={2}
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                    error={reasonError || undefined}
+                  />
+                </div>
               )}
               {saveError && (
                 <Alert variant="error">

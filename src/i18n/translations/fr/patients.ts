@@ -161,6 +161,29 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.banner.allergies": "Allergies : {allergies}",
   "patients.tab.visits": "Visites",
   "patients.tab.results": "Résultats",
+  "patients.tab.history": "Historique des modifications",
+
+  // Historique des corrections (BR-REG-19 à 22)
+  "patients.field.updatedBy": "Dernière modification par",
+  "patients.correction.reason": "Motif de la correction",
+  "patients.correction.reasonHint":
+    "Les noms, le sexe, la date de naissance et les pièces d'identité ne se corrigent qu'avec un motif, p. ex. « Orthographe corrigée d'après la carte d'identité ».",
+  "patients.correction.reasonRequired":
+    "Indiquez le motif de cette correction (au moins {min} caractères).",
+  "patients.correction.kind.update": "Dossier corrigé",
+  "patients.correction.kind.completion": "Enregistrement complété",
+  "patients.correction.kind.allergies":
+    "Allergies renseignées en consultation",
+  "patients.correction.kind.merge": "Dossiers fusionnés",
+  "patients.correction.reasonLabel": "Motif : {reason}",
+  "patients.correction.registered": "Enregistré par {name}",
+  "patients.correction.empty":
+    "Aucune modification depuis l'enregistrement du patient.",
+  "patients.correction.note":
+    "Chaque modification est conservée ici avec son auteur et sa date. Les entrées ne peuvent être ni modifiées ni supprimées.",
+  "patients.correction.field.payerName": "Nom du payeur",
+  "patients.correction.field.mergedFrom": "Fusionné depuis",
+  "patients.correction.field.mergedInto": "Fusionné dans",
   "patients.edit": "Modifier les données démographiques",
   "patients.editTitle": "Modifier {name}",
   "patients.saveChanges": "Enregistrer",

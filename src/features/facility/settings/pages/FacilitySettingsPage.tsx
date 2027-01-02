@@ -37,6 +37,7 @@ const SAMPLE_PATIENT: Patient = {
   registeredAt: "",
   registeredBy: "",
   updatedAt: "",
+  updatedBy: "",
 };
 
 /**

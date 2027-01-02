@@ -11,14 +11,20 @@ import type { MockDatabase } from "@/mocks/mockDb";
 import { englishText } from "@/mocks/serverText";
 import {
   checkPatientInput,
+  CORRECTION_REASON_MIN_LENGTH,
+  diffPatient,
   getIssueText,
   MERGE_REASON_MIN_LENGTH,
+  needsCorrectionReason,
   normaliseIdNumber,
   UNIQUE_ID_TYPES,
 } from "../registrationRules";
 import type {
+  CorrectionKind,
   DuplicateReason,
+  FieldChange,
   Patient,
+  PatientCorrection,
   PatientInput,
   PotentialDuplicate,
 } from "../types";
@@ -32,6 +38,37 @@ import type {
 */
 
 /* ---------------- Helpers ---------------- */
+
+/**
+ * BR-REG-19, 20: stamps who changed the record and keeps the changes in its
+ * correction history. Also used by the visits API (allergies in a consultation).
+ * Nothing is kept when nothing changed.
+ */
+export function recordCorrection(
+  database: MockDatabase,
+  patient: Patient,
+  details: {
+    kind: CorrectionKind;
+    changes: FieldChange[];
+    reason?: string;
+    by: string;
+    at: string;
+  },
+): void {
+  patient.updatedAt = details.at;
+  patient.updatedBy = details.by;
+  if (details.changes.length === 0) return;
+  database.patientCorrections.push({
+    id: createId("cor"),
+    facilityId: patient.facilityId,
+    patientId: patient.id,
+    kind: details.kind,
+    changes: details.changes,
+    reason: details.reason?.trim() ?? "",
+    changedAt: details.at,
+    changedBy: details.by,
+  });
+}
 
 /** "Riverside General Hospital" -> "RGH": the start of every MRN. */
 export function getMrnPrefix(facilityName: string): string {
@@ -262,6 +299,7 @@ async function registerPatient(input: PatientInput): Promise<Patient> {
     registeredAt: now,
     registeredBy: account.fullName,
     updatedAt: now,
+    updatedBy: account.fullName,
   };
   database.patients.push(patient);
 
@@ -278,15 +316,20 @@ async function registerPatient(input: PatientInput): Promise<Patient> {
 /**
  * Saves new demographics. `expectedUpdatedAt` is the version the clerk opened:
  * if someone saved the record since, the save is refused (BR-REG-14).
+ * `reason`: why identity fields changed (BR-REG-21).
  */
 async function updatePatient(
   patientId: string,
   input: PatientInput,
   expectedUpdatedAt: string,
+  reason = "",
 ): Promise<Patient> {
   await fakeNetworkDelay(600);
   const database = readMockDb();
-  const { facility } = requirePermission(database, "registration.edit");
+  const { facility, account } = requirePermission(
+    database,
+    "registration.edit",
+  );
   const patient = findOwnPatient(database, facility.id, patientId);
   assertNotMerged(patient);
 
@@ -298,17 +341,35 @@ async function updatePatient(
   // BR-EMG-11: a temporary record that passes every registration rule
   // becomes a normal (confirmed) patient. Its alias is kept for history.
   const wasTemporary = patient.identityStatus === "temporary";
-  Object.assign(patient, input, {
-    identityStatus: "confirmed",
-    updatedAt: new Date().toISOString(),
+  const changes = diffPatient(patient, input);
+  // BR-REG-21: identity corrections must say why.
+  if (
+    needsCorrectionReason(changes, wasTemporary) &&
+    reason.trim().length < CORRECTION_REASON_MIN_LENGTH
+  ) {
+    throw new Error(
+      englishText("patients.correction.reasonRequired", {
+        min: CORRECTION_REASON_MIN_LENGTH,
+      }),
+    );
+  }
+  Object.assign(patient, input, { identityStatus: "confirmed" });
+  recordCorrection(database, patient, {
+    kind: wasTemporary ? "completion" : "update",
+    changes,
+    reason,
+    by: account.fullName,
+    at: new Date().toISOString(),
   });
 
+  // BR-REG-22: the fields, never their values.
+  const fields = changes.map((change) => change.field).join(", ");
   recordEvent(database, {
     category: "patient",
     action: wasTemporary ? "patient.identify" : "patient.update",
     message: wasTemporary
       ? `Temporary record ${patient.mrn} (${patient.temporaryAlias}) completed: now a confirmed patient`
-      : `Patient ${patient.mrn}: demographics updated`,
+      : `Patient ${patient.mrn}: ${changes.length === 0 ? "saved without changes" : `corrected (${fields})`}`,
     facilityId: facility.id,
   });
   writeMockDb(database);
@@ -389,6 +450,7 @@ async function mergePatient(
   }
 
   // Allergies found in the emergency department must not be lost.
+  const targetBefore = { ...target };
   if (source.allergyStatus === "known") {
     target.allergies = combineAllergies(target.allergies, source.allergies);
     target.allergyStatus = "known";
@@ -398,7 +460,27 @@ async function mergePatient(
   ) {
     target.allergyStatus = "none";
   }
-  target.updatedAt = now;
+  // BR-REG-20: the merge shows in the target's history, even with no field
+  // changed, so staff can see where the visits came from.
+  const mergeNote = {
+    field: "mergedFrom",
+    from: "",
+    to: `${source.mrn} (${source.temporaryAlias})`,
+  };
+  recordCorrection(database, target, {
+    kind: "merge",
+    changes: [...diffPatient(targetBefore, target), mergeNote],
+    reason,
+    by: account.fullName,
+    at: now,
+  });
+  recordCorrection(database, source, {
+    kind: "merge",
+    changes: [{ field: "mergedInto", from: "", to: target.mrn }],
+    reason,
+    by: account.fullName,
+    at: now,
+  });
 
   Object.assign(source, {
     identityStatus: "merged",
@@ -424,7 +506,19 @@ async function mergePatient(
   return target;
 }
 
+/** BR-REG-20, 22: a record's correction history, newest first. */
+async function listCorrections(patientId: string): Promise<PatientCorrection[]> {
+  await fakeNetworkDelay(250);
+  const database = readMockDb();
+  const { facility } = requirePermission(database, "registration.view");
+  const patient = findOwnPatient(database, facility.id, patientId);
+  return database.patientCorrections
+    .filter((item) => item.patientId === patient.id)
+    .sort((a, b) => b.changedAt.localeCompare(a.changedAt));
+}
+
 export const patientsMock = {
+  listCorrections,
   listPatients,
   getPatient,
   getPatientByMrn,

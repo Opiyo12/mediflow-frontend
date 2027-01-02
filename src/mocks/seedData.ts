@@ -498,6 +498,7 @@ export const SEED_DATA: MockDatabase = {
 
   /* ---------- Patients (see seedPatients.ts) ---------- */
   patients: SEED_PATIENTS,
+  patientCorrections: [],
 
   /* ---------- Visits and triage (see seedVisits.ts) ---------- */
   visits: SEED_VISITS,
