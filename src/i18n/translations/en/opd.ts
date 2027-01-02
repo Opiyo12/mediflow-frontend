@@ -23,6 +23,7 @@ export const opdEn = {
   "opd.checkIn.description":
     "Find the patient's record first. A temporary emergency record must be completed or merged before an outpatient visit.",
   "opd.checkIn.submit": "Check in",
+  "opd.checkIn.patient": "Checking in:",
   "opd.field.clinic": "Clinic",
   "opd.field.visitKind": "Type of visit",
   "opd.field.reasonPlaceholder":

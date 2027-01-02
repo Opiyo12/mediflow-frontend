@@ -9,7 +9,11 @@ import {
   Select,
   TextField,
 } from "@/components/ui";
-import { PatientPicker, usePatientText } from "@/features/facility/patients";
+import {
+  getFormalName,
+  PatientPicker,
+  usePatientText,
+} from "@/features/facility/patients";
 import type { Patient } from "@/features/facility/patients";
 import {
   InfectionScreening,
@@ -43,14 +47,17 @@ export function CheckInDialog({
   isOpen,
   onClose,
   onCheckedIn,
+  initialPatient = null,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onCheckedIn: (visit: VisitSummary) => void;
+  /** Already chosen, e.g. "Check in to OPD" right after registering. */
+  initialPatient?: Patient | null;
 }) {
   const { t } = useTranslation();
-  const { payerText } = usePatientText();
-  const [patient, setPatient] = useState<Patient | null>(null);
+  const { payerText, ageAndSex } = usePatientText();
+  const [patient, setPatient] = useState<Patient | null>(initialPatient);
   const [clinic, setClinic] = useState<OpdClinic | "">("");
   const [visitKind, setVisitKind] = useState<"new" | "followUp">("new");
   const [reasonForVisit, setReasonForVisit] = useState("");
@@ -141,6 +148,17 @@ export function CheckInDialog({
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <p className="text-sm text-fg-muted">{t("opd.checkIn.description")}</p>
+        {patient && (
+          <p
+            className="rounded-lg border border-primary/30 bg-primary-soft px-4 py-3 text-sm text-fg"
+            data-checkin-patient={patient.mrn}
+          >
+            <span className="text-fg-muted">{t("opd.checkIn.patient")} </span>
+            <span className="font-semibold">{getFormalName(patient)}</span>
+            {" · "}
+            <span className="font-mono">{patient.mrn}</span> · {ageAndSex(patient)}
+          </p>
+        )}
         <PatientPicker
           id="checkin-search"
           selectedId={patient?.id ?? ""}

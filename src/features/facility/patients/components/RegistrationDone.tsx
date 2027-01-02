@@ -4,6 +4,7 @@ import { useTranslation } from "@/i18n";
 import type { Patient } from "../types";
 import { getFormalName } from "../utils/patientName";
 import { getPatientRecordUrl } from "../utils/patientLinks";
+import { CheckInButton } from "./CheckInButton";
 import { PatientCard } from "./PatientCard";
 import { PatientCardActions } from "./PatientCardActions";
 
@@ -60,10 +61,12 @@ export function RegistrationDone({
           <UserPlus className="size-4" aria-hidden="true" />
           {t("patients.done.another")}
         </Button>
-        <ButtonLink to={getPatientRecordUrl(patient.id)}>
+        <ButtonLink to={getPatientRecordUrl(patient.id)} variant="secondary">
           <FolderOpen className="size-4" aria-hidden="true" />
           {t("patients.done.open")}
         </ButtonLink>
+        {/* The usual next step: today's visit (registration is once, check-in every visit). */}
+        <CheckInButton patient={patient} />
       </div>
     </Card>
   );

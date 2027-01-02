@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import { PaymentHoldChip } from "@/features/facility/billing";
 import { getFormalName } from "@/features/facility/patients";
+import type { Patient } from "@/features/facility/patients";
 import {
   BOARD_REFRESH_MS,
   getConsultationUrl,
@@ -62,11 +63,17 @@ export function OpdBoardPage() {
   const navigate = useNavigate();
   const { data, error, reload } = useApiData(visitsApi.getOpdBoard);
   const [now, setNow] = useState(() => Date.now());
-  // "Check in to OPD" on the dashboard opens the dialog straight away.
-  const [isCheckInOpen, setIsCheckInOpen] = useState(
+  // "Check in to OPD" (dashboard, new registration, patient record) opens the
+  // dialog straight away, with the patient already chosen when one is sent.
+  const [checkInRequest] = useState(
     () =>
-      (location.state as { openCheckIn?: boolean } | null)?.openCheckIn ===
-        true && can("opd.create"),
+      location.state as {
+        openCheckIn?: boolean;
+        checkInPatient?: Patient;
+      } | null,
+  );
+  const [isCheckInOpen, setIsCheckInOpen] = useState(
+    () => checkInRequest?.openCheckIn === true && can("opd.create"),
   );
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [notice, setNotice] = useState<{
@@ -350,6 +357,7 @@ export function OpdBoardPage() {
 
       <CheckInDialog
         isOpen={isCheckInOpen}
+        initialPatient={checkInRequest?.checkInPatient ?? null}
         onClose={() => setIsCheckInOpen(false)}
         onCheckedIn={(visit) => {
           setIsCheckInOpen(false);

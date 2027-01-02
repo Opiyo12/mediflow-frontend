@@ -26,6 +26,7 @@ export const opdFr: Translations<typeof opdEn> = {
   "opd.checkIn.description":
     "Trouvez d'abord le dossier du patient. Un dossier provisoire des urgences doit être complété ou fusionné avant une consultation externe.",
   "opd.checkIn.submit": "Enregistrer",
+  "opd.checkIn.patient": "Patient :",
   "opd.field.clinic": "Consultation",
   "opd.field.visitKind": "Type de visite",
   "opd.field.reasonPlaceholder":

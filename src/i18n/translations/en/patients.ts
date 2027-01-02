@@ -142,6 +142,7 @@ export const patientsEn = {
     "Ask them to bring it on every visit, printed or on their phone: the QR code opens their record at once.",
   "patients.done.another": "Register another",
   "patients.done.open": "Open patient record",
+  "patients.checkIn": "Check in to OPD",
   "patients.card.title": "Patient card",
   "patients.card.button": "Patient card",
   "patients.card.print": "Print card",

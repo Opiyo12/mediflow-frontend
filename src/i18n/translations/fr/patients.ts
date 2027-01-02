@@ -147,6 +147,7 @@ export const patientsFr: Translations<typeof patientsEn> = {
     "Demandez-lui de l'apporter à chaque visite, imprimée ou sur son téléphone : le code QR ouvre son dossier aussitôt.",
   "patients.done.another": "Inscrire un autre",
   "patients.done.open": "Ouvrir le dossier patient",
+  "patients.checkIn": "Enregistrer en consultation externe",
   "patients.card.title": "Carte patient",
   "patients.card.button": "Carte patient",
   "patients.card.print": "Imprimer la carte",

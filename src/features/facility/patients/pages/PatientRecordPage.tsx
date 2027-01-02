@@ -32,6 +32,7 @@ import { patientsApi } from "../api/patientsApi";
 import { PatientBanner } from "../components/PatientBanner";
 import { PatientCard } from "../components/PatientCard";
 import { PatientCardActions } from "../components/PatientCardActions";
+import { CheckInButton } from "../components/CheckInButton";
 import { PatientHistory } from "../components/PatientHistory";
 import { MergePatientDialog } from "../components/MergePatientDialog";
 import { PatientVisits } from "../components/PatientVisits";
@@ -122,6 +123,7 @@ export function PatientRecordPage() {
           patient={patient}
           actions={
             <>
+              <CheckInButton patient={patient} />
               <Button variant="secondary" onClick={() => setIsCardOpen(true)}>
                 <IdCard className="size-4" aria-hidden="true" />
                 {t("patients.card.button")}
