@@ -538,7 +538,7 @@ features/<module>/api/
 
 - All real requests go through `apiRequest()` in `src/lib/apiClient.ts`.
 - The mock database (`src/mocks/`) is saved in the browser, so data you create survives a refresh.
-  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v21")` in the browser console.
+  To reset it to the demo data, run `localStorage.removeItem("mediflow.mockDb.v22")` in the browser console.
 - Settings are read from `src/config/env.ts`, never from `import.meta.env` directly.
 - Values in `.env` files are visible in the browser, so never put secrets there.
 

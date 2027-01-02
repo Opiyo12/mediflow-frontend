@@ -78,6 +78,12 @@ export const patientsEn = {
   "patients.section.contact": "Contact and address",
   "patients.section.contactHint":
     "How to reach the patient, and where they live.",
+  "patients.field.phoneHint":
+    "No phone? Leave it empty and give the next of kin's phone below.",
+  "patients.noPhoneNotice":
+    "The patient has no phone: the next of kin's name, relationship and phone are needed to reach them.",
+  "patients.rule.contactRequired":
+    "Enter the patient's phone, or the next of kin's phone if the patient has none.",
   "patients.section.nextOfKin": "Next of kin",
   "patients.section.nextOfKinHint": "Who to call in an emergency.",
   "patients.section.registration": "Registration",

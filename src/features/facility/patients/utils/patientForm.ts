@@ -103,7 +103,7 @@ export const PATIENT_FORM_SECTIONS: {
   },
   {
     key: "contact",
-    isRequired: false,
+    isRequired: true,
     fields: [
       "phone",
       "alternativePhone",
@@ -147,7 +147,8 @@ export const EMPTY_PATIENT_FORM: PatientFormValues = {
   village: "",
   town: "",
   district: "",
-  country: "",
+  // BR-REG-24: almost every patient lives in Uganda; the clerk can change it.
+  country: "Uganda",
   kinName: "",
   kinRelationship: "",
   kinPhone: "",
@@ -312,7 +313,8 @@ export function toFormValues(patient: Patient): PatientFormValues {
     village: patient.address.village,
     town: patient.address.town,
     district: patient.address.district,
-    country: patient.address.country,
+    // A temporary emergency record has no country yet (BR-REG-24).
+    country: patient.address.country || EMPTY_PATIENT_FORM.country,
     kinName: patient.nextOfKin.name,
     kinRelationship: patient.nextOfKin.relationship,
     kinPhone: patient.nextOfKin.phone,
@@ -355,6 +357,13 @@ export function getSectionState(
     }
     case "payer":
       return values.payerCategory === "cash" || values.payerName
+        ? "done"
+        : "empty";
+    case "contact":
+      return (values.phone || values.kinPhone) &&
+        values.village &&
+        values.district &&
+        values.country
         ? "done"
         : "empty";
     default:

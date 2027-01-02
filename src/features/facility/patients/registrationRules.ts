@@ -47,6 +47,13 @@ import { getAge, getTodayText, yearsAgoText } from "./utils/age";
   BR-REG-17  Privacy: the audit log records the MRN, never the name; the
              card's QR code holds only the MRN link.
   BR-REG-18  The server checks every rule again.
+  BR-REG-23  A way to reach the patient is required: their own phone or,
+             when they have none (many children and elderly patients), the
+             next of kin's phone; the next of kin then needs all three
+             details (BR-REG-09).
+  BR-REG-24  Address: village / street, district and country are required
+             (MoH reports go by district). The country starts as "Uganda".
+             The town is optional.
   BR-REG-19  Every save records who saved it and when (updatedBy, updatedAt).
   BR-REG-20  Every change is kept in the record's CORRECTION HISTORY: each
              field with its old and new value, who and when. Changes made
@@ -138,7 +145,10 @@ export type RuleField =
   | "kinRelationship"
   | "kinPhone"
   | "payerName"
-  | "memberNumber";
+  | "memberNumber"
+  | "village"
+  | "district"
+  | "country";
 
 /** One broken rule: which field, and the message (a translation key). */
 export interface RuleIssue {
@@ -305,6 +315,23 @@ export function checkPatientInput(input: PatientInput): RuleIssue[] {
   );
   if (input.email.trim() !== "" && !EMAIL_PATTERN.test(input.email.trim())) {
     issues.push({ field: "email", message: "patients.rule.emailInvalid" });
+  }
+
+  // BR-REG-23: the patient's phone, or the next of kin's. A next-of-kin
+  // phone makes the next of kin "given", so BR-REG-09 then asks for all of it.
+  if (input.phone.trim() === "" && kin.phone.trim() === "") {
+    issues.push({ field: "phone", message: "patients.rule.contactRequired" });
+  }
+
+  // BR-REG-24: where the patient lives.
+  if (input.address.village.trim() === "") {
+    issues.push(required("village", "patients.field.village"));
+  }
+  if (input.address.district.trim() === "") {
+    issues.push(required("district", "patients.field.district"));
+  }
+  if (input.address.country.trim() === "") {
+    issues.push(required("country", "patients.field.country"));
   }
 
   // BR-REG-08 and 09: next of kin, or guardian for a minor

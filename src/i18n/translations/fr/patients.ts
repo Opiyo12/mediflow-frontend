@@ -82,6 +82,12 @@ export const patientsFr: Translations<typeof patientsEn> = {
   "patients.section.contact": "Contact et adresse",
   "patients.section.contactHint":
     "Comment joindre le patient, et où il habite.",
+  "patients.field.phoneHint":
+    "Pas de téléphone ? Laissez vide et indiquez celui de la personne à contacter ci-dessous.",
+  "patients.noPhoneNotice":
+    "Le patient n'a pas de téléphone : le nom, le lien et le téléphone de la personne à contacter sont nécessaires pour le joindre.",
+  "patients.rule.contactRequired":
+    "Saisissez le téléphone du patient, ou celui de la personne à contacter s'il n'en a pas.",
   "patients.section.nextOfKin": "Personne à contacter",
   "patients.section.nextOfKinHint": "Qui appeler en cas d'urgence.",
   "patients.section.registration": "Inscription",

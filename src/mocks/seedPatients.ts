@@ -39,7 +39,7 @@ function patient(details: PatientDetails): Patient {
       village: lives[0],
       town: lives[1],
       district: lives[2],
-      country: "Kenya",
+      country: "Uganda",
     },
     nextOfKin: { name: "", relationship: "", phone: "" },
     payer: { category: "cash", name: "", memberNumber: "" },

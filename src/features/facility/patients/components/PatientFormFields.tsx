@@ -112,6 +112,9 @@ export function PatientFormFields({
   const payerCategory = values.payerCategory as "insurance" | "corporate";
   // BR-REG-08: a child needs a parent or guardian.
   const needsGuardian = isMinor(toPatientInput(values).dateOfBirth);
+  // BR-REG-23: no phone of their own -> the next of kin is how we reach them.
+  const hasNoPhone = values.phone.trim() === "";
+  const needsKin = needsGuardian || hasNoPhone;
 
   /** The props every text field shares: id, value, change and error. */
   function fieldProps(field: keyof PatientFormValues) {
@@ -293,9 +296,11 @@ export function PatientFormFields({
         <TextField
           {...fieldProps("phone")}
           label={t("patients.field.phone")}
+          hint={t("patients.field.phoneHint")}
+          isRequired={values.kinPhone.trim() === ""}
           type="tel"
           inputMode="tel"
-          placeholder="0700 100 200"
+          placeholder="0772 100 200"
           className="sm:col-span-4"
         />
         <TextField
@@ -315,6 +320,7 @@ export function PatientFormFields({
           {...fieldProps("village")}
           label={t("patients.field.village")}
           placeholder={t("patients.field.villagePlaceholder")}
+          isRequired
           className="sm:col-span-6"
         />
         <TextField
@@ -325,36 +331,44 @@ export function PatientFormFields({
         <TextField
           {...fieldProps("district")}
           label={t("patients.field.district")}
+          isRequired
           className="sm:col-span-6"
         />
         <TextField
           {...fieldProps("country")}
           label={t("patients.field.country")}
+          isRequired
           className="sm:col-span-6"
         />
       </FormSection>
 
-      {/* 4. Next of kin / guardian: BR-REG-08, 09 */}
+      {/* 4. Next of kin / guardian: BR-REG-08, 09, 23 */}
       <FormSection
         sectionKey="nextOfKin"
-        isRequiredNow={needsGuardian || undefined}
+        isRequiredNow={needsKin || undefined}
       >
-        {needsGuardian && (
+        {needsGuardian ? (
           <p className="rounded-lg bg-info-soft px-3 py-2 text-sm text-fg sm:col-span-12">
             {t("patients.guardianNotice")}
           </p>
+        ) : (
+          hasNoPhone && (
+            <p className="rounded-lg bg-info-soft px-3 py-2 text-sm text-fg sm:col-span-12">
+              {t("patients.noPhoneNotice")}
+            </p>
+          )
         )}
         <TextField
           {...fieldProps("kinName")}
           label={t("patients.field.kinName")}
-          isRequired={needsGuardian}
+          isRequired={needsKin}
           maxLength={NAME_MAX_LENGTH}
           className="sm:col-span-5"
         />
         <Select
           {...fieldProps("kinRelationship")}
           label={t("patients.field.kinRelationship")}
-          isRequired={needsGuardian}
+          isRequired={needsKin}
           placeholder={t("patients.choose")}
           options={RELATIONSHIPS.map((relationship) => ({
             value: relationship,
@@ -365,7 +379,7 @@ export function PatientFormFields({
         <TextField
           {...fieldProps("kinPhone")}
           label={t("patients.field.kinPhone")}
-          isRequired={needsGuardian}
+          isRequired={needsKin}
           type="tel"
           inputMode="tel"
           className="sm:col-span-4"
