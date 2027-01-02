@@ -16,8 +16,6 @@ export interface FrontDeskStats {
   emergencyVisitsToday: number;
   /** Open visits (any department) not triaged yet. */
   awaitingTriage: number;
-  /** Open visits with an infection alert from the door screening (BR-INF-02). */
-  infectionAlertsOpen: number;
 }
 
 async function getFrontDeskStats(): Promise<FrontDeskStats> {

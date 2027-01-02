@@ -52,8 +52,6 @@ export const dashboardFr: Translations<typeof dashboardEn> = {
   "frontDesk.emergencyToday": "Visites aux urgences du jour",
   "frontDesk.awaitingTriage": "En attente de tri",
   "frontDesk.awaitingTriageHint": "Tous les services, en ce moment",
-  "frontDesk.infectionAlerts":
-    "Alertes infection en attente : {count}. Vérifiez que ces patients portent un masque et attendent à part.",
   "frontDesk.actions": "Actions rapides",
   "frontDesk.action.register": "Enregistrer un patient",
   "frontDesk.action.find": "Trouver un patient",

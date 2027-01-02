@@ -41,13 +41,6 @@ export function FrontDeskPanel() {
     <Card title={t("frontDesk.title")} description={t("frontDesk.description")}>
       <div className="space-y-5">
         {error && <Alert variant="error">{error}</Alert>}
-        {data && data.infectionAlertsOpen > 0 && (
-          <Alert variant="warning">
-            {t("frontDesk.infectionAlerts", {
-              count: data.infectionAlertsOpen,
-            })}
-          </Alert>
-        )}
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard

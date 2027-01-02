@@ -51,8 +51,6 @@ async function getFrontDeskStats(): Promise<FrontDeskStats> {
     awaitingTriage: openVisits.filter(
       (visit) => visit.status === "awaiting_triage",
     ).length,
-    infectionAlertsOpen: openVisits.filter((visit) => visit.infectionRisk)
-      .length,
   };
 }
 

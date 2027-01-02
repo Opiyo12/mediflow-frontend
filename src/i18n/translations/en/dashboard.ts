@@ -48,8 +48,6 @@ export const dashboardEn = {
   "frontDesk.emergencyToday": "Emergency visits today",
   "frontDesk.awaitingTriage": "Waiting for triage",
   "frontDesk.awaitingTriageHint": "All departments, right now",
-  "frontDesk.infectionAlerts":
-    "Infection alerts waiting: {count}. Check that these patients are masked and in the separate area.",
   "frontDesk.actions": "Quick actions",
   "frontDesk.action.register": "Register new patient",
   "frontDesk.action.find": "Find a patient",
